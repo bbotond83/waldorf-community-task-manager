@@ -2,9 +2,9 @@
 
 ## Summary
 
-- Builds: recurring duties: schedules owned by a group, a family or the family on a rota week; occurrences created 14 days ahead; done marks with a 24-hour undo; skipping with a reason; bottle cleaning that follows the water week; the starting list; due and overdue notices; plus the functions later units call (reads for U12, duty-card line for U2, removal block C16)
-- Touches: one new migration in `supabase/migrations`, a new recurring module in `src/data`, `src/application`, `src/access` and `app/` (group page section, form, family page, duty-card line, school calendar number), `scripts/db/seed`, `verification`, `contract-summary.md` and the catalogue tests
-- Tests: six new database test files with the fixed list (core and reads, schedule commands, done and skip with races, daily check and notices, functions for later units, timing), changed catalogue, adapter, facade and access tests, and a new recurring browser specification
+- Builds: only the missing speed check (Steps 19 and 20): the group recurring duties page, the family's recurring duties page and the water-week duty card with its bottle-cleaning line each load in under 2 seconds on the 30-family set with a year of duties. Steps 1 to 18 are already built
+- Touches: one new browser speed test and this unit's records; no app code, database change or sample-data script
+- Tests: the new speed test, run on separate worker copies only, with no limit relaxed; the main local data is left alone
 
 ## Ground Rules
 
@@ -53,7 +53,7 @@
     },
     {
       "layer": "project",
-      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06) \n- ALWAYS stop leftover app servers (pkill -f next-server) before a full npm run verify:local, because a leftover server on port 3100 can block the browser runs. (learned 2026-11-14) \n\n- ALWAYS add every phone number or e-mail address used in a test to scripts/verification/privacy-allowlist.json, or the privacy scan fails the verification run. (learned 2026-11-14) \n\n- ALWAYS check owner-review screenshots for error pages before sending them, because a wrong address in the screenshot script silently shows an error screen instead of the intended screen. (learned 2026-11-14) \n\n- ALWAYS extend tests/database/identity-catalogue.test.ts (elevated-function list, policy-test list, scope-probe decisions) and src/data/notification-use-cases.test.ts when a new database function or table is added, or they fail on the new objects. (learned 2026-11-17)"
+      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06) \n- ALWAYS stop leftover app servers (pkill -f next-server) before a full npm run verify:local, because a leftover server on port 3100 can block the browser runs. (learned 2026-11-14) \n\n- ALWAYS add every phone number or e-mail address used in a test to scripts/verification/privacy-allowlist.json, or the privacy scan fails the verification run. (learned 2026-11-14) \n\n- ALWAYS check owner-review screenshots for error pages before sending them, because a wrong address in the screenshot script silently shows an error screen instead of the intended screen. (learned 2026-11-14) \n\n- ALWAYS extend tests/database/identity-catalogue.test.ts (elevated-function list, policy-test list, scope-probe decisions) and src/data/notification-use-cases.test.ts when a new database function or table is added, or they fail on the new objects. (learned 2026-11-17) \n\n- ALWAYS check that every file listed in the test:* scripts exists after editing those lists, because node --test skips a mistyped path without failing. (learned 2026-11-26) \n\n- ALWAYS set TMPDIR=\"$(getconf DARWIN_USER_TEMP_DIR)\" before the full check on the owner's Mac, because a long session TMPDIR likely stops the temporary test database from starting. (learned 2026-11-27) \n\n- ALWAYS run a unit's database tests only on separate worker copies unless the owner approves wiping the main (public) data, because an unfiltered test file can empty it. (learned 2026-11-27) \n\n- Speed checks must not depend on today's date: set up the dates they need in their own test data (learned 2026-11-28)"
     }
   ],
   "obligations": {
@@ -97,8 +97,8 @@
       "Documentation and traceability."
     ]
   },
-  "input_sha256": "sha256:7e57f43a84dafdf2f881bad3d2e69af7d331a70373be3005b521dbe35ed51924",
-  "contract_sha256": "sha256:5d63c64b08ccc084f9928899775ef98244d8bddec8541e8f8aa3fbb85933a4f8"
+  "input_sha256": "sha256:cb618ee4f559bf842694cbdd82431988b1746fea2e40bb69cbc91f11ebfa30df",
+  "contract_sha256": "sha256:6d190d6612e9ec935d897ff07ba758c6e53617d1c0a48f0b837c98d14b2a16dc"
 }
 ```
 
@@ -115,6 +115,7 @@
 | 13 | US9.4 (AC9.4.1 to AC9.4.3), BR148, NFR3.10, NFR6.3, NFR9.1 to NFR9.3, NFR9.5 |
 | 14 to 16 | All four stories on screen, NFR4.8, NFR4.9, NFR8 |
 | 17 to 18 | The Unit's closing evidence |
+| 19 to 20 | Repair after Build and Test (loop-back 1): NFR9.1 |
 
 ### Set-up
 
@@ -160,3 +161,10 @@
 
 - [x] Step 17: Run the full `npm run verify:local` with the local settings loaded and no leftover app server; record the counts, coverage and the timing results against the targets on the large seed in `code-summary.md`; send the owner screenshots of each built screen after checking none shows an error page; list the functions that no screen calls yet (daily check, removal pair, `recurring_list`, `recurring_my_occurrences`) as tested directly.
 - [x] Step 18: Write `code-summary.md`, `source-manifest.json` and `traceability.json` for this unit.
+
+### Repair: missing speed checks (Build and Test loop-back 1)
+
+Gap U-U9-PAGES: only the database reads are timed, not the three pages (NFR9.1). NFR9.4 already has its call-count test (`src/data/recurring.test.ts`) and is not changed.
+
+- [x] Step 19: Add `tests/browser/recurring-page-timing.spec.ts`, run only when `RECURRING_TIMING` is set, in its own schema on the large seed. The test sets up its own dates as the schema owner, in that schema only, so it does not depend on today's date: it moves the school year so it is running (as the other page speed tests do), and fills a full year of occurrences with the database's own due-date function, with done, skipped, overdue and older-than-60-days ones. It signs in as a seeded parent and times three pages: a group's recurring duties page, the family's recurring duties page, and the duty card of a water week that has a bottle-cleaning line. For each: one warm-up and 5 measured loads, and every measured load under 2000 ms (stricter than the median in the ground rules). After every load the test asserts the items on screen against counts read from the database, including that the bottle-cleaning line is there and the older-than-60-days ones are not, and prints the counts and times, so an empty or error page cannot pass.
+- [x] Step 20: Run it on worker copies, check the type check, lint and format of the new file, then record the timings and counts in `code-summary.md`, the new file in `source-manifest.json` (keeping the earlier paths) and a row in `traceability.json` (one file per row), and add the exact command to `unit-test-instructions.md`. If a page misses 2 seconds, or the setup cannot be done without changing app code, the database or the sample-data script, stop and report instead of changing the limit or widening the plan.

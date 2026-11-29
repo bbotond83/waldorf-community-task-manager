@@ -109,6 +109,7 @@
     { "id": "NFR8.1", "status": "OK", "target": "tests/browser/recurring.spec.ts" },
     { "id": "NFR8.2", "status": "OK", "target": "tests/browser/recurring.spec.ts" },
     { "id": "NFR9.1", "status": "OK", "target": "tests/database/recurring-timing.test.ts" },
+    { "id": "NFR9.1", "status": "OK", "target": "tests/browser/recurring-page-timing.spec.ts" },
     { "id": "NFR9.2", "status": "OK", "target": "tests/database/recurring-commands.test.ts" },
     { "id": "NFR9.3", "status": "OK", "target": "tests/database/recurring-check.test.ts" },
     { "id": "NFR9.4", "status": "OK", "target": "src/data/recurring.test.ts" },

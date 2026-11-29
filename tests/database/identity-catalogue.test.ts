@@ -499,6 +499,9 @@ export const ELEVATED: Record<
   dutychanges_swap_check: INTERNAL,
   dutychanges_swap_expiry_check: INTERNAL,
   migration_load_book: "service_role",
+  // U15 (the spreadsheet load): the parent lookup and the run record are the service role's, as the loads are.
+  migration_find_parent: "service_role",
+  migration_record_run: "service_role",
   rota_week_reminder_check: INTERNAL,
   weekend_pick_alert_send: INTERNAL,
   weekend_pick_owed: INTERNAL,

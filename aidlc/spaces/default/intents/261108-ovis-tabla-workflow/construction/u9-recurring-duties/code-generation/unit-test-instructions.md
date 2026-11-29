@@ -48,6 +48,28 @@ Critical browser flow for recurring duties (all three browsers):
 npx playwright test tests/browser/recurring.spec.ts
 ```
 
+Page speed checks (loop-back 1) run in the spec's own schema on a worker copy and leave the main data alone; they are opt-in (skipped in ordinary runs) and need a current production build and the local settings loaded:
+
+```bash
+RECURRING_TIMING=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=chromium
+```
+
+The weekday check shows that the speed check's data setup works on all seven weekdays (database side only; it opens no page). Each command rebuilds that browser project's own worker copy:
+
+```bash
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=chromium -g "every day of the week"
+```
+
+```bash
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=firefox -g "every day of the week"
+```
+
+```bash
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=mobile-chrome -g "every day of the week"
+```
+
+For the speed-check repair, run only on worker copies. The other commands in this section that name no worker copy can empty the main data; run them only with the owner's approval.
+
 ## Coverage Targets
 
 Application code keeps 80% line, branch and function coverage (the existing thresholds; never lowered). The new database rules are covered by the fixed list per rule (allowed, refused, out of reach, outdated screen, repeated click, two people at once); a cell that does not apply says "nem értelmezhető" with its reason. Timing targets: group page, family page, duty card, save and mark done under 2 seconds; the daily check under 5 seconds with every schedule due, notices created and email mocked, and a second run the same day under 2 seconds; all on the large seed, median of 5 runs after one warm-up.

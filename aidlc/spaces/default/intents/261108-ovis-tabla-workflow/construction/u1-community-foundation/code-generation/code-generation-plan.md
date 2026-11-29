@@ -2,9 +2,9 @@
 
 ## Summary
 
-- Builds: one community with six working groups, the new role rules, the working-group list screen, and removal of the old import
-- Touches: one new migration in `supabase/migrations`, `src/access`, `src/runtime`, `src/data`, `app/admin`, `app/teacher`, `app/szulo`, `scripts/db`, `verification`, and the tests that assert the old groups
-- Tests: three new database test files with the fixed list, a new role-by-screen browser specification, a working-group component test, and the existing suites rewritten to the new rules
+- Builds: a repair (Steps 16 and 17, the only open work): an opt-in speed check for the four pages that must load in under 2 seconds; Steps 1 to 15 are already built
+- Touches: one new browser test, `tests/browser/community-timing.spec.ts`, and this Unit's records; no app or database change unless a page proves slow, which comes back to you first
+- Tests: the new check times each page on the invented 30-family set, taking the slowest of three loads in Chromium; the 2-second limit is not relaxed
 
 ## Ground Rules
 
@@ -34,7 +34,7 @@
     },
     {
       "layer": "project",
-      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06)"
+      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06) \n- ALWAYS stop leftover app servers (pkill -f next-server) before a full npm run verify:local, because a leftover server on port 3100 can block the browser runs. (learned 2026-11-14) \n\n- ALWAYS add every phone number or e-mail address used in a test to scripts/verification/privacy-allowlist.json, or the privacy scan fails the verification run. (learned 2026-11-14) \n\n- ALWAYS check owner-review screenshots for error pages before sending them, because a wrong address in the screenshot script silently shows an error screen instead of the intended screen. (learned 2026-11-14) \n\n- ALWAYS extend tests/database/identity-catalogue.test.ts (elevated-function list, policy-test list, scope-probe decisions) and src/data/notification-use-cases.test.ts when a new database function or table is added, or they fail on the new objects. (learned 2026-11-17) \n\n- ALWAYS check that every file listed in the test:* scripts exists after editing those lists, because node --test skips a mistyped path without failing. (learned 2026-11-26) \n\n- ALWAYS set TMPDIR=\"$(getconf DARWIN_USER_TEMP_DIR)\" before the full check on the owner's Mac, because a long session TMPDIR likely stops the temporary test database from starting. (learned 2026-11-27) \n\n- ALWAYS run a unit's database tests only on separate worker copies unless the owner approves wiping the main (public) data, because an unfiltered test file can empty it. (learned 2026-11-27)"
     }
   ],
   "obligations": {
@@ -78,8 +78,8 @@
       "Documentation and traceability."
     ]
   },
-  "input_sha256": "sha256:c641c2c8dae704e348414eaa406c7b8535303d2c6e397b1c6b1ba8f4807b7e30",
-  "contract_sha256": "sha256:33d6dcb00d5a59adb9d6f9f293812591067e95d72be813d1d9d7269e3fd7c964"
+  "input_sha256": "sha256:bb3097fa8b91051507fb188bbe73cf88d6f97cbc5e8a9aa2c021b482eb17656a",
+  "contract_sha256": "sha256:00911ee8da7f92fd7a3c3ee55efe9722a278d12e24d8ba9c4152f95aeb6d4aeb"
 }
 ```
 
@@ -93,36 +93,44 @@
 | 7 to 8 | US1.3 |
 | 9 to 11 | US1.2, US1.3 |
 | 12 to 15 | US1.1, US19.1, and the Unit's closing evidence |
+| 16 to 17 | Repair: NFR9.1 evidence for US1.1 to US1.3 screens |
 
 ### Set-up
 
-- [x] Step 1: Start a new branch `feat/u1-community-foundation` from an up-to-date `main`. Other work's uncommitted changes are not carried in. Run the existing suite for a baseline and record the counts in `code-summary.md`.
-- [x] Step 2: Verify the runners and the unit-scoped commands in `unit-test-instructions.md`.
+- [ ] Step 1: Start a new branch `feat/u1-community-foundation` from an up-to-date `main`. Other work's uncommitted changes are not carried in. Run the existing suite for a baseline and record the counts in `code-summary.md`.
+- [ ] Step 2: Verify the runners and the unit-scoped commands in `unit-test-instructions.md`.
 
 ### Database
 
-- [x] Step 3: Add one migration that opens and commits its own transaction, covering W1 of `functional-spec.md`: the clean start, the structure change, every rule in "Conversion of Existing Code", the C2 and C6 functions, the working-group list and name-only family list, a database check that a task has its event's scope (BR1.3), an index on tasks with no group, and removal of the import's functions and tables. Family archive, restore and removal also raise the authorization version of the affected accounts, so screens and navigation stop at the next request (NFR3.4).
-- [x] Step 4: Write and run the database tests. Add `tests/database/community-structure.test.ts`, `community-roles.test.ts` and `community-duties.test.ts` with the fixed list in `unit-test-instructions.md`, including a forced-failure copy of the migration that proves nothing changes (NFR7.1). Rewrite the existing database tests that assert kindergarten groups. Delete the import's. Extend `directory-timing.test.ts`. Add each new file to `test:database:directory` and the shuffled run, and rename `test:database:notifications-import` to `test:database:notifications`.
+- [ ] Step 3: Add one migration that opens and commits its own transaction, covering W1 of `functional-spec.md`: the clean start, the structure change, every rule in "Conversion of Existing Code", the C2 and C6 functions, the working-group list and name-only family list, a database check that a task has its event's scope (BR1.3), an index on tasks with no group, and removal of the import's functions and tables. Family archive, restore and removal also raise the authorization version of the affected accounts, so screens and navigation stop at the next request (NFR3.4).
+- [ ] Step 4: Write and run the database tests. Add `tests/database/community-structure.test.ts`, `community-roles.test.ts` and `community-duties.test.ts` with the fixed list in `unit-test-instructions.md`, including a forced-failure copy of the migration that proves nothing changes (NFR7.1). Rewrite the existing database tests that assert kindergarten groups. Delete the import's. Extend `directory-timing.test.ts`. Add each new file to `test:database:directory` and the shuffled run, and rename `test:database:notifications-import` to `test:database:notifications`.
 
 ### Seed and data access
 
-- [x] Step 5: Update `scripts/db/seed` with the six groups as one list, parent memberships, the new role fixtures (a group administrator who is also a parent, one with two groups, a teacher of the whole community) and community-wide items. Update `scripts/db/reset.ts`. Update the data adapters in `src/data` for optional groups, the working-group list, the family name list, and the three-way schedule read. Remove `src/data/imports.ts`.
-- [x] Step 6: Write and run the seed and adapter tests.
+- [ ] Step 5: Update `scripts/db/seed` with the six groups as one list, parent memberships, the new role fixtures (a group administrator who is also a parent, one with two groups, a teacher of the whole community) and community-wide items. Update `scripts/db/reset.ts`. Update the data adapters in `src/data` for optional groups, the working-group list, the family name list, and the three-way schedule read. Remove `src/data/imports.ts`.
+- [ ] Step 6: Write and run the seed and adapter tests.
 
 ### Access policy
 
-- [x] Step 7: Update `role-policy.ts`, `authorization.ts`, `src/runtime/production/access.ts` (all of an administrator's groups), `src/runtime/navigation.ts` and `verification/authorization-matrix.json` together. Group administrators lose records and the import is removed.
-- [x] Step 8: Write and run the access tests: `role-policy.test.ts`, the matrix test for every row, and `navigation-access.test.ts`.
+- [ ] Step 7: Update `role-policy.ts`, `authorization.ts`, `src/runtime/production/access.ts` (all of an administrator's groups), `src/runtime/navigation.ts` and `verification/authorization-matrix.json` together. Group administrators lose records and the import is removed.
+- [ ] Step 8: Write and run the access tests: `role-policy.test.ts`, the matrix test for every row, and `navigation-access.test.ts`.
 
 ### Screens
 
-- [x] Step 9: Build the working-group list at `/szulo/munkacsoportok`, `/teacher/munkacsoportok` and `/admin/munkacsoportok` from the Stitch design the owner approved, with the `workgroup-` class prefix and success, empty, denied and error states.
-- [x] Step 10: Change today's screens: the task and event forms' group choice, "Munkacsoport" with a description on Nyilvántartások and no family membership field, the teacher filter, the "Koordinátor" label, and the "Szülői nézet" / "Adminisztráció" link.
-- [x] Step 11: Write and run the frontend tests: a working-group component test, updated teacher and admin component tests, and `tests/browser/community-roles.spec.ts`, which walks each screen of `functional-spec.md` as each role, including a role revoked and a parent archived while signed in.
+- [ ] Step 9: Build the working-group list at `/szulo/munkacsoportok`, `/teacher/munkacsoportok` and `/admin/munkacsoportok` from the Stitch design the owner approved, with the `workgroup-` class prefix and success, empty, denied and error states.
+- [ ] Step 10: Change today's screens: the task and event forms' group choice, "Munkacsoport" with a description on Nyilvántartások and no family membership field, the teacher filter, the "Koordinátor" label, and the "Szülői nézet" / "Adminisztráció" link.
+- [ ] Step 11: Write and run the frontend tests: a working-group component test, updated teacher and admin component tests, and `tests/browser/community-roles.spec.ts`, which walks each screen of `functional-spec.md` as each role, including a role revoked and a parent archived while signed in.
 
 ### Import removal and close
 
-- [x] Step 12: Remove the import screen and actions, `src/import-parser`, `scripts/db/import-timing-stage.ts` and its test, the `test:database:import-timing` script, the import tests and browser specification, and the verification rows. Remove `@e965/xlsx` and its lockfile entry, and keep the dependency pin test and dependency scan green.
-- [x] Step 13: Confirm the test configuration needs no change: coverage thresholds stay as they are, and removed paths drop out of the lint, format and verification scripts.
-- [x] Step 14: Run `npm run verify:local`. On the 30-family set, time the four pages named in NFR9.1 in a browser and record the results in `code-summary.md`.
-- [x] Step 15: Update `README.md` and `verification/AUTHORIZATION.md`, then take screenshots for the owner's comparison with the Stitch design.
+- [ ] Step 12: Remove the import screen and actions, `src/import-parser`, `scripts/db/import-timing-stage.ts` and its test, the `test:database:import-timing` script, the import tests and browser specification, and the verification rows. Remove `@e965/xlsx` and its lockfile entry, and keep the dependency pin test and dependency scan green.
+- [ ] Step 13: Confirm the test configuration needs no change: coverage thresholds stay as they are, and removed paths drop out of the lint, format and verification scripts.
+- [ ] Step 14: Run `npm run verify:local`. On the 30-family set, time the four pages named in NFR9.1 in a browser and record the results in `code-summary.md`.
+- [ ] Step 15: Update `README.md` and `verification/AUTHORIZATION.md`, then take screenshots for the owner's comparison with the Stitch design.
+
+### Repair: page speed evidence (Build and Test loop-back 1)
+
+The only timing of the NFR9.1 pages was a one-off run on 2026-11-09, on older code. No current test measures them.
+
+- [x] Step 16: Add `tests/browser/community-timing.spec.ts`, following `tests/browser/events-timing.spec.ts`. It runs only when `COMMUNITY_TIMING` is set, on its own schema filled with the invented 30-family set. It times `/szulo/munkacsoportok` and `/szulo/feladatok` as a parent, `/teacher/schedule` without a filter as a teacher, and `/admin/feladatok` as a super admin. Each timing is the slowest of three loads, ending when the page's list shows (not an empty or error state), and must be under 2000 ms.
+- [x] Step 17: Run the command under "Page timing" in `unit-test-instructions.md` in Chromium. Record the four timings in `code-summary.md` and the new file in `source-manifest.json` and `traceability.json`. If a page misses the limit or its list does not show, stop and report it; neither the limit nor the check is loosened.

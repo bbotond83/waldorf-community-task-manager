@@ -89,6 +89,40 @@ test("a coordinator starts an event from a template; a parent takes a task and g
   await expect(page.locator('[data-testid^="checklist-undo-"]')).toHaveCount(0);
 });
 
+test("a coordinator sees a group's template row with its buttons on the group templates page and the management tab", async ({
+  page,
+}) => {
+  // Two scans after a save and two page loads: the same slower-runner allowance as the first flow.
+  test.slow();
+  const name = "Játszókerti rendrakás";
+  const group = world().id("group:1");
+  const templatesPage = `/szulo/munkacsoportok/${group}/sablonok`;
+  await signInAs(page, world().account("group-admin-1"));
+  await page.goto(templatesPage);
+  await expect(page.getByTestId("template-list-page")).toBeVisible();
+  await page.getByTestId("template-new-link").click();
+  await expect(page.getByTestId("template-editor-page")).toBeVisible();
+  await page.getByTestId("template-name-input").fill(name);
+  await page.getByTestId("template-section-title-0").fill("Kert");
+  await page.getByTestId("template-task-title-0-0").fill("Homokozó takarítása");
+  await page.getByTestId("template-editor-form-submit-button").click();
+  await expect(page.getByTestId("template-saved")).toBeVisible();
+
+  const expectRow = async (container: string) => {
+    const rows = page.getByTestId(container).locator('[data-testid^="template-row-"]');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText(name);
+    await expect(rows.getByRole("link", { name: `Szerkesztés: ${name}` })).toBeVisible();
+    await expect(rows.getByRole("button", { name: `Törlés: ${name}` })).toBeVisible();
+  };
+  await page.goto(templatesPage);
+  await expectRow("template-list-page");
+  await expectAccessible(page, "group templates page");
+  await page.goto(`/szulo/munkacsoportok/${group}/kezeles?ful=sablonok`);
+  await expectRow("manage-templates");
+  await expectAccessible(page, "group management page, template tab");
+});
+
 test("the administrator keeps the templates: list, editor, and a new template", async ({
   page,
 }) => {

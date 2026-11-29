@@ -441,6 +441,35 @@ test("the U12 functions change no assignment and are not part of the hand-off li
 });
 
 /**
+ * U15 (the one-off spreadsheet load) adds the parent lookup, the run record and a name-comparison helper, and replaces
+ * the three loads it uses and the book owner's rights check. None changes a place and none tells anyone, so none is a
+ * wrapped use case of the hand-off list.
+ */
+test("the U15 functions change no assignment, send no notice and are not part of the hand-off list", () => {
+  const functions = definitions();
+  const changing = writers(functions);
+  const u15 = [
+    "migration_load_family",
+    "migration_load_todo",
+    "migration_load_book",
+    "migration_find_parent",
+    "migration_record_run",
+    "migration_comparison_name",
+    "library_owner_has_rights",
+  ];
+  for (const name of u15) {
+    assert.ok(functions.has(name), `${name} is defined by the migrations`);
+    assert.equal(changing.has(name), false, `${name} writes no assignment`);
+    assert.doesNotMatch(functions.get(name)!.body, /notice_send\(/, `${name} tells nobody`);
+    assert.equal(
+      NOTIFICATION_USE_CASES.some((useCase) => useCase.replaceAll(".", "_") === name),
+      false,
+      `${name} is not a wrapped use case`,
+    );
+  }
+});
+
+/**
  * U7 functions decide their own notices (BR71.5, BR72.2, BR72.5, BR73.2, BR74.3, BR75.2, BR76.3): each of them that
  * tells someone does it through the helpers that write the notice and the reminder plan inside the same function, and
  * only after the work has succeeded and the key is not a replay.

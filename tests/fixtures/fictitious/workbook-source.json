@@ -1,0 +1,191 @@
+{
+  "date1904": false,
+  "sheets": [
+    {
+      "name": "Szülők elérhetősége",
+      "rows": [
+        [
+          "Szülő név",
+          "Gyerek neve",
+          "Telefonszám",
+          "Email cím",
+          "Lakhely",
+          "Foglalkozás",
+          "Hobbi",
+          "Amivel a közösséget támogatod"
+        ],
+        [
+          "Kitalált Málna Anna",
+          "Kitalált Pötty és Kitalált Bodza",
+          "+36 30 111 2222",
+          "kitalalt.malna.anna@example.test",
+          "Kitaláltfalva",
+          "Kitalált asztalos",
+          "Kertészkedés\r\nés olvasás",
+          "Sütés az ünnepekre"
+        ],
+        [
+          "Kitalált Málna Béla",
+          null,
+          { "value": 6301234567, "format": "00000000000" },
+          "Kitalalt.Malna.Bela@Example.test"
+        ],
+        [
+          "Kitalált Szeder Csilla",
+          "Kitalált Gomba",
+          "06 30/123-4567",
+          "kitalalt.szeder.csilla@example.test",
+          "Mesevár"
+        ],
+        [
+          "Kitalált Szeder Csilla",
+          "kitalált  MÓKUS",
+          null,
+          "kitalalt.szeder.csilla@example.test",
+          null,
+          "Kitalált kertész"
+        ],
+        [],
+        [
+          "Kitalált Dió Dani",
+          "Kitalált Panni",
+          "+36 30 222 3333",
+          "kitalalt.dio.dani@example.test"
+        ],
+        ["Kitalált Mogyoró Emma", "Kitalált Panni", null, "kitalalt.mogyoro.emma@example.test"],
+        [
+          "Kitalált Áfonya Feri",
+          "Kitalált Levél",
+          null,
+          "kitalalt.afonya.feri@example.test",
+          "Erdőszél"
+        ],
+        [
+          "Kitalált Áfonya Feri",
+          "Kitalált Szikra",
+          null,
+          "kitalalt.afonya.feri@example.test",
+          "ERDŐSZÉL"
+        ]
+      ],
+      "merges": ["B2:B3", "E2:E3"]
+    },
+    {
+      "name": "Kertfejlesztés",
+      "rows": [
+        [null, null, "Kitalált kerti terv", "Kitalált munkalap"],
+        [],
+        [
+          "Téma",
+          "Státusz",
+          "Prio",
+          "Részfeladat",
+          "Eszköz / anyagszükséglet",
+          "Ki(k)? (bárki, aki szervezi, segíti a kivitelezést)",
+          "Mikor? / Meddig?",
+          "(Várható) költség",
+          "Státusz (hol tartunk?)",
+          "Egyéb megjegyzés"
+        ],
+        [
+          "Kitalált kerítés",
+          "Kész",
+          1,
+          "Lécek festése",
+          "festék, ecset",
+          "Kitalált Valaki",
+          "2026.04.18.",
+          12000
+        ],
+        [
+          "Kitalált kerítés",
+          "folyamatban",
+          "sürgős",
+          "Kapu javítása",
+          null,
+          null,
+          "tavasszal",
+          null,
+          "Az anyag megvan",
+          "Árajánlat kell"
+        ],
+        [
+          "Kitalált komposztáló",
+          null,
+          2,
+          "Egy nagyon hosszú, kitalált leírás következik a komposztáló megépítéséről: először ki kell jelölni a helyét a kert hátsó sarkában, utána le kell hordani a régi deszkákat, meg kell mérni a keretet, majd össze kell csavarozni az új elemeket,\nvégül a tetejét le kell fedni, hogy az eső ne áztassa el, és a gyerekeknek is meg kell mutatni, mi kerülhet bele és mi nem."
+        ],
+        ["Kitalált locsolás", null, 3, "Tömlő cseréje"],
+        ["Kitalált locsolás", null, 3, "Tömlő cseréje"],
+        ["Kitalált homokozó", null, 1, "Homok pótlása"],
+        ["Kitalált homokozó", null, 2, "Homok pótlása"],
+        ["Kitalált ismeretlen téma", null, null, "Valami új"],
+        [],
+        [
+          "Kitalált udvar",
+          "megvan",
+          2,
+          "Padok olajozása",
+          "olaj",
+          null,
+          { "value": 46130, "format": "yyyy.mm.dd" }
+        ],
+        [
+          "Kitalált udvar",
+          null,
+          null,
+          "Képlet-szerű szöveg",
+          null,
+          null,
+          null,
+          null,
+          "=SUM(A1:A9)",
+          "'; drop table families; --"
+        ],
+        ["Kitalált ünnep", null, null, "Gyertyák beszerzése"],
+        ["Kitalált udvar", "KÉSZ", 4, "Szerszámos láda", null, null, "2026.02.30"]
+      ]
+    },
+    {
+      "name": "Könyvtár",
+      "rows": [
+        [],
+        [
+          "Cím",
+          "Író(k)",
+          "Miről szól? (röviden)",
+          "Kinek a könyve?",
+          "Kinél van?",
+          "Meddig?",
+          "Várólistára jelentkezik"
+        ],
+        [
+          "Kitalált Mese",
+          "Kitalált Szerző",
+          "Rövid, kitalált leírás.\nKét sorban.",
+          "Kitalált Málna Anna",
+          "Kitalált Kölcsönző",
+          "2026.05.01.",
+          "Kitalált Váró"
+        ],
+        ["Kitalált Versek", "Kitalált Költő", null, "K. Szeder Csilla"],
+        ["Kitalált Atlasz", "Kitalált Térképész", null, "Kitalált óvoda könyve"],
+        ["Kitalált Regény", "Kitalált Szerző", null, "Kitalált Ismeretlen"],
+        ["Kitalált Leporelló", "Kitalált Rajzoló", null, "Kitalált Dió Dani"],
+        ["Kitalált Leporelló", "Kitalált Rajzoló", null, "Kitalált Dió Dani"],
+        [null, "Kitalált Szerző", null, "Kitalált Málna Anna"],
+        [1984, "Kitalált Évszámíró", null, "Kitalált Málna Béla"],
+        ["Kitalált Gazdátlan", "Kitalált Szerző", null, "Kitalált Áfonya Feri"]
+      ]
+    },
+    {
+      "name": "Kitalált beosztás",
+      "rows": [
+        ["Ez a lap nem töltődik be", "Kitalált adat"],
+        ["Összevont cellák", null],
+        ["Kitalált sor", "Kitalált érték"]
+      ],
+      "merges": ["A2:B2"]
+    }
+  ]
+}

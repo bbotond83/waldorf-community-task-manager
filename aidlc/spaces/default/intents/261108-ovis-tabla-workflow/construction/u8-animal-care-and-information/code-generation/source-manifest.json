@@ -224,6 +224,18 @@
     },
     {
       "path": "app/teacher/allatok/"
+    },
+    {
+      "path": "tests/database/animal-timing.test.ts"
+    },
+    {
+      "path": "tests/browser/animal-care-timing.spec.ts"
+    },
+    {
+      "path": "supabase/migrations/20261076_animal_reads_pick_year.sql"
+    },
+    {
+      "path": "tests/database/animal-year-pick.test.ts"
     }
   ]
 }

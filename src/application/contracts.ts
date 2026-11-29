@@ -760,6 +760,15 @@ export type AnimalSlotItem = Readonly<{
   holdReason?: string;
 }>;
 
+/** A successful animal-care read when the community has no school year to show. */
+export type AnimalNoSchoolYear = Readonly<{ noSchoolYear: true }>;
+
+/**
+ * The answer of an animal-care read: what was asked, about the year it names, or that there is no school year. A read
+ * without a year id lets the database choose the year (NFR9.5).
+ */
+export type AnimalYearAnswer<T> = T | AnimalNoSchoolYear;
+
 /** The slots of a few weeks from a date, with the information links of the two parts. */
 export type AnimalSlotsModel = Readonly<{
   schoolYearId: string;
@@ -780,6 +789,7 @@ export type AnimalFairShareRow = Readonly<{
 
 /** The fair-share panel: the caller's own family, the year's average and every counted family. */
 export type AnimalFairShareModel = Readonly<{
+  schoolYearId: string;
   average: number;
   mine?: AnimalFairShareRow;
   families: readonly AnimalFairShareRow[];
@@ -788,6 +798,7 @@ export type AnimalFairShareModel = Readonly<{
 /** The animal-care settings of a school year for a super admin; `exists` is false before the first save. */
 export type AnimalCalendarModel = Readonly<{
   schoolYearId: string;
+  schoolYearName: string;
   exists: boolean;
   morningStart: string;
   afternoonStart: string;

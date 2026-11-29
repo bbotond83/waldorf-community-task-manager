@@ -57,6 +57,7 @@ test("the slot page is one function call and carries slots, holder, hold reason 
   const outcome = await animal.slots({ schoolYearId: id(9), fromDate: "2026-11-30", weeks: 4 });
   assert.equal(outcome.state, "success");
   if (outcome.state !== "success") return;
+  assert.ok("slots" in outcome.data);
   const [first, second] = outcome.data.slots;
   assert.deepEqual(
     [first?.placeId, first?.placeVersion, first?.familyName, first?.canGiveUp, first?.mine],
@@ -96,32 +97,100 @@ test("the slot page without a date or weeks asks the database for its defaults",
   });
 });
 
+test("a read without a year id leaves the choice to the database, one call each", async () => {
+  const { port: animal, fake } = port({
+    rpc: () =>
+      envelope("success", null, {
+        school_year_id: id(9),
+        from_date: "2026-11-30",
+        to_date: "2026-12-13",
+        slots: [],
+        info_links_morning: [],
+        info_links_afternoon: [],
+        average: 0,
+        mine: null,
+        families: [],
+        school_year_name: "2026/2027",
+        exists: false,
+        morning_start: "07:30",
+        afternoon_start: "16:00",
+        care_group_id: null,
+        generated_at: null,
+        slot_count: 0,
+        version: 0,
+        groups: [],
+      }),
+  });
+  const [slots, share, calendar] = [
+    await animal.slots({}),
+    await animal.fairShare(),
+    await animal.calendar(),
+  ];
+  assert.ok(slots.state === "success" && "schoolYearId" in slots.data);
+  assert.ok(share.state === "success" && "schoolYearId" in share.data);
+  assert.ok(calendar.state === "success" && "schoolYearName" in calendar.data);
+  assert.equal(calendar.data.schoolYearName, "2026/2027");
+  assert.deepEqual(
+    [slots.data.schoolYearId, share.data.schoolYearId, calendar.data.schoolYearId],
+    [id(9), id(9), id(9)],
+  );
+  assert.deepEqual(fake.rpcCalls, [
+    {
+      name: "animal_slots_list",
+      args: { p_school_year_id: null, p_from_date: null, p_weeks: null },
+    },
+    { name: "animal_fair_share", args: { p_school_year_id: null } },
+    { name: "animal_calendar_get", args: { p_school_year_id: null } },
+  ]);
+});
+
+test("a null year id says there is no school year; an answer naming no year at all is a failure", async () => {
+  const none = port({
+    rpc: () => envelope("success", null, { school_year_id: null, school_year_name: null }),
+  });
+  for (const outcome of [
+    await none.port.slots({}),
+    await none.port.fairShare(),
+    await none.port.calendar(),
+  ]) {
+    assert.deepEqual(outcome, { state: "success", data: { noSchoolYear: true } });
+  }
+  const broken = port({ rpc: () => envelope("success", null, {}) });
+  await assert.rejects(() => broken.port.slots({}));
+  await assert.rejects(() => broken.port.fairShare());
+  await assert.rejects(() => broken.port.calendar());
+});
+
 test("the fair share carries the caller's family, the average and every family", async () => {
   const row = { family_name: "Mogyoró család", count: 3, share: 1.5, active_weeks: 30, mine: true };
   const { port: animal } = port({
     rpc: () =>
       envelope("success", null, {
+        school_year_id: id(9),
         average: 2.25,
         mine: row,
         families: [row, { ...row, family_name: "Som család", mine: false }],
       }),
   });
   const outcome = await animal.fairShare(id(9));
-  assert.ok(outcome.state === "success");
-  if (outcome.state !== "success") return;
+  assert.ok(outcome.state === "success" && "families" in outcome.data);
+  assert.equal(outcome.data.schoolYearId, id(9));
   assert.equal(outcome.data.average, 2.25);
   assert.deepEqual([outcome.data.mine?.count, outcome.data.mine?.share], [3, 1.5]);
   assert.equal(outcome.data.families.length, 2);
   const none = port({
-    rpc: () => envelope("success", null, { average: 0, mine: null, families: [] }),
+    rpc: () =>
+      envelope("success", null, { school_year_id: id(9), average: 0, mine: null, families: [] }),
   });
   const empty = await none.port.fairShare(id(9));
-  assert.ok(empty.state === "success" && empty.data.mine === undefined);
+  assert.ok(empty.state === "success" && "families" in empty.data);
+  assert.equal(empty.data.mine, undefined);
 });
 
 test("the settings carry the times, the alert group and the groups to choose from", async () => {
   const body = {
     school_year_id: id(9),
+    school_year_name: "2026/2027",
     exists: true,
     morning_start: "07:30",
     afternoon_start: "16:00",
@@ -133,8 +202,8 @@ test("the settings carry the times, the alert group and the groups to choose fro
   };
   const { port: animal } = port({ rpc: () => envelope("success", null, body) });
   const outcome = await animal.calendar(id(9));
-  assert.ok(outcome.state === "success");
-  if (outcome.state !== "success") return;
+  assert.ok(outcome.state === "success" && "exists" in outcome.data);
+  assert.equal(outcome.data.schoolYearName, "2026/2027");
   assert.deepEqual(
     [outcome.data.exists, outcome.data.careGroupId, outcome.data.slotCount, outcome.data.version],
     [true, id(20), 400, 2],
@@ -152,9 +221,8 @@ test("the settings carry the times, the alert group and the groups to choose fro
       }),
   });
   const first = await fresh.port.calendar(id(9));
-  assert.ok(
-    first.state === "success" && !first.data.exists && first.data.careGroupId === undefined,
-  );
+  assert.ok(first.state === "success" && "exists" in first.data);
+  assert.deepEqual([first.data.exists, first.data.careGroupId], [false, undefined]);
 });
 
 test("every command is one named function with the key and the version the screen saw", async () => {
@@ -236,6 +304,8 @@ test("an address that is not an identifier is denied without asking the database
     animal.slots({ schoolYearId: "nope" }),
     animal.fairShare("nope"),
     animal.calendar("nope"),
+    // An empty id is a given id, not a request to choose one.
+    animal.calendar(""),
     animal.saveCalendar({
       idempotencyKey: KEY,
       schoolYearId: "nope",

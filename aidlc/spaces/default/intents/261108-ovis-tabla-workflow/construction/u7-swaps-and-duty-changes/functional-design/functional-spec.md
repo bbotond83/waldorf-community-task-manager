@@ -41,7 +41,7 @@ While a request is open, its places are `swap_pending` or `cancellation_pending`
 4. The database locks (BR77.1), checks BR70.1, BR71.1 to BR71.4, stores the request with both families, duties, versions and the reason, and marks both places `swap_pending` (BR71.5).
 5. The other family gets `swap_requested` with the reason. The parent sees the request as pending under "Saját kérések".
 
-Unhappy paths: a weekend slot (SWAP_SLOT_FOLLOWS_WEEK), a place already in a request (REQUEST_DUPLICATE), a rule clash (DUTY_INELIGIBLE or ROTA_SAME_WEEK_CLASH with the reason), an outdated screen (REQUEST_VERSION_STALE), a started duty (DUTY_CLOSED). A repeated click returns the first result.
+Unhappy paths: a weekend slot (SWAP_SLOT_FOLLOWS_WEEK), a place already in a request (REQUEST_DUPLICATE), a rule clash (DUTY_INELIGIBLE or ROTA_SAME_WEEK_CLASH with the reason), an outdated screen (REQUEST_VERSION_STALE, unless a place is already in a request, which gives REQUEST_DUPLICATE; 2026-11-28, owner decision), a started duty (DUTY_CLOSED). A repeated click returns the first result.
 
 ### W2. Accept or decline (AC8.2.1 to AC8.2.3, AC8.2.5, AC8.2.9; BR72.1 to BR72.4, BR77.1)
 

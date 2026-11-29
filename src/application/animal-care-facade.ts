@@ -4,6 +4,7 @@ import type {
   AnimalChangeModel,
   AnimalFairShareModel,
   AnimalSlotsModel,
+  AnimalYearAnswer,
   ApplicationResult,
   AuthorizationMatrixRowId,
   SessionContext,
@@ -25,15 +26,18 @@ export type AnimalCalendarInput = Key & {
   expectedVersion: number;
 };
 
-/** One database function per method (U8). Signing up for a slot is the existing parent sign-up. */
+/**
+ * One database function per method (U8). Signing up for a slot is the existing parent sign-up. A read without a school
+ * year id is about the year the database chooses (the current one, else the next, else the latest).
+ */
 export interface AnimalCareApplicationPort {
   slots(input: {
-    schoolYearId: string;
+    schoolYearId?: string;
     fromDate?: string;
     weeks?: number;
-  }): Outcome<AnimalSlotsModel>;
-  fairShare(schoolYearId: string): Outcome<AnimalFairShareModel>;
-  calendar(schoolYearId: string): Outcome<AnimalCalendarModel>;
+  }): Outcome<AnimalYearAnswer<AnimalSlotsModel>>;
+  fairShare(schoolYearId?: string): Outcome<AnimalYearAnswer<AnimalFairShareModel>>;
+  calendar(schoolYearId?: string): Outcome<AnimalYearAnswer<AnimalCalendarModel>>;
   saveCalendar(input: AnimalCalendarInput): Outcome<AnimalChangeModel>;
   createSlots(input: Key & { schoolYearId: string }): Outcome<AnimalChangeModel>;
   giveUp(input: Key & { placeId: string; expectedVersion: number }): Outcome<AnimalChangeModel>;
@@ -59,8 +63,8 @@ export class AnimalCareApplicationFacade {
   slots(
     session: SessionContext,
     scope: Scope,
-    input: { schoolYearId: string; fromDate?: string; weeks?: number },
-  ): Promise<ApplicationResult<AnimalSlotsModel>> {
+    input: { schoolYearId?: string; fromDate?: string; weeks?: number } = {},
+  ): Promise<ApplicationResult<AnimalYearAnswer<AnimalSlotsModel>>> {
     return this.read(session, scope, "AUTH-ANIMAL", "animal_care", () => this.domain.slots(input));
   }
 
@@ -68,8 +72,8 @@ export class AnimalCareApplicationFacade {
   fairShare(
     session: SessionContext,
     scope: Scope,
-    schoolYearId: string,
-  ): Promise<ApplicationResult<AnimalFairShareModel>> {
+    schoolYearId?: string,
+  ): Promise<ApplicationResult<AnimalYearAnswer<AnimalFairShareModel>>> {
     return this.read(session, scope, "AUTH-ANIMAL", "animal_care", () =>
       this.domain.fairShare(schoolYearId),
     );
@@ -79,8 +83,8 @@ export class AnimalCareApplicationFacade {
   calendar(
     session: SessionContext,
     scope: Scope,
-    schoolYearId: string,
-  ): Promise<ApplicationResult<AnimalCalendarModel>> {
+    schoolYearId?: string,
+  ): Promise<ApplicationResult<AnimalYearAnswer<AnimalCalendarModel>>> {
     return this.read(session, scope, "AUTH-ANIMAL-MANAGE", "animal_calendar", () =>
       this.domain.calendar(schoolYearId),
     );

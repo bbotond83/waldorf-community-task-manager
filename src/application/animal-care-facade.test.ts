@@ -32,9 +32,10 @@ const SLOTS: AnimalSlotsModel = {
   infoLinksMorning: [],
   infoLinksAfternoon: [],
 };
-const SHARE: AnimalFairShareModel = { average: 2, families: [] };
+const SHARE: AnimalFairShareModel = { schoolYearId: YEAR, average: 2, families: [] };
 const CALENDAR: AnimalCalendarModel = {
   schoolYearId: YEAR,
+  schoolYearName: "2026/2027",
   exists: false,
   morningStart: "07:30",
   afternoonStart: "16:00",
@@ -112,6 +113,34 @@ describe("the animal-care facade reads", () => {
       );
       assert.deepEqual(calls, [{ slots: { schoolYearId: YEAR, weeks: 4 } }, { fairShare: YEAR }]);
     }
+  });
+
+  it("reads without a year id under the same rules, and passes 'no school year' on as a success", async () => {
+    const { facade, calls } = setup("super_admin");
+    const s = session("super_admin", organization);
+    const results = [
+      await facade.slots(s, organization),
+      await facade.fairShare(s, organization),
+      await facade.calendar(s, organization),
+    ];
+    assert.ok(results.every((r) => r.state === "success"));
+    assert.deepEqual(calls, [{ slots: {} }, { fairShare: undefined }, { calendar: undefined }]);
+    const parent = setup("parent");
+    assert.equal((await parent.facade.calendar(session("parent", family), family)).state, "denied");
+    assert.deepEqual(parent.calls, []);
+    const none = new AnimalCareApplicationFacade(
+      new FacadePipeline(
+        new AuthorizationContract(
+          new InMemoryAuthorizationVersions({ "super_admin-synthetic": 1 }),
+        ),
+      ),
+      {
+        calendar: async () => ({ state: "success", data: { noSchoolYear: true } }),
+      } as unknown as AnimalCareApplicationPort,
+    );
+    const answer = await none.calendar(s, organization);
+    assert.ok(answer.state === "success" && Object.isFrozen(answer.data));
+    assert.deepEqual(answer.data, { noSchoolYear: true });
   });
 
   it("gives the settings to a super admin only, and refuses everyone else before the port", async () => {

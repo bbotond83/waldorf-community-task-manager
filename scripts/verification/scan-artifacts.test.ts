@@ -358,3 +358,32 @@ describe("scan configuration and timing", () => {
     });
   });
 });
+
+describe("code scan", () => {
+  // Built from parts, so this file does not hold the texts the scan looks for.
+  const processImport = `import { spawn } from "node:child${"_"}process";`;
+  const evaluated = `export const run = (code: string) => ${"ev"}al(code);`;
+
+  it("covers the application and the non-test files of the spreadsheet load", () => {
+    withTree(
+      {
+        "src/planted.ts": evaluated,
+        "scripts/spreadsheet-load/planted.ts": processImport,
+        "scripts/spreadsheet-load/nested/evaluated.ts": evaluated,
+        "scripts/spreadsheet-load/planted.test.ts": processImport,
+        "scripts/db/tool.ts": processImport,
+        "scripts/spreadsheet-load-other/tool.ts": processImport,
+      },
+      (root) => {
+        const matched = runScan("sast", { root }).findings.map(
+          (finding) => finding.split(" matched ")[0],
+        );
+        assert.deepEqual(matched.sort(), [
+          "scripts/spreadsheet-load/nested/evaluated.ts",
+          "scripts/spreadsheet-load/planted.ts",
+          "src/planted.ts",
+        ]);
+      },
+    );
+  });
+});

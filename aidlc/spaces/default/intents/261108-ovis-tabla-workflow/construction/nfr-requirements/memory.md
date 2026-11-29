@@ -28,4 +28,6 @@
 - 2026-11-15T13:40:00Z [unit u4-working-groups] — Family erasure keeps deleting memberships rather than ending them; erasure removes history by design, so the ended-rows-stay rule covers leaving and removal only.
 
 ## Open questions
+
+- 2026-11-26T19:35:00Z [unit u15-spreadsheet-migration] — Owner chose to carry R-08 to R-11 (u15 nfr-requirements/reviews/review-02.md) into the U15 Code Generation plan: hidden workbook content in the fixtures guard; how numeric phones are detected and where broken test cells live; repeated keys and entry positions in the mapping file; leftover sign-in accounts after a reset. The plan must also prove that npm audit covers the SheetJS download (NFR7.1), using an older version with a listed advisory.
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->

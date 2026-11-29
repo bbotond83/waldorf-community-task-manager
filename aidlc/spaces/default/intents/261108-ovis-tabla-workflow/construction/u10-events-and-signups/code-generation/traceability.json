@@ -57,6 +57,7 @@
     "NFR7.4",
     "NFR8",
     "NFR9",
+    "NFR9.2",
     "NFR10",
     "NFR11"
   ],
@@ -335,6 +336,11 @@
       "id": "NFR9",
       "status": "OK",
       "target": "tests/browser/events-timing.spec.ts"
+    },
+    {
+      "id": "NFR9.2",
+      "status": "OK",
+      "target": "tests/database/events-timing.test.ts"
     },
     {
       "id": "NFR10",

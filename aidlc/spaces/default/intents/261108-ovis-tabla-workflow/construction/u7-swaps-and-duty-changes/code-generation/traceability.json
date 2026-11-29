@@ -282,7 +282,7 @@
     {
       "id": "NFR9.1",
       "status": "OK",
-      "target": "tests/database/swaps-timing.test.ts"
+      "target": "tests/browser/swaps-timing.spec.ts"
     },
     {
       "id": "NFR9.2",

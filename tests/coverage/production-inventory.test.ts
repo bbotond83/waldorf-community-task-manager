@@ -150,7 +150,11 @@ describe("honest executable denominator", () => {
     // and the result (app/admin/_components: 3), their reads (app/admin/_lib/removal-reads.ts) and three pages (the
     // family's confirmation and the two result pages): 386 + 7.
     // The CI split adds scripts/verification/parts.ts: 393 + 1.
-    expect(inventory.length).toBe(394);
+    // U15's file and output layer adds six files under scripts/spreadsheet-load (file-gate, mapping-reader,
+    // repeated-keys, report, reporter and tidy): 394 + 6. The reader, the planning and the command add thirteen there
+    // (answers, build-fixture, layout, layout-check, loader, main, planner-books, planner-families, planner-todos,
+    // runner, source-keys, test-workbook and workbook-reader): 400 + 13.
+    expect(inventory.length).toBe(413);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "src/runtime/StatusBadge.tsx",

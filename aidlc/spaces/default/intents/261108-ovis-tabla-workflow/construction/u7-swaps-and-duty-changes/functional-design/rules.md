@@ -71,8 +71,8 @@ rules:
     category: policy
     applies_to: [ChangeRequest]
     trigger: swap_request
-    logic: The caller sends the versions of both places as its screen showed them; a mismatch is refused before anything changes. Then both places become swap_pending, which raises each place's version by one, and the request stores the versions the places have after that change (sourceVersion and targetVersion), together with both families, both duties and the reason (up to 500 characters after trimming; empty is stored as nothing). Storing the versions after the pending mark is what lets BR72.1 tell an unchanged place from a changed one. The other family gets the swap_requested notice, which carries the reason.
-    violation: Invalidated refusal REQUEST_VERSION_STALE; validation refusal on a reason over 500 characters.
+    logic: The caller sends the versions of both places as its screen showed them; a mismatch is refused before anything changes. Exception (2026-11-28, owner decision) - when either place already belongs to an open swap or cancellation request, the refusal is REQUEST_DUPLICATE (BR71.3) even if the sent versions are old by then, so of two competing requests the later one is told about the earlier one (NFR5.2). An old version with no open request on either place is still refused with REQUEST_VERSION_STALE. Then both places become swap_pending, which raises each place's version by one, and the request stores the versions the places have after that change (sourceVersion and targetVersion), together with both families, both duties and the reason (up to 500 characters after trimming; empty is stored as nothing). Storing the versions after the pending mark is what lets BR72.1 tell an unchanged place from a changed one. The other family gets the swap_requested notice, which carries the reason.
+    violation: Invalidated refusal REQUEST_VERSION_STALE, or conflict refusal REQUEST_DUPLICATE when a place is already in an open request (2026-11-28, owner decision); validation refusal on a reason over 500 characters.
     source: FR8.5, AC8.3.1, AC8.2.9, contract C8
   # --- Answering a swap ------------------------------------------------------------------------
   - id: BR72.1
@@ -204,7 +204,7 @@ rules:
     applies_to: [ChangeRequest, Place]
     trigger: cancellation_request
     logic: The place must be active, not in an open request (BR71.3) and its duty not started. A weekend slot place is refused (the family changes its pick instead, Q2), and an animal-care slot is given up with U8's slot_give_up (C19). The reason is stored as for a swap. The place becomes cancellation_pending and stays with the family until the decision. Today's refusal of rota duties (DUTY_ROTA_MANAGED) is retired.
-    violation: Conflict refusal REQUEST_DUPLICATE, DUTY_CLOSED, SWAP_SLOT_FOLLOWS_WEEK or SLOT_NOT_RELEASABLE; invalidated REQUEST_VERSION_STALE.
+    violation: Conflict refusal REQUEST_DUPLICATE, DUTY_CLOSED, SWAP_SLOT_FOLLOWS_WEEK or SLOT_NOT_RELEASABLE; invalidated REQUEST_VERSION_STALE. A place already in an open request gives REQUEST_DUPLICATE even if the sent version is old; an old version with no open request gives REQUEST_VERSION_STALE (2026-11-28, owner decision, the exception of BR71.5).
     source: assumption A6, FR8.5, AC8.3.2, Q2, contract C19
   - id: BR76.2
     statement: Approving the cancellation of a rota duty frees and flags the week, and its weekend pick goes back to the weekend family.

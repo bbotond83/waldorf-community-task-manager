@@ -5,7 +5,12 @@ type Manifest = {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
 };
-type Lock = { packages: Record<string, { version?: string }> };
+type Lock = {
+  packages: Record<
+    string,
+    { version?: string; resolved?: string; integrity?: string; dev?: boolean }
+  >;
+};
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8")) as Manifest;
 const lock = JSON.parse(readFileSync("package-lock.json", "utf8")) as Lock;
@@ -23,6 +28,16 @@ describe("pinned dependency versions (FR6.2)", () => {
 
   it.each(PINNED)("keeps %s in package.json equal to the version in package-lock.json", (name) => {
     expect(lock.packages[`node_modules/${name}`]?.version).toBe(declared[name]);
+  });
+
+  // The Excel reader comes from its maker's own server, not the public registry (U15 NFR7.1).
+  it("pins the Excel reader to its maker's exact download address, for development only", () => {
+    const address = "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz";
+    expect(manifest.devDependencies?.xlsx).toBe(address);
+    expect(manifest.dependencies?.xlsx).toBeUndefined();
+    const locked = lock.packages["node_modules/xlsx"];
+    expect(locked).toMatchObject({ version: "0.20.3", resolved: address, dev: true });
+    expect(locked?.integrity).toMatch(/^sha512-/);
   });
 
   it("pins the CSS check packages to exact versions too", () => {

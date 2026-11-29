@@ -348,15 +348,25 @@ function executableFiles(root: string): string[] {
   );
 }
 
-/** SAST (application code only) and the no-deployment check (existing rules, unchanged). */
+/**
+ * Code the SAST rules cover: the application, and the one-off spreadsheet load, which reads a file from outside and
+ * writes to the database (U15). The load's tests are not covered; some start a second process.
+ */
+const isScannedCode = (path: string) =>
+  path.startsWith("app/") ||
+  path.startsWith("src/") ||
+  (path.startsWith("scripts/spreadsheet-load/") && !/\.test\.[cm]?[jt]sx?$/.test(path));
+
+/** SAST (application code and the spreadsheet load) and the no-deployment check. */
 export function scanSast(root: string): ScanResult {
   const files = executableFiles(root);
   return {
-    findings: scanPatterns(
-      root,
-      files.filter((path) => path.startsWith("app/") || path.startsWith("src/")),
-      [/\beval\s*\(/, /new\s+Function\s*\(/, /dangerouslySetInnerHTML\s*=/, /child_process/],
-    ),
+    findings: scanPatterns(root, files.filter(isScannedCode), [
+      /\beval\s*\(/,
+      /new\s+Function\s*\(/,
+      /dangerouslySetInnerHTML\s*=/,
+      /child_process/,
+    ]),
     scanned: files.length,
   };
 }

@@ -180,6 +180,158 @@ npm run start
 curl http://127.0.0.1:3000/api/readiness    # {"status":"ready","marker":"waldorf-local-ready"}
 ```
 
+## One-off spreadsheet load
+
+A command you run by hand loads the parent, to-do and library tabs of the community's workbook into the **local**
+database. It loads families first, then to-do tasks, then books, and ignores every other tab and column. It never
+changes a record it loaded earlier, sends no invitation or e-mail, and writes no file. The tab names and column headers
+it looks for are listed in [`scripts/spreadsheet-load/layout.ts`](./scripts/spreadsheet-load/layout.ts).
+
+The automatic checks use only the invented workbook in `tests/fixtures/fictitious/`. Whether the command reads the real
+layout is shown only by a trial run by hand on the anonymised workbook, and that workbook is used only after the
+anonymiser has been fixed, run again and its output checked. Never put the real workbook, your mapping file, or any real
+name or contact in this repository.
+
+### Before the run
+
+1. Start and migrate the local stack (`npm run db:start`, `npm run db:migrate`).
+2. The database must hold exactly one community and every working group your mapping file names. Today only
+   `npm run db:seed` creates a community locally, so a trial run sits beside its invented sample families. A super admin
+   can add a missing group in the app.
+3. No sign-in account may use an address that appears in the parent tab, or that parent's whole family is refused, and
+   so are the tasks it owns. Give an administrator account a separate address first.
+4. Keep the workbook and the mapping file **outside the repository**. The workbook may be at most 5 MB, the mapping file
+   at most 1 MB, and each of the three tabs may hold at most 2000 non-empty rows.
+
+On the three tabs, a cell merged down several rows of one column counts as filled in each of those rows (the two parents
+of a family share their child cell, and sometimes their residence). A merge over more than one column below the header
+row stops the run. Rows with no value of their own are skipped.
+
+### The mapping file
+
+The mapping file is JSON. Every table is a **list** of entries. `familyByChildCell`, `parentCountByFamily` and
+`ownerByTopic` are required (they may be empty lists); the others may be left out. An unknown key, a key written twice
+in one object, or two entries about the same thing stop the run. Texts are compared ignoring letter case and spacing;
+accents count. All names below are invented.
+
+| Table                 | One entry                                                                | What it says                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `familyByChildCell`   | `{ "childCell", "family" }`                                              | The family of the parent rows with this child cell.                                                                              |
+| `parentCountByFamily` | `{ "family", "count" }`                                                  | How many of the family's parents are listed in the parent tab. Required for every family.                                        |
+| `familyByParentRow`   | `{ "row", "family", "parentName", "childCell" }`                         | The family of one row, for an empty child cell or two families with the same child cell. Names the cells expected on that row.   |
+| `ownerByTopic`        | `{ "topic", "ownerKind", "owner" }`                                      | The owner of the tasks with this Téma cell. `ownerKind` is `group` (a working group's name) or `family` (a family of this file). |
+| `ownerByTodoRow`      | `{ "row", "ownerKind", "owner", "tema", "reszfeladat" }`                 | The owner of one to-do row; wins over the topic. Names the two cells expected on that row.                                       |
+| `doneStatusPhrases`   | a text                                                                   | A status that also means done, besides "kész".                                                                                   |
+| `bookOwnerByCell`     | `{ "ownerCell", "parentName" }` or `{ "ownerCell", "keepAsText": true }` | For an owner cell that is not exactly one parent's full name: whose it is, or that the cell is kept as typed text.               |
+
+```json
+{
+  "familyByChildCell": [{ "childCell": "Kitalált Gomba", "family": "Kitalált Szeder család" }],
+  "parentCountByFamily": [
+    { "family": "Kitalált Szeder család", "count": 1 },
+    { "family": "Kitalált Dió család", "count": 1 }
+  ],
+  "familyByParentRow": [
+    {
+      "row": 8,
+      "family": "Kitalált Dió család",
+      "parentName": "Kitalált Dió Dani",
+      "childCell": ""
+    }
+  ],
+  "ownerByTopic": [
+    { "topic": "Kitalált kerítés", "ownerKind": "group", "owner": "Kitalált kertész csoport" }
+  ],
+  "doneStatusPhrases": ["megvan"],
+  "bookOwnerByCell": [{ "ownerCell": "Kitalált óvoda könyve", "keepAsText": true }]
+}
+```
+
+Work out each parent count from your own knowledge of who is listed, never by copying it from a run's report. It is the
+check that two families have not been read as one. It cannot catch a row override that swaps equal numbers of parents
+between two families. Two families with the same surname need two different names. After sorting, inserting or deleting
+rows, correct the row numbers the run reports as mismatched.
+
+### Running it
+
+```bash
+npm run --silent migration:load -- --workbook <path> --mapping <path>
+```
+
+`--silent` stops npm repeating the two paths. The command runs only against the local stack: it uses the same guard as
+the seed and the reset.
+
+### Reading the report
+
+The report holds only counts, fixed tab, column and field names, row numbers as the spreadsheet shows them, positions
+in the mapping file and fixed codes. It never shows a cell value. A run ends with exit code 0 only when nothing was
+refused or failed and the run record was written.
+
+| Line                                               | Meaning                                                                                                                 |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `todo: read …, loaded …, already loaded …, …`      | One line per tab. For families the numbers count families; "changed and not updated" means a loaded family now differs. |
+| `layout todo column "Prio": header_missing`        | A tab or column header is missing or repeated, or a tab has too many rows. Nothing was written.                         |
+| `mapping file table …, mapping file position 3: …` | The third entry of that table of the mapping file (counted from 1). Nothing was written.                                |
+| `families rows 4, 9: …`                            | Those spreadsheet rows, with the field where one is to blame.                                                           |
+| `information: book owners kept as typed text …`    | The rows whose owner stayed typed text because the mapping file said so. Not a problem.                                 |
+| `failed while loading: todo rows 7`                | The record being sent when the run stopped, or the books whose owner was being looked up. Check those rows.             |
+| `run failure: …`                                   | Why the run stopped.                                                                                                    |
+| `run record: written / not_written / not_due`      | Whether the run was noted in the audit log. `not_due` means loading never started.                                      |
+
+| Code                                                                                            | What to do                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `family_not_mapped`, `mapping_row_mismatch`, `family_parent_count_mismatch`                     | Nothing was written. Add or correct the mapping entries for the listed rows.                                                                |
+| `merge_spans_columns`                                                                           | Nothing was written. Unmerge the cells on those rows.                                                                                       |
+| `parent_rows_conflict`                                                                          | Two rows of one parent give different values (letter case counts). The whole family is refused.                                             |
+| `invalid`, `empty`, `required`, `too_many`, `request_invalid`, `refused`                        | Correct the named field on the listed rows.                                                                                                 |
+| `phone_leading_digit_lost`                                                                      | The phone cell is a number that lost its leading zero or plus. Make it a text cell.                                                         |
+| `email_unavailable`                                                                             | The address is used twice, or by an existing parent or account.                                                                             |
+| `owner_not_mapped`, `owner_not_found`                                                           | Add the owner to the mapping file, or check that the group or family exists and was loaded. A book needs exactly one parent with that name. |
+| `duplicate_key_rows`                                                                            | Rows with the same key cells (to-do: Téma and Részfeladat; book: title and authors) differ elsewhere. Make the key cells different.         |
+| `usage_invalid`, `…_inside_repository`, `…_unreadable`, `…_too_large`                           | Check the command and the two files.                                                                                                        |
+| `mapping_invalid`, `mapping_repeated_entry`, `mapping_repeated_key`                             | Correct the mapping file at the listed positions.                                                                                           |
+| `local_stack_refused`, `community_not_single`                                                   | Check the local stack, and that it holds exactly one community.                                                                             |
+| `database_failed`, `connection_lost`, `unexpected_error`                                        | Loading stopped. What was stored is whole; running again is safe.                                                                           |
+| `tab_missing`, `tab_repeated`, `header_missing`, `header_repeated`                              | Nothing was written. Make each named tab and column header appear exactly once.                                                             |
+| `too_many_rows`, `layout_invalid`                                                               | Nothing was written. Follow the `layout …` lines: reduce the rows, or correct the tabs, headers or merged cells.                            |
+| `mapping_incomplete`                                                                            | Nothing was written. Correct the mapping entries or rows listed in the other lines.                                                         |
+| `mapping_missing_table`, `mapping_unknown_key`                                                  | Add the missing table to the mapping file, or remove the key it does not know.                                                              |
+| `not_found`, `not_a_parent`, `unknown`, `one_only`, `one_required`, `not_before_after_deadline` | The database refused the row. Check the named field, such as the owner or the dates, on the listed rows.                                    |
+
+Fix what is reported and run again until nothing is refused. Records already loaded are left alone, so change a loaded
+record in the app. A to-do or book row whose key cells you edit counts as a new one.
+
+**After permanently deleting a family in the app**, its load record is deleted too, so a later run would create the
+family again with its contact details. Before any later run, remove its rows from the sheet and its parent count from
+the mapping file, or do not run the command again.
+
+### Starting over
+
+Use this after a trial run, or when too much is wrong to correct in the app. It erases **all** local data of the default
+schema, the audit log and everything entered by hand included.
+
+1. `npm run db:reset -- --yes`. The reset removes only the sign-in accounts whose address starts with `public.`. It
+   keeps accounts whose address does not, such as one made by accepting an invitation with an address from the parent
+   tab, and such an account would make that parent's family be refused.
+2. Delete each leftover account by its exact address. First check the name of the database container (it should be
+   `supabase_db_waldorf-community-task-manager`), then run one command per address:
+
+   ```bash
+   docker ps --format '{{.Names}}'
+   ```
+
+   ```bash
+   docker exec supabase_db_waldorf-community-task-manager psql -U postgres -d postgres \
+     -c "delete from auth.users where lower(email) = lower('<address>')"
+   ```
+
+   It answers `DELETE 1` when the account was removed and `DELETE 0` when no account has that address. This deletion
+   cannot be undone, and it is only for the local stack.
+
+3. `npm run db:seed` to create the community (with its invented sample families), add any working group the mapping file
+   names that the seed did not create, and give any administrator account an address that is not in the parent tab.
+4. Run the load again.
+
 ## Test phases and quality checks
 
 The phases run one after the other, and each one resets the schemas it uses, so no two runs share a schema at the same
@@ -191,10 +343,22 @@ specs use the stack.
 | Static checks           | `npm run format:check`, `npm run lint`, `npm run typecheck`                                                                                                    | none                               |
 | Stack-free tests        | `npm test` (domain, scripts and delivery tests), `npm run test:coverage` (at least 80% lines, branches and functions across all production source)             | none                               |
 | Database tests          | `npm run test:database:roles`, `test:database:stack`, `test:database:identity`, `test:database:directory`, `test:database:notifications`, `test:database:seed` | `public`, `worker_1` to `worker_4` |
-| Shuffled database run   | `npm run test:database:shuffled` (every database test file in random order, to find hidden order dependence)                                                   | `worker_1` to `worker_4`           |
+| Shuffled database run   | `npm run test:database:shuffled` (every database test file in random order, to find hidden order dependence)                                                   | `public`, `worker_1` to `worker_4` |
 | Build, bundle and smoke | `npm run build`, `npm run test:bundle` (the seed module and the service-role key are absent from the browser output), `npm run smoke:start`                    | none                               |
 | Browser phase           | `npm run test:browser` (all three browsers), `npm run test:a11y` (only the accessibility checks)                                                               | `worker_1` to `worker_3`           |
 | Security scans          | `npm run verify:security` (privacy, secrets, SAST, no-deploy, dependency audit with high and critical blocking)                                                | none                               |
+
+**Warning: the database tests empty the database copies they use, and these include `public`, which holds your local
+app data.** This applies to `test:database:stack`, `test:database:identity`, `test:database:directory`,
+`test:database:notifications`, `test:database:seed`, `test:database:shuffled` (it runs whole files) and
+`npm run verify:local`. Run them only when you agree to lose that data. To check the one-off load alone, run its
+database test files (the ones named `tests/database/migration-…` in `test:database:directory`) on one separate worker
+copy, one file or several at a time; without the name pattern they empty `public` too. Do not assume the pattern
+protects any other test file.
+
+```bash
+node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern="in worker_3" tests/database/migration-run.test.ts
+```
 
 The pieces behind these commands can be run alone: `npm run test:domain` (the node test runner over `src/`),
 `npm run test:scripts` (the tooling tests), `npm run test:delivery` (the component and page tests),
