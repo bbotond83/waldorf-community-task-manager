@@ -15,9 +15,39 @@
     "AC10.1.2",
     "AC10.1.3",
     "AC10.2.1",
-    "AC10.2.2"
+    "AC10.2.2",
+    "NFR9.1",
+    "NFR9.2",
+    "NFR9.3",
+    "NFR9.4",
+    "NFR9.5"
   ],
   "coverage": [
+    {
+      "id": "NFR9.5",
+      "status": "OK",
+      "target": "tests/integration/animal-care-screens.test.tsx"
+    },
+    {
+      "id": "NFR9.1",
+      "status": "OK",
+      "target": "tests/browser/animal-care-timing.spec.ts"
+    },
+    {
+      "id": "NFR9.2",
+      "status": "OK",
+      "target": "tests/database/animal-timing.test.ts"
+    },
+    {
+      "id": "NFR9.3",
+      "status": "OK",
+      "target": "tests/database/animal-timing.test.ts"
+    },
+    {
+      "id": "NFR9.4",
+      "status": "OK",
+      "target": "tests/database/animal-timing.test.ts"
+    },
     {
       "id": "AC7.1.1",
       "status": "OK",

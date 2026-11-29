@@ -1,0 +1,21 @@
+{
+  "stage": "functional-design",
+  "unit": "u15-spreadsheet-migration",
+  "upstream_ids": ["AC18.1.1", "AC18.1.2", "AC18.1.3", "AC18.1.4", "AC18.1.5"],
+  "coverage": [
+    { "id": "AC18.1.1", "status": "OK", "target": "BR180.1, BR180.2, BR180.6, BR180.8, BR180.10, BR180.11" },
+    { "id": "AC18.1.2", "status": "OK", "target": "BR180.13, BR180.14" },
+    { "id": "AC18.1.3", "status": "OK", "target": "BR180.12, BR180.18" },
+    { "id": "AC18.1.4", "status": "OK", "target": "BR180.4" },
+    { "id": "AC18.1.5", "status": "OK", "target": "BR180.17" }
+  ],
+  "reverse": [
+    { "id": "BR180.3", "status": "N/A", "target": "safety guard from NFR1 and the local-only constraint" },
+    { "id": "BR180.5", "status": "N/A", "target": "technical rule for reading child cells (FR18.1)" },
+    { "id": "BR180.7", "status": "N/A", "target": "owner decision Q2" },
+    { "id": "BR180.9", "status": "N/A", "target": "owner decision Q6" },
+    { "id": "BR180.15", "status": "N/A", "target": "audit requirement NFR4" },
+    { "id": "BR180.16", "status": "N/A", "target": "authorization requirement NFR3" },
+    { "id": "BR180.19", "status": "N/A", "target": "owner decision Q7" }
+  ]
+}

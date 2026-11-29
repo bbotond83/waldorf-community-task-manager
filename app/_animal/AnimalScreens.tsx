@@ -3,6 +3,7 @@ import type {
   AnimalFairShareModel,
   AnimalSlotItem,
   AnimalSlotsModel,
+  AnimalYearAnswer,
   ApplicationResult,
   InfoLink,
 } from "../../src/application/index.ts";
@@ -15,7 +16,6 @@ import { CalendarForm, CreateSlotsForm, GiveUpForm, SignUpForm } from "./AnimalF
 import { resolveAnimalCareFacade } from "./facade.ts";
 import type { SessionContext } from "../../src/application/index.ts";
 import type { Scope } from "../../src/access/index.ts";
-import { resolveRotaFacade } from "../_identity/rota-facade.ts";
 
 const symbol = (icon: keyof typeof STATUS_ICON_CHARACTERS): StatusSymbol => ({
   icon,
@@ -156,9 +156,16 @@ function FairShare({ model }: Readonly<{ model: AnimalFairShareModel }>) {
   );
 }
 
+/** True only when a read succeeded and answered that there is no school year; a failed read never says so. */
+const saysNoSchoolYear = <T extends object>(
+  result: ApplicationResult<AnimalYearAnswer<T>>,
+): boolean =>
+  (result.state === "success" || result.state === "recovery") && "noSchoolYear" in result.data;
+
 /**
  * The animal-care sign-up page: the fair-share panel, then two weeks of days with a morning and an afternoon slot each
- * (BR80 to BR85). A taken slot shows the family name only; a failed read shows an error, never an empty week.
+ * (BR80 to BR85). A taken slot shows the family name only; a failed read shows an error, never an empty week. The page
+ * makes two reads, the slot list and the fair share; each chooses the school year itself (NFR9.5).
  */
 export async function AnimalCareScreen({
   session,
@@ -172,21 +179,16 @@ export async function AnimalCareScreen({
   /** A teacher only reads who looks after the animals: no sign-up, give-up or swap controls. */
   readOnly?: boolean;
 }>) {
-  const [animal, rota] = await Promise.all([resolveAnimalCareFacade(), resolveRotaFacade()]);
-  const overview = rota ? await rota.getOverview(session, scope) : terminalFailure();
-  const yearId =
-    overview.state === "success" || overview.state === "recovery"
-      ? overview.data.schoolYear?.id
-      : undefined;
-  let slots: ApplicationResult<AnimalSlotsModel> = terminalFailure();
-  let share: ApplicationResult<AnimalFairShareModel> = terminalFailure();
-  if (animal && yearId) {
+  const animal = await resolveAnimalCareFacade();
+  let slots: ApplicationResult<AnimalYearAnswer<AnimalSlotsModel>> = terminalFailure();
+  let share: ApplicationResult<AnimalYearAnswer<AnimalFairShareModel>> = terminalFailure();
+  if (animal) {
     [slots, share] = await Promise.all([
-      animal.slots(session, scope, { schoolYearId: yearId }),
-      animal.fairShare(session, scope, yearId),
+      animal.slots(session, scope),
+      animal.fairShare(session, scope),
     ]);
   }
-  const noYear = overview.state !== "success" && overview.state !== "recovery" ? false : !yearId;
+  const noYear = saysNoSchoolYear(slots) || saysNoSchoolYear(share);
   return (
     <section className="parent-page parent-animal-page" data-testid="animal-page">
       <header>
@@ -214,7 +216,7 @@ export async function AnimalCareScreen({
             emptyMessage="Még nincs adat."
             testId="animal-share-state"
           >
-            {(model) => <FairShare model={model} />}
+            {(model) => ("noSchoolYear" in model ? null : <FairShare model={model} />)}
           </ParentStatePanel>
           <ParentStatePanel
             result={slots}
@@ -222,7 +224,7 @@ export async function AnimalCareScreen({
             testId="animal-slots-state"
           >
             {(model) =>
-              model.slots.length === 0 ? (
+              "noSchoolYear" in model ? null : model.slots.length === 0 ? (
                 <p className="parent-empty" role="status" data-testid="animal-empty">
                   A következő hetekre még nincsenek időpontok.
                 </p>
@@ -256,53 +258,60 @@ export async function AnimalCareScreen({
   );
 }
 
-/** The settings of a school year for a super admin: the two times, the alert group and the slot creation (BR80). */
+/**
+ * The settings of a school year for a super admin: the two times, the alert group and the slot creation (BR80). The one
+ * read, the calendar read, chooses the year when the address names none and answers with its name (NFR9.5).
+ */
 export async function AnimalSettingsScreen({
   session,
   scope,
   schoolYearId,
-  schoolYearName,
 }: Readonly<{
   session: SessionContext;
   scope: Scope;
+  /** The year named by `?tanev=`; without one the database chooses. */
   schoolYearId: string | undefined;
-  schoolYearName: string | undefined;
 }>) {
   const animal = await resolveAnimalCareFacade();
-  const result: ApplicationResult<AnimalCalendarModel> =
-    animal && schoolYearId
-      ? await animal.calendar(session, scope, schoolYearId)
-      : terminalFailure();
+  const result: ApplicationResult<AnimalYearAnswer<AnimalCalendarModel>> = animal
+    ? await animal.calendar(session, scope, schoolYearId)
+    : terminalFailure();
+  const yearName =
+    (result.state === "success" || result.state === "recovery") && !("noSchoolYear" in result.data)
+      ? result.data.schoolYearName
+      : undefined;
   return (
     <section className="admin-page admin-animal-page" data-testid="admin-animal-page">
       <header>
-        <p className="eyebrow">Adminisztráció{schoolYearName ? ` · ${schoolYearName}` : ""}</p>
+        <p className="eyebrow">Adminisztráció{yearName ? ` · ${yearName}` : ""}</p>
         <h1 tabIndex={-1}>Állatgondozás</h1>
         <p>
           A tanév két kezdési ideje és az értesített csoport. A mentés után hozhatók létre az
           időpontok.
         </p>
       </header>
-      {!schoolYearId ? (
+      {saysNoSchoolYear(result) ? (
         <p className="parent-empty" role="status" data-testid="admin-animal-no-year">
           Még nincs tanév. Vegyen fel egyet a Nyilvántartások oldalon.
         </p>
       ) : (
         <ParentStatePanel result={result} emptyMessage="Nincs adat." testId="admin-animal-state">
-          {(calendar) => (
-            <>
-              <CalendarForm calendar={calendar} />
-              <section className="admin-animal-slots" data-testid="admin-animal-slots">
-                <h2>Időpontok</h2>
-                <p data-testid="admin-animal-slot-count">
-                  {calendar.exists
-                    ? `Eddig ${calendar.slotCount} időpont van.`
-                    : "Előbb mentsd el a beállításokat."}
-                </p>
-                {calendar.exists && <CreateSlotsForm calendar={calendar} />}
-              </section>
-            </>
-          )}
+          {(calendar) =>
+            "noSchoolYear" in calendar ? null : (
+              <>
+                <CalendarForm calendar={calendar} />
+                <section className="admin-animal-slots" data-testid="admin-animal-slots">
+                  <h2>Időpontok</h2>
+                  <p data-testid="admin-animal-slot-count">
+                    {calendar.exists
+                      ? `Eddig ${calendar.slotCount} időpont van.`
+                      : "Előbb mentsd el a beállításokat."}
+                  </p>
+                  {calendar.exists && <CreateSlotsForm calendar={calendar} />}
+                </section>
+              </>
+            )
+          }
         </ParentStatePanel>
       )}
     </section>

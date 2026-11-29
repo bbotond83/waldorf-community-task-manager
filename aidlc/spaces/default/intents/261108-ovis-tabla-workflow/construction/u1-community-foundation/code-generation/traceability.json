@@ -56,7 +56,7 @@
     { "id": "NFR7.3", "status": "OK", "target": "scripts/verification/run-local-verification.ts" },
     { "id": "NFR8.1", "status": "OK", "target": "src/runtime/WorkingGroupList.tsx" },
     { "id": "NFR8.2", "status": "OK", "target": "tests/browser/community-roles.spec.ts" },
-    { "id": "NFR9.1", "status": "OK", "target": "verification/reports/u1-community-foundation/nfr9-timings.json" },
+    { "id": "NFR9.1", "status": "OK", "target": "tests/browser/community-timing.spec.ts" },
     { "id": "NFR9.2", "status": "OK", "target": "tests/database/directory-timing.test.ts" },
     { "id": "NFR11.1", "status": "OK", "target": "tests/database/lifecycle.test.ts" },
     { "id": "BR1.1", "status": "OK", "target": "supabase/migrations/20261047_community_foundation.sql" },

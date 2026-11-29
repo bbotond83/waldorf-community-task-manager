@@ -2,9 +2,9 @@
 
 ## Summary
 
-- Builds: a school year's morning and afternoon animal-care slots, sign-up, giving a slot up until 24 hours before, the fair-share panel, the monthly fair-share reminder and the daily empty-slot warnings, the information page with its six starting sections, who may edit them, and the duty-card links to them
-- Touches: one new migration in `supabase/migrations`, `src/data`, `src/application`, `src/access`, `app/szulo/allatok` (new), `app/informacio` (new, shared by every role), the animal-care settings screen in `app/admin`, the duty card, `scripts/db/seed`, `verification`, and the existing catalogue, duty-card and notice tests
-- Tests: new database test files with the fixed list (calendar and slot creation, sign-up and give-up, races, fair share, the two daily checks, information sections, duty-card links, migration), changed adapter, facade and screen tests, catalogue tests, and a new animal-care and information browser specification
+- Builds: removes the extra data request on the animal-care sign-up page (parent and teacher view: 3 requests become 2) and the settings screen (2 become 1), as NFR9.5 requires; the speed checks (steps 21 to 23) are already built
+- Touches: one new forward-only migration that lets three animal-care reads choose the current school year themselves, the app code for those reads and screens, their tests and this unit's records; the screens should look and behave as before
+- Tests: database, adapter, facade and screen tests for the changed reads, a test counting each page's requests (2, 1 and 1), and the speed checks again, with no limit relaxed
 
 ## Ground Rules
 
@@ -47,7 +47,7 @@
     },
     {
       "layer": "project",
-      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06) \n- ALWAYS stop leftover app servers (pkill -f next-server) before a full npm run verify:local, because a leftover server on port 3100 can block the browser runs. (learned 2026-11-14) \n\n- ALWAYS add every phone number or e-mail address used in a test to scripts/verification/privacy-allowlist.json, or the privacy scan fails the verification run. (learned 2026-11-14) \n\n- ALWAYS check owner-review screenshots for error pages before sending them, because a wrong address in the screenshot script silently shows an error screen instead of the intended screen. (learned 2026-11-14) \n\n- ALWAYS extend tests/database/identity-catalogue.test.ts (elevated-function list, policy-test list, scope-probe decisions) and src/data/notification-use-cases.test.ts when a new database function or table is added, or they fail on the new objects. (learned 2026-11-17)"
+      "text": "- ALWAYS treat current executable test and coverage results as authoritative when historical summaries contain stale counts (learned 2026-08-06) \n- ALWAYS include security and performance instructions when explicit NFR or privacy risks require them, even under Standard strategy (learned 2026-08-06) \n- ALWAYS report provisioned environment checks as outstanding evidence until they are executed against real integrations (learned 2026-08-06) \n- ALWAYS block CI on high and critical dependency vulnerabilities (learned 2026-08-06) \n- ALWAYS stop leftover app servers (pkill -f next-server) before a full npm run verify:local, because a leftover server on port 3100 can block the browser runs. (learned 2026-11-14) \n\n- ALWAYS add every phone number or e-mail address used in a test to scripts/verification/privacy-allowlist.json, or the privacy scan fails the verification run. (learned 2026-11-14) \n\n- ALWAYS check owner-review screenshots for error pages before sending them, because a wrong address in the screenshot script silently shows an error screen instead of the intended screen. (learned 2026-11-14) \n\n- ALWAYS extend tests/database/identity-catalogue.test.ts (elevated-function list, policy-test list, scope-probe decisions) and src/data/notification-use-cases.test.ts when a new database function or table is added, or they fail on the new objects. (learned 2026-11-17) \n\n- ALWAYS check that every file listed in the test:* scripts exists after editing those lists, because node --test skips a mistyped path without failing. (learned 2026-11-26) \n\n- ALWAYS set TMPDIR=\"$(getconf DARWIN_USER_TEMP_DIR)\" before the full check on the owner's Mac, because a long session TMPDIR likely stops the temporary test database from starting. (learned 2026-11-27) \n\n- ALWAYS run a unit's database tests only on separate worker copies unless the owner approves wiping the main (public) data, because an unfiltered test file can empty it. (learned 2026-11-27) \n\n- Speed checks must not depend on today's date: set up the dates they need in their own test data (learned 2026-11-28)"
     }
   ],
   "obligations": {
@@ -91,8 +91,8 @@
       "Documentation and traceability."
     ]
   },
-  "input_sha256": "sha256:7e57f43a84dafdf2f881bad3d2e69af7d331a70373be3005b521dbe35ed51924",
-  "contract_sha256": "sha256:5d63c64b08ccc084f9928899775ef98244d8bddec8541e8f8aa3fbb85933a4f8"
+  "input_sha256": "sha256:cb618ee4f559bf842694cbdd82431988b1746fea2e40bb69cbc91f11ebfa30df",
+  "contract_sha256": "sha256:6d190d6612e9ec935d897ff07ba758c6e53617d1c0a48f0b837c98d14b2a16dc"
 }
 ```
 
@@ -109,6 +109,8 @@
 | 12 to 13 | Application layer for all five stories |
 | 14 to 15 | All five stories on screen, NFR8, NFR9, NFR3.12 |
 | 16 to 17 | The Unit's closing evidence |
+| 21 to 23 | Repair after Build and Test (loop-back 1): NFR9.1 to NFR9.4 |
+| 24 to 27 | Owner request of 2026-11-28 after the review: NFR9.5 |
 
 ### Set-up
 
@@ -156,3 +158,20 @@
 - [ ] Step 18: Keep migration 20261069 and add a read-only teacher page `/teacher/allatok` with its menu entry, tests and expectations.
 - [ ] Step 19: Add migration 20261070 (calendar first-save conflict result; caller checked before the section lock; hidden sections out of a coordinator's reach) with database tests for the two-at-once, repeated-click and hidden cases.
 - [ ] Step 20: Run the full `npm run verify:local`, send the owner a screenshot of the teacher page, and ask for approval again.
+
+### Repair: missing speed checks (Build and Test loop-back 1)
+
+Steps 1 to 20 are earlier work and are not repeated. These steps add tests only. No limit is relaxed; if a run reaches its limit, or the large seed cannot support a check, stop and report the numbers without changing app code, a migration or the seed. Database and browser runs use separate worker copies only; the main (public) data is not touched. No check depends on today's date: each prepares the dates it needs in its own copy (`prepareSwapTimingYear`, which also moves the animal slots, plus invented set-up in the test files), including a rerun with `SWAP_TIMING_YEAR_ENDED=1`. Timings are one warm-up and then 5 measured runs where a call can be repeated, every run under its limit, with median and worst reported.
+
+- [ ] Step 21: Add `tests/database/animal-timing.test.ts` on the large seed (`seedSchema`, size `large`), and list it in `test:database:directory` and the shuffled run. Time signing up, giving up, saving a section with text of realistic length and saving the calendar, each under 2000 ms (NFR9.2); creating a whole year's slots from none under 10000 ms and again with nothing to add under 2000 ms, and a start-time change that moves every coming slot under 5000 ms (NFR9.3); and each daily check, `animal_empty_slots_check` and `animal_fair_share_check` on the month's first weekday, for one run and a second run of the same day, each under 5000 ms (NFR9.4). Every call must succeed and do real work, shown by asserting its result: slots created, then none; start times moved; notices created on the first check run and none on the second. Set-up and undo between runs are not timed. A call that can only do its work once on one set-up is measured once per fresh set-up, and the record says how many times.
+- [ ] Step 22: Add `tests/browser/animal-care-timing.spec.ts`, run only when `ANIMAL_TIMING` is set, in its own schema on the large seed: `/szulo/allatok` as a parent (the clock stops when the fair-share panel and the slot rows show), the same page with the "Minden család" list opened (from the start of the load until the family rows are visible), and `/informacio` (until the section list shows), each under 2000 ms (NFR9.1). The number of slot rows, families and sections on screen is asserted and printed, so an empty or error page cannot pass.
+- [ ] Step 23: Run both on worker copies, then record the timings and counts in `code-summary.md`, the changed files in `source-manifest.json` (keeping the earlier paths) and the NFR9.1 to NFR9.4 rows in `traceability.json` (one file per row); add the exact commands to `unit-test-instructions.md`.
+
+### Repair: page requests (owner request, 2026-11-28, NFR9.5)
+
+Steps 1 to 23 are done and are not repeated. The tests-only limit of steps 21 to 23 does not apply to these steps. Applied migration files are not edited. Database runs use worker copies or a test's own schema only; a test command that would empty the main (public) data is not run without the owner's approval. No limit is relaxed. If the fix needs more than this describes (for example the two year-picking rules differ in a way the owner would notice), stop and report.
+
+- [x] Step 24: In a new forward-only migration (next free number, `20261076_animal_reads_pick_year.sql`), replace `animal_slots_list`, `animal_fair_share` and `animal_calendar_get` from their latest definitions with the same signatures, so that a missing school year id means the year the screens use today (`rota_pick_school_year`; first confirm that the sign-up page and the settings screen both get that year now). With no such year, an allowed caller gets a successful answer that says there is no year; `animal_calendar_get` also returns the year's name for the page heading. A given id behaves as before, and who may call each read does not change; each replaced function states how its rights carry over. Then write and run the database tests: for each read, no id picks the expected year (also with a later year prepared), no year at all, the same refusals with no id (signed out, another community's caller, and for the settings read everyone but a super admin), and an unchanged answer for a given id. Outdated screen, repeated click and two people at once do not apply to reads.
+- [x] Step 25: Update the adapter (`src/data/animal-care.ts`), the facade and their models so the year id is optional and the answers carry the year (and, for the settings read, its name) or say there is none. Update and run their tests.
+- [x] Step 26: Change `app/_animal/AnimalScreens.tsx` and `app/admin/allatgondozas/page.tsx` so the sign-up page (parent and teacher view) makes only the slot list and fair-share reads, and the settings screen only the calendar read, keeping the same headings, empty, no-year and error states and the `?tanev=` choice. Add screen tests that count the data reads of the sign-up page (2), the information page (1) and the settings screen (1), counting calls to every data facade the screen can reach, not the session lookup or the menu. Run the screen, access and type checks, lint and format on the changed files, and `tests/browser/animal-care.spec.ts` in Chromium.
+- [x] Step 27: Run both speed checks of steps 21 and 22 again on a worker copy, then update `code-summary.md`, `source-manifest.json`, `traceability.json` (an NFR9.5 row). The summary also describes the changed reads.

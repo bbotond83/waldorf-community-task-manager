@@ -6,6 +6,7 @@ import type { AdminOperation } from "../../src/application/index.ts";
 import {
   BUSINESS_CODE_STATES,
   createAdminPort,
+  createChecklistPort,
   createEventPort,
   createParentPort,
   createRotaPort,
@@ -1435,12 +1436,14 @@ for (const schema of DIRECTORY_SCHEMAS) {
           "conflict",
           "REQUEST_DUPLICATE",
         );
-        const another = await f2.swap(A_F2_T5, A_F1_T4, 99, 99);
-        check(another, "invalidated", "REQUEST_VERSION_STALE");
+        // Owner decision of 2026-11-28: with an open request on the places, old versions get the duplicate refusal.
+        check(await f2.swap(A_F2_T5, A_F1_T4, 99, 99), "conflict", "REQUEST_DUPLICATE");
 
         // Approvals: a swap needs none, so a cancellation request is what the admin decides.
         if (second.state === "success")
           assert.equal((await f1.withdraw(second.data.id)).state, "success");
+        // With no open request left, old versions are still told as old.
+        check(await f2.swap(A_F2_T5, A_F1_T4, 99, 99), "invalidated", "REQUEST_VERSION_STALE");
         const cancelRequest = await f1.cancel(A_F1_T4, await version("assignments", A_F1_T4));
         assert.equal(cancelRequest.state, "success");
         const listed = await admin("super", "approvals.list", { state: "pending" });
@@ -1735,6 +1738,49 @@ for (const schema of DIRECTORY_SCHEMAS) {
           expectedVersion: 0,
         });
         assert.equal(asParent.state, "denied");
+      });
+    });
+
+    describe("the checklist port: a group's template list (U11)", () => {
+      it("regression: the database's own template_list answer passes the adapter with every field the screen needs", async () => {
+        const port = createChecklistPort((await services("adminSame")).database);
+        const group = must(
+          (await sql("select name from groups where id = $1", [GROUP_1]))[0],
+          "the coordinator's group",
+        ).name as string;
+        const task = (title: string) => ({ title });
+        const template = (tasks: { title: string }[]) => ({
+          name: "Csoportos próbasablon",
+          working_group_id: GROUP_1,
+          sections: [{ title: "Szülők", kind: "parents", tasks }],
+        });
+        const created = await port.saveTemplate({
+          idempotencyKey: nextKey("tp"),
+          template: template([task("Ablak"), task("Padló")]),
+        });
+        assert.equal(created.state, "success", JSON.stringify(created));
+        const id = created.state === "success" ? must(created.data.id ?? undefined, "the id") : "";
+        const row = async () => {
+          const list = await port.templatesForGroup(GROUP_1);
+          assert.equal(list.state, "success", JSON.stringify(list));
+          return list.state === "success" ? list.data.items.filter((item) => item.id === id) : [];
+        };
+        const expected = {
+          id,
+          name: "Csoportos próbasablon",
+          taskCount: 2,
+          status: "active",
+          version: 1,
+          workingGroupId: GROUP_1,
+          groupName: group,
+        };
+        assert.deepEqual(await row(), [expected]);
+        const edited = await port.saveTemplate({
+          idempotencyKey: nextKey("tp"),
+          template: { ...template([task("Ablak")]), id, expected_version: 1 },
+        });
+        assert.equal(edited.state, "success", JSON.stringify(edited));
+        assert.deepEqual(await row(), [{ ...expected, taskCount: 1, version: 2 }]);
       });
     });
   });

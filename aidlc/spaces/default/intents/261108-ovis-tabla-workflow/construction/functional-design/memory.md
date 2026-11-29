@@ -2,6 +2,8 @@
 > This file is kept up to date automatically while the stage runs. Add observations at the review step, not by editing here directly.
 
 ## Interpretations
+
+- 2026-11-26T16:32:58Z [unit u15-spreadsheet-migration] — the to-do topic combines the Téma and Részfeladat columns; Téma alone repeats on many rows and U12 defines topic as the heading of the job.
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 
 - 2026-11-17T14:20:00Z [unit u10-events-and-signups] — The sign-up deadline is shown and blocks nothing; FR13.3 says only that it is shown to parents, and the checklists work owns the reminders around it.
@@ -69,6 +71,8 @@
 - 2026-11-23T14:03:56Z [unit u11-checklists-and-templates] — U11 changes U10-era task_save so it refuses linking a task to an event (owner answer Q1); contract C4's event_task origin is retired rather than used. Listed as a contract delta.
 
 ## Tradeoffs
+
+- 2026-11-26T16:32:58Z [unit u15-spreadsheet-migration] — did not read the layout report outside the repository (owner choice); the owner confirms headers instead, so only the later trial run proves layout fidelity.
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
 - 2026-11-17T14:20:00Z [unit u10-events-and-signups] — A role's person is either a parent with an account or a typed name, never both; the organiser mark needs the parent, which lets removal clear it, at the cost of a second kind of role holder.
 - 2026-11-17T14:20:00Z [unit u10-events-and-signups] — The event's typed coordinator name is dropped in favour of roles; the teacher schedule then shows the oldest role instead, so one place holds "who is responsible" and removal has one typed field to clear.
@@ -101,6 +105,7 @@
 
 ## Open questions
 
+- 2026-11-26T19:10:00Z [unit u15-spreadsheet-migration] — Owner asked: fix review finding R-16 (reviews/review-05.md) in the U15 Code Generation plan. The unused-parent-count error may print a separately labelled mapping-file entry position (from 1, in written order; no tab or row number), allowed under BR180.14 and RunReport, covered by the violation text and a test.
 - 2026-11-24T17:40:00Z [unit u12-todo-and-my-tasks] — A task with a future "not before" date cannot be claimed (BR182.1); not in the requirements, confirm at the gate. Also confirm that coordinators may not create family-owned tasks.
 - 2026-11-24T17:40:00Z [unit u12-todo-and-my-tasks] — Confirm in the Stitch design where the "Kezelés" link sits on the group page and how the menu entries Feladataim and Teendők sit beside today's "Családi feladatok".
 - 2026-11-25T18:04:26Z [unit u14-removal-and-anonymisation] — A parent removed on their own keeps their name on the archived parent row until the family itself is deleted or anonymised; it is shown nowhere but the super admin's record. Confirm with the kindergarten's privacy responsibilities before go-live whether that is long enough to keep it.

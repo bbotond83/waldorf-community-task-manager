@@ -351,15 +351,37 @@ order:
 ```yaml
 shared-schema: migration-load
 functions:
-  migration_load_family: provided by U3
-  migration_load_todo: provided by U12
-  migration_load_book: provided by U13
+  migration_load_family: provided by U3, changed by U15
+  migration_load_todo: provided by U12, changed by U15
+  migration_load_book: provided by U13, changed by U15
+  migration_find_parent: provided by U15
+  migration_record_run: provided by U15
 callable_by: service_role only
-inputs:
+load_inputs:
   source_key: text; stable key from the row, so a second run creates no duplicates
+  organization_id: uuid
   payload: json
 returns: the C1 envelope, with no cell values
 failure: a bad row returns a refusal; the script reports its position and carries on
+family_load:
+  parent_optional_details: occupation (max 100), hobby (max 200), how_i_support (max 500); never a sharing choice
+  changed_payload: conflict with code idempotency_key_reused; the reference is the stored family id, only when the stored record belongs to the community given, otherwise null
+todo_load:
+  family_owner: an active family of the community, share-locked before any task row; a repeated key still answers replayed first
+book_load:
+  parent_owner: an active parent of an active family of the community, with or without an account; the family row is share-locked and both are checked again before the insert
+  rights: a book owner has rights only when also holding an account
+find_parent:
+  signature: migration_find_parent(organization_id uuid, full_name text)
+  match: active parents of active families of the community, by name in NFC, white space runs as one space, trimmed, lower case; accents kept
+  one_match: success with that parent id as the reference
+  otherwise: success with no reference and code parent_not_single
+  refusal: request_invalid for an empty or over-200-character name or an unknown community
+record_run:
+  signature: migration_record_run(organization_id uuid, counts text)
+  counts: exactly families:L.A.C.R_todo:L.A.R_books:L.A.R, each letter a number, max 500 characters
+  effect: one audit entry with action migration.run, target the community, the counts as details
+  returns: success with the audit entry id; request_invalid for any other text or an unknown community
 ```
 
 ### C18 Sign-up and done mark
@@ -505,6 +527,10 @@ used_by:
 - Reads for every signed-in reader of the community: `animal_slots_list(school_year_id, from_date, weeks)` (at most eight weeks, a holder shown by display name only) and `animal_fair_share(school_year_id)`.
 - Information page: `info_sections_list`, `info_section_update` (a coordinator of the owning group changes the text only; a super admin changes everything), `info_section_create`, `info_section_set_hidden`, with the refusal `INFO_TEXT_INVALID`; the internal `info_links_for_duty(duty, date)` and `info_starting_sections_install(organization)` (service role only; installs the six starting sections once). Sections are never deleted.
 - `rota_duty_card` is replaced from its latest definition and gains one field, `info_links`; every other field is unchanged.
+
+## Deltas from U11 (event checklists and templates)
+
+- C14: each `template_list(group_id)` item returns `name`, `working_group_id`, `group_name`, `task_count` and `version`, as `template_list_admin` does, beside the contract's `id`, `title` and `status` (migration `20261077_group_template_list_fields.sql`; the app's group template screens need them). Who may call it, the denied refusal (never an empty list), the order, the pinned search path and the grants are unchanged. Callers that read only `id`, `title` and `status` are unaffected.
 
 ## Deltas from U12 (the to-do list and My tasks)
 

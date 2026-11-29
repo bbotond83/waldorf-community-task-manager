@@ -6,6 +6,7 @@ import type {
   AnimalFairShareRow,
   AnimalSlotItem,
   AnimalSlotsModel,
+  AnimalYearAnswer,
   DomainOutcome,
   InfoLink,
 } from "../application/index.ts";
@@ -79,6 +80,7 @@ function toFairShare(envelope: Envelope): AnimalFairShareModel {
       ? toShareRow(asRow(envelope.mine))
       : undefined;
   return Object.freeze({
+    schoolYearId: text(envelope as Row, "school_year_id"),
     average: Number(envelope.average),
     families: Object.freeze(asRows(envelope.families).map(toShareRow)),
     ...(mine ? { mine } : {}),
@@ -91,6 +93,7 @@ function toCalendar(envelope: Envelope): AnimalCalendarModel {
   const generated = optionalText(row, "generated_at");
   return Object.freeze({
     schoolYearId: text(row, "school_year_id"),
+    schoolYearName: text(row, "school_year_name"),
     exists: flag(row, "exists"),
     morningStart: text(row, "morning_start"),
     afternoonStart: text(row, "afternoon_start"),
@@ -119,10 +122,26 @@ function toChange(envelope: Envelope): AnimalChangeModel {
   });
 }
 
+const NO_SCHOOL_YEAR = Object.freeze({ noSchoolYear: true } as const);
+
+/**
+ * A read's success either names its school year or says, with a null year id, that there is none. A missing year id is
+ * neither: the model's builder refuses it as a response of the wrong shape.
+ */
+const yearAnswer =
+  <T>(build: (envelope: Envelope) => T) =>
+  (envelope: Envelope): AnimalYearAnswer<T> =>
+    envelope.school_year_id === null ? NO_SCHOOL_YEAR : build(envelope);
+
+/** A year the caller may leave to the database; a given one has to be an identifier. */
+const isYearChoice = (schoolYearId: string | undefined): boolean =>
+  schoolYearId === undefined || isUuid(schoolYearId);
+
 /**
  * The database's animal-care reads and commands (U8). Every command is one named function with the idempotency key and,
  * where a row is changed, the version the screen saw. A refusal stays a refusal; an address that is not an identifier
- * names nothing and reads as denied without asking the database. Each page is one function call (NFR9.5).
+ * names nothing and reads as denied without asking the database. Each read is one function call, which also chooses the
+ * school year when none is given (NFR9.5).
  */
 export function createAnimalCarePort(database: DatabaseClient): AnimalCareApplicationPort {
   const gateway = new DataGateway(database);
@@ -140,21 +159,33 @@ export function createAnimalCarePort(database: DatabaseClient): AnimalCareApplic
     toOutcome(await gateway.call(name, args, key), toChange);
   return {
     async slots({ schoolYearId, fromDate, weeks }) {
-      if (!isUuid(schoolYearId)) return DENIED;
+      if (!isYearChoice(schoolYearId)) return DENIED;
       return read(
         "animal_slots_list",
-        { p_school_year_id: schoolYearId, p_from_date: fromDate ?? null, p_weeks: weeks ?? null },
-        toSlots,
+        {
+          p_school_year_id: schoolYearId ?? null,
+          p_from_date: fromDate ?? null,
+          p_weeks: weeks ?? null,
+        },
+        yearAnswer(toSlots),
       );
     },
     async fairShare(schoolYearId) {
-      return isUuid(schoolYearId)
-        ? read("animal_fair_share", { p_school_year_id: schoolYearId }, toFairShare)
+      return isYearChoice(schoolYearId)
+        ? read(
+            "animal_fair_share",
+            { p_school_year_id: schoolYearId ?? null },
+            yearAnswer(toFairShare),
+          )
         : DENIED;
     },
     async calendar(schoolYearId) {
-      return isUuid(schoolYearId)
-        ? read("animal_calendar_get", { p_school_year_id: schoolYearId }, toCalendar)
+      return isYearChoice(schoolYearId)
+        ? read(
+            "animal_calendar_get",
+            { p_school_year_id: schoolYearId ?? null },
+            yearAnswer(toCalendar),
+          )
         : DENIED;
     },
     async saveCalendar(input) {

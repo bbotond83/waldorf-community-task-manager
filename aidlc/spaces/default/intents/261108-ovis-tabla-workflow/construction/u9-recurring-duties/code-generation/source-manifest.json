@@ -47,6 +47,7 @@
     { "path": "src/runtime/production/access.test.ts" },
     { "path": "tests/browser/recurring.spec.ts" },
     { "path": "tests/browser/recurring-screenshots.spec.ts" },
+    { "path": "tests/browser/recurring-page-timing.spec.ts" },
     { "path": "tests/browser/functional-fixes.spec.ts" },
     { "path": "tests/browser/navigation-polish.spec.ts" },
     { "path": "tests/browser/visual-overhaul.spec.ts" },

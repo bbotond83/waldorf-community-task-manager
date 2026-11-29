@@ -1,6 +1,6 @@
 # Code Summary: u9-recurring-duties
 
-Steps 1 to 18 are done. This file contains no names or contact details. The branch and working tree were left as they were (no branch created or switched, nothing committed).
+Steps 1 to 20 are done (19 and 20 are the repair after Build and Test, see Page speed check). This file contains no names or contact details. The branch and working tree were left as they were (no branch created or switched, nothing committed).
 
 ## What was built
 
@@ -56,7 +56,67 @@ Menu lists and counts (parent 10, group administrator 11) in the navigation, she
 | Daily check, first run under 5 s | 576 to 700 ms |
 | Daily check, second run under 2 s | about 16 ms |
 
-These are the database calls; a full page also loads the screen. The page-level timing in a browser was not measured for this unit (no page timing spec was planned).
+These are the database calls; a full page also loads the screen. The pages themselves are timed in a browser by the check below.
+
+## Page speed check (Steps 19 and 20, loop-back 1, gap U-U9-PAGES)
+
+`tests/browser/recurring-page-timing.spec.ts` (new; runs only with `RECURRING_TIMING` set). It seeds the 30-family set into the Chromium project's worker schema, moves the school year so it is running, and replaces that schema's occurrences with a year of them made by `recurring_due_dates`, dated from the database's own today (302 occurrences on the recorded Saturday, from 362 days back to 9 ahead: 96 done, 102 skipped, 10 open up to 60 days overdue, 85 open older than 60 days, 248 older than 60 days in any state). As the schema owner, in that schema only, it also adds one invented weekly duty for the signed-in family. It signs in as the first parent of a family that holds a water week with an open bottle cleaning (family 1 on the recorded day). After every load (the warm-up too) it compares the ids and states of the cards on screen with those read from the tables, and checks that no card is older than 60 days. Each page has one warm-up and 5 measured loads, and each measured load must be under 2000 ms. No app code, migration or seed script changed, and no limit was relaxed.
+
+| Page | Asserted on every load | Median / worst (ms) | The 5 loads (ms) |
+|---|---|---|---|
+| Group recurring duties (the group with the most duties) | 18 cards (6 overdue, 6 due or upcoming, 3 done, 3 skipped) and 50 folded history entries; 132 occurrences older than 60 days, none a card | 84 / 85 | 84, 77, 85, 80, 85 |
+| Family recurring duties | 11 cards (4 overdue, 3 due or upcoming, 1 done, 3 skipped); 77 older than 60 days, none shown | 73 / 80 | 80, 69, 72, 77, 73 |
+| Duty card of a water week | the card's details, 1 bottle-cleaning card (overdue) with its button | 75 / 77 | 77, 75, 75, 73, 64 |
+
+The figures are from the last run, after the changes for R-07 and R-09 (below), on Saturday 2026-11-28. After the weekday fix and before the R-09 change, a run with `SWAP_TIMING_YEAR_ENDED=1` (the year is first put into its ended state, then moved 217 days) passed with the same counts; its worst load was 86 ms. It was not repeated after the R-09 change, which does not touch that path. The computer's clock was not changed. Without `RECURRING_TIMING` both tests of the file are skipped (checked).
+
+On the group page, older occurrences can appear in the folded "Korábbi bejegyzések" list (up to 50), which is how the page is designed; the check counts those entries and requires that none older than 60 days is a card.
+
+### Weekday fix (review finding R-07)
+
+The first version of the fill gave each past date a state from a count that included the order of the schedule ids. Run against the new weekday check, it failed on Monday ("family: skipped cards", 0) and passed Tuesday to Sunday in `worker_1`, which confirms the finding. The state now depends only on how recent a past date is within its own schedule: the latest is skipped, the one before done, the third open, and so on in threes; the latest past bottle cleaning stays open. No id is involved. The added family duty is filled by the same rule. Being weekly and without a season, it always gives the family list a skipped, a done and an overdue card; the group list gets them from the group's weekly all-year duties, and the setup now asserts that the group has one. The setup also now asserts an "ahead" (due or upcoming) card on both lists, one assertion more than before. The 2000 ms limit is unchanged.
+
+The second test in the file (opt-in: `RECURRING_TIMING_WEEKDAYS=1` together with `RECURRING_TIMING=1`) reseeds the schema and runs the whole setup with all its assertions for Monday to Sunday of the current week. For this, `school_today()` of that worker schema is replaced for the run: it answers the chosen day only on the check's own database connection (through a session setting) and the real date everywhere else. The original is put back afterwards, and the test asserts that its definition is unchanged. It reseeds that project's worker schema, so run it once per browser project:
+
+```bash
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=chromium -g "every day of the week"
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=firefox -g "every day of the week"
+RECURRING_TIMING=1 RECURRING_TIMING_WEEKDAYS=1 npx playwright test tests/browser/recurring-page-timing.spec.ts --project=mobile-chrome -g "every day of the week"
+```
+
+#### Putting the replaced function back (review finding R-09)
+
+The original definition is now saved before anything is replaced, and put back in a `finally` block around everything that follows, on a new database connection, so a failed or dropped connection cannot prevent it. If it cannot be put back, the error names the repair. A saved "original" that contains `recurring_timing` (left by a killed run) is refused before anything is reseeded or replaced, with the message to run `npm run db:worker -- <schema> --reset`. A worker reset by `db:worker --reset` drops and rebuilds the schema; an ordinary table reset keeps functions.
+
+Both behaviours were proved on `worker_1` with temporary forced failures behind a `FORCE_PROOF` variable. The forcing code was then removed, and the file's checksum matched the copy saved before it was added.
+
+| Forced case | Result |
+|---|---|
+| Error inside `pretendWeekday`, right after the replacement | all 7 days failed with the forced error; the function in `worker_1` was the original afterwards |
+| SQL error in a later setup step (after the year is filled) | all 7 days failed (division by zero); the original was back |
+| The check's database connection ended right after the replacement | all 7 days failed (connection terminated); the original was back |
+| Test process killed (SIGKILL) right after the replacement | the stand-in stayed in `worker_1`, as a killed run would leave it |
+| Next run without forcing | refused with the schema name and the repair command; the stand-in was left as it was |
+| `npm run db:worker -- worker_1 --reset` | the original was back; the weekday check then passed |
+
+"Original" was checked twice: by the test's own comparison with the saved definition, and by reading the function's definition in the database directly before and after (same checksum, no `recurring_timing`). At the end, `public` and all four worker schemas held the original. A forced failure of the restore step itself was not tried.
+
+All 7 days passed in each of `worker_1` (chromium), `worker_2` (firefox) and `worker_3` (mobile-chrome), with the same counts in all three schemas.
+
+| Pretended day | Signed-in family | Group cards: overdue / ahead / done / skipped | Family cards: overdue / ahead / done / skipped | Bottle card |
+|---|---|---|---|---|
+| Monday | 1 | 6 / 9 / 3 / 3 | 3 / 7 / 1 / 2 | due today |
+| Tuesday to Friday | 15 | 9 / 6 / 3 / 3 | 13 / 8 / 4 / 4 | overdue |
+| Saturday, Sunday | 1 | 6 / 6 / 3 / 3 | 4 / 3 / 1 / 3 | overdue |
+
+What this covers: the database side of the setup (moving the school year, the fill, the choice of group, family and water week, the expected cards and every setup assertion) for the seven days of the week of 2026-11-23. What it does not cover:
+
+- No page is opened or timed on a pretended day, because the app takes its own today from the computer's clock. The pages were opened and timed on the real Saturday only. The larger family list of Tuesday to Friday (29 cards, family 15, a member of the busiest group) has therefore not been timed in a browser.
+- Only `school_today()` is pretended. `now()` stays real (done and skip times are capped at it, and the weekend-pick step of the year preparation receives it), and the seed script runs on the real date.
+- Other weeks are not run. The year is moved so that the current week is always its 13th, so the layout repeats weekly, but season months and the calendar month do change over the year. The required states come from weekly duties without a season, which do not depend on them. A run that crosses midnight is not covered.
+- The weekday check was run with Chromium, Firefox and mobile Chrome project names to reach their schemas; it opens no browser. The timed page test was run in Chromium only.
+
+Other checks of the new file, repeated after the fix: Prettier, ESLint and `npm run typecheck` clean; `tests/unit/browser-harness.test.ts` 118 tests pass. The build used was the existing `.next` build; no file under `app/`, `src/`, `proxy.ts` or the Next settings was newer than it. The full `npm run verify:local` was not run for this repair.
 
 ## Owner-review screenshots
 
@@ -74,7 +134,7 @@ The daily check (`recurring_due_check`, run by the scheduled command), the remov
 
 - Provisioned integrations against real targets: nothing was exercised on a hosted site (none exists); this stays outstanding evidence.
 - The picture-comparison against Stitch is the owner's review of the screenshots.
-- Page-level timing on the large seed in a browser.
+- The page speed check runs only on request, in Chromium; it is not part of `npm run verify:local` or CI.
 
 ## Notes for the record
 

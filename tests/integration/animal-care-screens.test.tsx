@@ -13,27 +13,81 @@ const DUTY = "11111111-1111-4111-8111-111111111111";
 const PLACE = "22222222-2222-4222-8222-222222222222";
 
 const world = vi.hoisted(() => ({
-  rotaOn: true,
   animalOn: true,
   informationOn: true,
-  rota: { getOverview: vi.fn() },
   animal: { slots: vi.fn(), fairShare: vi.fn(), calendar: vi.fn() },
   information: { list: vi.fn() },
+  /** Every data read a screen made, as `facade.method`. */
+  reads: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("../../app/_identity/rota-facade.ts", () => ({
-  resolveRotaFacade: async () => (world.rotaOn ? world.rota : undefined),
+// Every facade resolver goes through the signed-in request, so this one double stands for every data facade a screen
+// can reach (and the direct database client): each call on any of them is recorded.
+vi.mock("../../app/_identity/production-request.ts", () => {
+  const facade = (name: string, double: Record<string, unknown>) =>
+    new Proxy(double, {
+      get: (target, method) =>
+        typeof method !== "string" || method === "then"
+          ? undefined
+          : (...args: unknown[]) => {
+              world.reads.push(`${name}.${method}`);
+              const call = target[method] as ((...a: unknown[]) => unknown) | undefined;
+              if (!call) throw new Error(`no test double for ${name}.${method}`);
+              return call(...args);
+            },
+    });
+  return {
+    productionRequest: async () => ({
+      state: "ready",
+      accountId: "account-1",
+      services: new Proxy(
+        {},
+        {
+          get: (_, name) => {
+            if (typeof name !== "string") return undefined;
+            if (name === "animalCare") {
+              return world.animalOn ? facade(name, world.animal) : undefined;
+            }
+            if (name === "information") {
+              return world.informationOn ? facade(name, world.information) : undefined;
+            }
+            return facade(name, {});
+          },
+        },
+      ),
+    }),
+  };
+});
+// The session lookups are not data reads of a screen; the menu belongs to the layout and is not rendered here.
+const sessions = vi.hoisted(() => {
+  const success = (data: Record<string, unknown>) => async () => ({
+    state: "success",
+    data: { applicationSession: { roles: [] }, scope: {}, familyScope: {}, profile: {}, ...data },
+  });
+  return { success };
+});
+vi.mock("../../app/szulo/_lib/session.ts", () => ({
+  resolveParentSession: sessions.success({}),
 }));
-vi.mock("../../app/_animal/facade.ts", () => ({
-  resolveAnimalCareFacade: async () => (world.animalOn ? world.animal : undefined),
-  resolveInformationFacade: async () => (world.informationOn ? world.information : undefined),
+vi.mock("../../app/teacher/_lib/session.ts", () => ({
+  resolveTeacherSession: sessions.success({}),
+}));
+vi.mock("../../app/admin/_lib/session.ts", () => ({
+  resolveAdminSession: sessions.success({}),
+}));
+vi.mock("../../app/_info/actor.ts", () => ({
+  resolveInfoActor: async () => ({ session: { roles: ["parent"] }, scope: {}, profile: {} }),
 }));
 
 import { AnimalCareScreen, AnimalSettingsScreen } from "../../app/_animal/AnimalScreens.tsx";
 import { InformationScreen } from "../../app/_info/InformationScreens.tsx";
+import AdminAnimalCarePage from "../../app/admin/allatgondozas/page.tsx";
+import InformationPage from "../../app/informacio/page.tsx";
+import ParentAnimalCarePage from "../../app/szulo/allatok/page.tsx";
+import TeacherAnimalCarePage from "../../app/teacher/allatok/page.tsx";
 
 const slot = (over: Partial<AnimalSlotItem> = {}): AnimalSlotItem => ({
   slotDate: "2027-04-12",
@@ -65,6 +119,7 @@ const slotsModel = (slots: AnimalSlotItem[], links = true) => ({
 });
 
 const share = {
+  schoolYearId: YEAR,
   average: 4.5,
   mine: { familyName: "Napraforgó család", count: 5, share: 1, activeWeeks: 30, mine: true },
   families: [
@@ -76,11 +131,11 @@ const share = {
 const view = { session: { roles: ["parent"] } as never, scope: {} as never };
 const html = async (node: Promise<unknown>) => renderToStaticMarkup((await node) as never);
 
+const noSchoolYear = () => success({ noSchoolYear: true as const });
+
 beforeEach(() => {
-  world.rotaOn = world.animalOn = world.informationOn = true;
-  world.rota.getOverview
-    .mockReset()
-    .mockResolvedValue(success({ schoolYear: { id: YEAR, name: "2026/27" } }));
+  world.animalOn = world.informationOn = true;
+  world.reads.length = 0;
   world.animal.slots.mockReset().mockResolvedValue(success(slotsModel([slot()])));
   world.animal.fairShare.mockReset().mockResolvedValue(success(share));
   world.animal.calendar.mockReset();
@@ -189,23 +244,28 @@ describe("the animal-care sign-up page", () => {
     expect(await html(AnimalCareScreen({ ...view, notice: undefined }))).toContain("Hiba történt");
   });
 
-  it("says there is no school year only when the rota read answered without one", async () => {
-    world.rota.getOverview.mockResolvedValue(success({ schoolYear: undefined }));
-    expect(await html(AnimalCareScreen({ ...view, notice: undefined }))).toContain(
-      'data-testid="animal-no-year"',
-    );
-    expect(world.animal.slots).not.toHaveBeenCalled();
-    world.rota.getOverview.mockResolvedValue(terminalFailure());
-    expect(await html(AnimalCareScreen({ ...view, notice: undefined }))).not.toContain(
-      "animal-no-year",
-    );
-    world.rotaOn = false;
-    expect(await html(AnimalCareScreen({ ...view, notice: undefined }))).toContain("Hiba történt");
+  it("says there is no school year only when a read answered that there is none", async () => {
+    world.animal.slots.mockResolvedValue(noSchoolYear());
+    world.animal.fairShare.mockResolvedValue(noSchoolYear());
+    const none = await html(AnimalCareScreen({ ...view, notice: undefined }));
+    expect(none).toContain('data-testid="animal-no-year"');
+    expect(none).toContain("<h1");
+    expect(none).not.toContain("animal-share-state");
+    expect(none).not.toContain("animal-slots-state");
+    world.animal.slots.mockResolvedValue(terminalFailure());
+    world.animal.fairShare.mockResolvedValue(terminalFailure());
+    const failed = await html(AnimalCareScreen({ ...view, notice: undefined }));
+    expect(failed).toContain("Hiba történt");
+    expect(failed).not.toContain("animal-no-year");
+    // The reads are given no year id: each chooses the year itself.
+    expect(world.animal.slots.mock.lastCall).toHaveLength(2);
+    expect(world.animal.fairShare.mock.lastCall).toHaveLength(2);
   });
 });
 
 const calendar = (over: Partial<AnimalCalendarModel> = {}): AnimalCalendarModel => ({
   schoolYearId: YEAR,
+  schoolYearName: "2026/27",
   exists: true,
   morningStart: "07:30",
   afternoonStart: "15:00",
@@ -216,7 +276,7 @@ const calendar = (over: Partial<AnimalCalendarModel> = {}): AnimalCalendarModel 
 });
 
 describe("the animal-care settings", () => {
-  const args = { ...view, schoolYearId: YEAR, schoolYearName: "2026/27" };
+  const args = { ...view, schoolYearId: YEAR };
 
   it("shows the two times, the groups, the slot count and the create button", async () => {
     world.animal.calendar.mockResolvedValue(success(calendar()));
@@ -233,13 +293,89 @@ describe("the animal-care settings", () => {
     const first = await html(AnimalSettingsScreen(args));
     expect(first).toContain("Előbb mentsd el a beállításokat.");
     expect(first).not.toContain("Időpontok létrehozása");
-    expect(
-      await html(
-        AnimalSettingsScreen({ ...args, schoolYearId: undefined, schoolYearName: undefined }),
-      ),
-    ).toContain("admin-animal-no-year");
+    world.animal.calendar.mockResolvedValue(noSchoolYear());
+    const none = await html(AnimalSettingsScreen({ ...args, schoolYearId: undefined }));
+    expect(none).toContain("admin-animal-no-year");
+    expect(none).toContain("Adminisztráció</p>");
     world.animal.calendar.mockResolvedValue(terminalFailure());
+    const failed = await html(AnimalSettingsScreen(args));
+    expect(failed).toContain("Hiba történt");
+    expect(failed).not.toContain("admin-animal-no-year");
+    world.animalOn = false;
     expect(await html(AnimalSettingsScreen(args))).toContain("Hiba történt");
+  });
+});
+
+/** Renders a whole page: the page picks its screen, and the screen (an async server component) makes the reads. */
+async function renderPage(page: Promise<unknown>): Promise<string> {
+  const element = (await page) as {
+    type: (props: unknown) => Promise<unknown>;
+    props: unknown;
+  };
+  return html(element.type(element.props));
+}
+
+const SIGN_UP_READS = ["animalCare.fairShare", "animalCare.slots"];
+const made = () => [...world.reads].sort();
+
+describe("the data reads of each page (NFR9.5)", () => {
+  const query = <T,>(value: T) => Promise.resolve(value);
+
+  it("makes two on the sign-up page, for a parent and for a teacher", async () => {
+    const parent = await renderPage(ParentAnimalCarePage({ searchParams: query({}) }));
+    expect(parent).toContain('data-testid="animal-days"');
+    expect(parent).toContain('data-testid="animal-fair-share"');
+    expect(made()).toEqual(SIGN_UP_READS);
+    world.reads.length = 0;
+    const teacher = await renderPage(TeacherAnimalCarePage());
+    expect(teacher).toContain('data-testid="animal-days"');
+    expect(made()).toEqual(SIGN_UP_READS);
+  });
+
+  it("makes the same two when there is no school year or a read fails", async () => {
+    for (const answer of [noSchoolYear(), terminalFailure()]) {
+      world.reads.length = 0;
+      world.animal.slots.mockResolvedValue(answer);
+      world.animal.fairShare.mockResolvedValue(answer);
+      await renderPage(ParentAnimalCarePage({ searchParams: query({}) }));
+      expect(made()).toEqual(SIGN_UP_READS);
+    }
+  });
+
+  it("makes one on the information page, also with the editor open", async () => {
+    world.information.list.mockResolvedValue(
+      success(infoModel([section("morning", { canEditText: true })], true)),
+    );
+    for (const szerkesztes of [undefined, "morning", "uj"]) {
+      world.reads.length = 0;
+      const out = await renderPage(InformationPage({ searchParams: query({ szerkesztes }) }));
+      expect(out).toContain('data-testid="info-page"');
+      expect(out).toContain('id="morning"');
+      expect(made()).toEqual(["information.list"]);
+    }
+  });
+
+  it("makes one on the settings screen, and passes the year of ?tanev= on", async () => {
+    world.animal.calendar.mockResolvedValue(success(calendar()));
+    for (const [tanev, asked] of [
+      [undefined, undefined],
+      ["", undefined],
+      [YEAR, YEAR],
+    ] as const) {
+      world.reads.length = 0;
+      world.animal.calendar.mockClear();
+      const out = await renderPage(AdminAnimalCarePage({ searchParams: query({ tanev }) }));
+      expect(out).toContain("Adminisztráció · 2026/27");
+      expect(out).toContain("Eddig 120 időpont van.");
+      expect(made()).toEqual(["animalCare.calendar"]);
+      expect(world.animal.calendar.mock.lastCall?.[2]).toBe(asked);
+    }
+    world.reads.length = 0;
+    world.animal.calendar.mockResolvedValue(noSchoolYear());
+    expect(await renderPage(AdminAnimalCarePage({ searchParams: query({}) }))).toContain(
+      "admin-animal-no-year",
+    );
+    expect(made()).toEqual(["animalCare.calendar"]);
   });
 });
 

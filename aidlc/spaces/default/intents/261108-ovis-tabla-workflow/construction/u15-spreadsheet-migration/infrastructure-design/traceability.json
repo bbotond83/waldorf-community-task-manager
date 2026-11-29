@@ -1,0 +1,33 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u15-spreadsheet-migration",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR2.1", "NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR4.1", "NFR4.2", "NFR4.3", "NFR5.1", "NFR5.2", "NFR5.3", "NFR6.1", "NFR6.2", "NFR6.3", "NFR6.4", "NFR6.5", "NFR7.1", "NFR11.1"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "monitoring-design.md Logs; infrastructure-specification.md Running It" },
+    { "id": "NFR1.2", "status": "OK", "target": "infrastructure-specification.md Storage" },
+    { "id": "NFR1.3", "status": "OK", "target": "infrastructure-specification.md Inputs" },
+    { "id": "NFR1.4", "status": "OK", "target": "cicd-pipeline.md Delivery tests" },
+    { "id": "NFR1.5", "status": "OK", "target": "cicd-pipeline.md Delivery tests and Security" },
+    { "id": "NFR1.6", "status": "OK", "target": "infrastructure-specification.md Sizing; cicd-pipeline.md Script tests" },
+    { "id": "NFR1.7", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR1.8", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR2.1", "status": "OK", "target": "cicd-pipeline.md Database tests" },
+    { "id": "NFR3.1", "status": "OK", "target": "infrastructure-specification.md Local Postgres grants" },
+    { "id": "NFR3.2", "status": "OK", "target": "infrastructure-specification.md Networking" },
+    { "id": "NFR3.3", "status": "OK", "target": "cicd-pipeline.md Database tests, removal races" },
+    { "id": "NFR3.4", "status": "OK", "target": "infrastructure-specification.md Storage and Shared Infrastructure" },
+    { "id": "NFR4.1", "status": "OK", "target": "monitoring-design.md Logs; audit action in the migration" },
+    { "id": "NFR4.2", "status": "OK", "target": "monitoring-design.md Metrics and Logs" },
+    { "id": "NFR4.3", "status": "OK", "target": "monitoring-design.md Metrics" },
+    { "id": "NFR5.1", "status": "OK", "target": "cicd-pipeline.md Database tests, lost connection" },
+    { "id": "NFR5.2", "status": "OK", "target": "cicd-pipeline.md Database tests" },
+    { "id": "NFR5.3", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR6.1", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR6.2", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR6.3", "status": "OK", "target": "cicd-pipeline.md Script tests" },
+    { "id": "NFR6.4", "status": "OK", "target": "cicd-pipeline.md Script tests, injected fakes" },
+    { "id": "NFR6.5", "status": "OK", "target": "cicd-pipeline.md Timed Run; monitoring-design.md Metrics" },
+    { "id": "NFR7.1", "status": "OK", "target": "infrastructure-specification.md package download; cicd-pipeline.md Install and Security" },
+    { "id": "NFR11.1", "status": "OK", "target": "cicd-pipeline.md Database tests, removal races" }
+  ]
+}

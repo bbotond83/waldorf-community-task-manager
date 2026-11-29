@@ -133,7 +133,13 @@
       "path": "supabase/migrations/20261067_checklists_and_templates.sql"
     },
     {
+      "path": "supabase/migrations/20261077_group_template_list_fields.sql"
+    },
+    {
       "path": "tests/browser/checklists-screenshots.spec.ts"
+    },
+    {
+      "path": "tests/browser/checklists-timing.spec.ts"
     },
     {
       "path": "tests/browser/checklists.spec.ts"
@@ -178,10 +184,19 @@
       "path": "tests/database/checklist-templates.test.ts"
     },
     {
+      "path": "tests/database/checklist-timing-support.ts"
+    },
+    {
+      "path": "tests/database/checklist-timing.test.ts"
+    },
+    {
       "path": "tests/database/community-structure.test.ts"
     },
     {
       "path": "tests/database/coordination-functions.test.ts"
+    },
+    {
+      "path": "tests/database/data-adapters.test.ts"
     },
     {
       "path": "tests/database/events-for-later-units.test.ts"

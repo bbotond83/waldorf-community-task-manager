@@ -412,6 +412,43 @@ for (const schema of DIRECTORY_SCHEMAS) {
         };
         assert.deepEqual(everything.items.map((item) => item.id).sort(), [community, mine].sort());
       });
+      it("allowed: template_list rows also carry the screen's fields, and follow an edit and a removal", async () => {
+        const mine = await newTemplate(call, ADMIN_G1, groupTemplate("Csoportos"));
+        const group = (await db.query("select name from groups where id = $1", [GROUP_1])).rows[0]!
+          .name as string;
+        const rows = async () =>
+          (
+            (await call(ADMIN_G1, "template_list($1)", [GROUP_1])) as unknown as {
+              items: Record<string, unknown>[];
+            }
+          ).items;
+        const expected = {
+          id: mine,
+          title: "Csoportos",
+          status: "active",
+          name: "Csoportos",
+          working_group_id: GROUP_1,
+          group_name: group,
+          task_count: 1,
+          version: 1,
+        };
+        assert.deepEqual(await rows(), [expected]);
+        const edited = await saveTemplate(call, ADMIN_G1, {
+          ...templateBody(
+            "Csoportos",
+            [sectionBody("Szülők", [taskBody("Első"), taskBody("Második")])],
+            { working_group_id: GROUP_1 },
+          ),
+          id: mine,
+          expected_version: 1,
+        });
+        assert.equal(edited.state, "success");
+        assert.deepEqual(await rows(), [{ ...expected, task_count: 2, version: 2 }]);
+        assert.equal((await setRemoved(call, ADMIN_G1, mine, true, 2)).state, "success");
+        assert.deepEqual(await rows(), [
+          { ...expected, status: "removed", task_count: 2, version: 3 },
+        ]);
+      });
       it("refused and out of reach: a parent, a teacher and a coordinator of another group get the denied refusal, never an empty list", async () => {
         const id = await newTemplate(call, ADMIN_G1, groupTemplate("Zárt"));
         for (const account of [PARENT_F1, TEACHER_G1]) {

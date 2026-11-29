@@ -7,16 +7,15 @@ instead of in chat, write your answer after `[Answer]:` and tell me in chat when
 
 Approve the code plan for u10-events-and-signups?
 
-- Builds: community and working-group events with an optional-group model, notices, roles with an organiser mark, the year's tale, sign-ups with a note, food offers, three event notice kinds, and the...
-- Touches: one new migration in `supabase/migrations`, `src/data`, `src/application`, `src/access`, `app/szulo/esemenyek` (new), `app/admin`, the group page events section, `scripts/db/seed`, `verifi...
-- Tests: five new database test files with the fixed list (events, notices and roles, sign-ups and offers, races, functions for later units and migration), changed adapter, facade and screen tests, c...
-- Already changed before you approved (44 files): .verification/evidence/LOCAL-ADMIN-APPROVAL.json, .verification/evidence/LOCAL-ADMIN-ARCHIVE.json, .verification/evidence/LOCAL-ADMIN-ASSIGNMENTS.json, .verification/evidence/LOCAL-ADMIN-RECORDS.json, .verification/evidence/LOCAL-ADMIN-TASKS.json, .verification/evidence/LOCAL-AUTH-CONTRACT.json, .verification/evidence/LOCAL-EVENT-NOTES.json, .verification/evidence/LOCAL-FRESH-START.json, .verification/evidence/LOCAL-GOVERNANCE-REVOCATION.json, .verification/evidence/LOCAL-HANDOFF-NO-DEPLOY.json (and 34 more).
+- Builds: only the missing speed check (Steps 18 and 19): saving an event with its notices and cancelling an event with its open tasks each finish in under 2 seconds on the 30-family sample data. Ste...
+- Touches: one new database speed test, the two lists that say which database tests run (`package.json`, `scripts/db/shuffled-tests.ts`) and this unit's records; no app code, database change or sampl...
+- Tests: the new speed test, run on separate worker copies only, with no limit relaxed; the main local data is left alone
 
 Full plan: aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u10-events-and-signups/code-generation/code-generation-plan.md
 Test instructions: aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u10-events-and-signups/code-generation/unit-test-instructions.md
 
-[Approval Fingerprint]: sha256:v3:37d1c52a3b5de249654addb37e82922ca18aa71b5bfb0491d6615ead3de4f50d
-[Planned Source]: 99a9e961404fbec4c0c77d64eba9cde051ef57ac15d12a50ffc5260ef06e4536
+[Approval Fingerprint]: sha256:v3:72f1f6777aff8e877fd9a7e9021b170a29f060f7c84d06e8d35cb29b4d02fbe9
+[Planned Source]: d53556dc3013d9cc5ea487809102ceec6288875972757ebabf5c15c728850fe2
 
 - A. Approve Plan
 - B. Request Changes

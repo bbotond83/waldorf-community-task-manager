@@ -74,3 +74,50 @@ Production build, Chromium, `db:seed:large` set (30 families, 11 tasks), median 
 
 - A signed-out visitor to a parent page sees "Bejelentkezés szükséges" with a link to sign-in, and to a teacher or admin page is redirected to the home page, which offers sign-in. This is the existing behaviour of those areas. BR2.4 says "redirect to sign-in".
 - A group-admin grant counts in the database while the linked parent is active, but the pages also need the account's parent grant to read that parent. An account holding the group-admin grant with no parent grant is refused on the pages. It fails closed. The seed's administrators hold both.
+
+## Repair: page speed evidence (Build and Test loop-back 1)
+
+Steps 16 and 17. The 2026-11-09 timings above were a one-off run on older code; no test measured the NFR9.1 pages. Nothing is committed.
+
+### Files
+
+- `tests/browser/community-timing.spec.ts` (new): runs only when `COMMUNITY_TIMING` is set. It fills the test schema with the invented 30-family set and times the four pages. Each timing is the slowest of three loads and must be under 2000 ms. The clock stops when the first link inside the page's list is shown, so an empty or error state cannot pass.
+- No application or database file changed.
+
+### Timings
+
+2026-11-27, production build of the working tree, Chromium, `worker_1` schema, one run on the owner's computer:
+
+| Page | Signed in as | Slowest of 3 loads | Limit |
+|---|---|---|---|
+| `/szulo/munkacsoportok` | parent | 74 ms | under 2000 ms |
+| `/szulo/feladatok` | parent | 60 ms | under 2000 ms |
+| `/teacher/schedule`, no filter | teacher | 420 ms | under 2000 ms |
+| `/admin/feladatok` | super admin | 848 ms | under 2000 ms |
+
+These are not comparable one to one with the 2026-11-09 table, which used older code, less seeded data and the median of five loads.
+
+### Commands
+
+| Command | Result |
+|---|---|
+| Prettier check and ESLint on the new file | Pass |
+| `npm run typecheck` | Pass |
+| `DB_ALLOW_ALL_INTERFACES=1 npm run db:start` (owner approved for this round) | Started; warned that the ports are reachable from the network |
+| `npm run db:worker -- worker_1` | Pass: 0 migrations applied, 68 already up to date |
+| `npm run build`, with local settings loaded | Pass |
+| Page timing command with `COMMUNITY_TIMING=1`, Chromium | 1 passed |
+| The same command without `COMMUNITY_TIMING` | 1 skipped, as intended |
+| `vitest run tests/unit/browser-harness.test.ts` (coverage off) | 112 of 112 |
+| `npm run db:stop` | Pass |
+
+### Not run
+
+- `verify:local`, the coverage run, the full test suites and the other browsers.
+- No reset or seed of the `public` schema, and no database test file. The timing run empties and seeds `worker_1` only.
+
+### Notes
+
+- The working tree also held another Unit's uncommitted changes, including a database migration that `worker_1` already had.
+- `traceability.json` allows one existing file as a row's target, so the NFR9.1 row now points to the new spec instead of `verification/reports/u1-community-foundation/nfr9-timings.json`. That file is unchanged and stays as the record of the earlier one-off run.
+- `source-manifest.json` starts a new baseline for this jump back into the stage: it lists only the new spec.

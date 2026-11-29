@@ -42,6 +42,12 @@ Role walk:
 npx playwright test --config playwright.config.ts tests/browser/community-roles.spec.ts
 ```
 
+Page timing (opt-in; skipped in ordinary runs; needs a current production build, and works in its own test schema):
+
+```bash
+COMMUNITY_TIMING=1 npx playwright test --config playwright.config.ts --project=chromium tests/browser/community-timing.spec.ts
+```
+
 ## Coverage Targets
 
 At least 80% line, branch and function coverage across application code, unchanged. SQL is covered by the fixed list below.
@@ -56,6 +62,7 @@ Database tests act as real database roles and signed-in accounts on the local st
 - The same refusal for an item out of reach and a made-up id (NFR3.3).
 - A revoked grant and an archived parent or family stop the next request, in the database and on the page and navigation (NFR3.4, NFR3.5).
 - The 1500 ms ceiling in `tests/database/directory-timing.test.ts` on lists including community-wide tasks (NFR9.1, NFR9.2).
+- The four NFR9.1 pages each load in under 2000 ms in `tests/browser/community-timing.spec.ts` (command under "Page timing").
 
 ## Fixed Test List
 

@@ -89,3 +89,22 @@ test("screenshots of the checklist and template screens", async ({ page }, testI
   await expect(page.getByTestId("template-list-page")).toBeVisible();
   await shoot(page, "6-csoport-sablonok", /Sablonok/);
 });
+
+// Run on its own (`--grep "with a template"`) to take only this picture.
+test("screenshot of the group templates page with a template", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium", "one browser is enough for the pictures");
+  await signInAs(page, seedAccount(world().schema, "group-admin-1", "small"));
+  const templatesPage = `/szulo/munkacsoportok/${seedId(world().schema, "group:1")}/sablonok`;
+  await page.goto(templatesPage);
+  await page.getByTestId("template-new-link").click();
+  await page.getByTestId("template-name-input").fill("Játszókerti rendrakás");
+  await page.getByTestId("template-section-title-0").fill("Kert");
+  await page.getByTestId("template-task-title-0-0").fill("Homokozó takarítása");
+  await page.getByTestId("template-editor-form-submit-button").click();
+  await expect(page.getByTestId("template-saved")).toBeVisible();
+  await page.goto(templatesPage);
+  await expect(page.locator('[data-testid^="template-row-"]')).toContainText(
+    "Játszókerti rendrakás",
+  );
+  await shoot(page, "7-csoport-sablonok-sablonnal", /Sablonok/);
+});

@@ -48,6 +48,18 @@ Critical browser flow for events (all three browsers):
 npx playwright test tests/browser/events.spec.ts
 ```
 
+Speed check for saving and cancelling an event (loop-back 1), on a separate worker copy only, which leaves the main data alone. Prepare the copy first; this empties that copy:
+
+```bash
+npm run db:worker -- worker_1
+```
+
+```bash
+node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern="in worker_1" tests/database/events-timing.test.ts
+```
+
+For the speed-check repair, run only on worker copies. The other commands in this section that name no worker copy can empty the main data; run them only with the owner's approval.
+
 ## Coverage Targets
 
 Application code keeps 80% line, branch and function coverage (the existing thresholds; never lowered). The new database rules are covered by the fixed list per rule (allowed, refused, out of reach, outdated screen, repeated click, two people at once); a cell that does not apply says "nem értelmezhető" with its reason.

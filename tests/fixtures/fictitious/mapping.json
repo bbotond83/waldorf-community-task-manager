@@ -1,0 +1,47 @@
+{
+  "familyByChildCell": [
+    { "childCell": "Kitalált Pötty és Kitalált Bodza", "family": "Kitalált Málna család" },
+    { "childCell": "Kitalált Gomba", "family": "Kitalált Szeder család" },
+    { "childCell": "Kitalált Mókus", "family": "Kitalált Szeder család" },
+    { "childCell": "Kitalált Panni", "family": "Kitalált Dió család" },
+    { "childCell": "Kitalált Levél", "family": "Kitalált Áfonya család" },
+    { "childCell": "Kitalált Szikra", "family": "Kitalált Áfonya család" }
+  ],
+  "parentCountByFamily": [
+    { "family": "Kitalált Málna család", "count": 2 },
+    { "family": "Kitalált Szeder család", "count": 1 },
+    { "family": "Kitalált Dió család", "count": 1 },
+    { "family": "Kitalált Mogyoró család", "count": 1 },
+    { "family": "Kitalált Áfonya család", "count": 1 }
+  ],
+  "familyByParentRow": [
+    {
+      "row": 8,
+      "family": "Kitalált Mogyoró család",
+      "parentName": "Kitalált Mogyoró Emma",
+      "childCell": "Kitalált Panni"
+    }
+  ],
+  "ownerByTopic": [
+    { "topic": "Kitalált kerítés", "ownerKind": "group", "owner": "Kitalált kertész csoport" },
+    { "topic": "Kitalált komposztáló", "ownerKind": "group", "owner": "Kitalált kertész csoport" },
+    { "topic": "Kitalált locsolás", "ownerKind": "family", "owner": "Kitalált Málna család" },
+    { "topic": "Kitalált homokozó", "ownerKind": "family", "owner": "Kitalált Dió család" },
+    { "topic": "Kitalált udvar", "ownerKind": "family", "owner": "Kitalált Szeder család" },
+    { "topic": "Kitalált ünnep", "ownerKind": "family", "owner": "Kitalált Áfonya család" }
+  ],
+  "ownerByTodoRow": [
+    {
+      "row": 5,
+      "ownerKind": "family",
+      "owner": "Kitalált Mogyoró család",
+      "tema": "Kitalált kerítés",
+      "reszfeladat": "Kapu javítása"
+    }
+  ],
+  "doneStatusPhrases": ["megvan"],
+  "bookOwnerByCell": [
+    { "ownerCell": "K. Szeder Csilla", "parentName": "Kitalált Szeder Csilla" },
+    { "ownerCell": "Kitalált óvoda könyve", "keepAsText": true }
+  ]
+}

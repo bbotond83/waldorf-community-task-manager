@@ -1,0 +1,33 @@
+{
+  "stage": "nfr-design",
+  "unit": "u15-spreadsheet-migration",
+  "upstream_ids": ["NFR1.1", "NFR1.2", "NFR1.3", "NFR1.4", "NFR1.5", "NFR1.6", "NFR1.7", "NFR1.8", "NFR2.1", "NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR4.1", "NFR4.2", "NFR4.3", "NFR5.1", "NFR5.2", "NFR5.3", "NFR6.1", "NFR6.2", "NFR6.3", "NFR6.4", "NFR6.5", "NFR7.1", "NFR11.1"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "security-design: closed report types and silent shell" },
+    { "id": "NFR1.2", "status": "OK", "target": "security-design: inputs read once into memory, nothing written" },
+    { "id": "NFR1.3", "status": "OK", "target": "security-design: File gate compares file identity" },
+    { "id": "NFR1.4", "status": "OK", "target": "security-design: invented fixtures guard test" },
+    { "id": "NFR1.5", "status": "OK", "target": "security-design: invented fixtures guard test; details R-08, R-09 in the code plan" },
+    { "id": "NFR1.6", "status": "OK", "target": "security-design: size checks in File gate, row check before the Loader" },
+    { "id": "NFR1.7", "status": "OK", "target": "security-design: plain cells and bound parameters" },
+    { "id": "NFR1.8", "status": "OK", "target": "security-design: Mapping reader; position and repeated keys R-10 in the code plan" },
+    { "id": "NFR2.1", "status": "OK", "target": "security-design: loads write no sharing choice" },
+    { "id": "NFR3.1", "status": "OK", "target": "security-design: service-only grants in new migrations" },
+    { "id": "NFR3.2", "status": "OK", "target": "security-design: one guarded connection and community check" },
+    { "id": "NFR3.3", "status": "OK", "target": "security-design: family-row share lock and recheck" },
+    { "id": "NFR3.4", "status": "OK", "target": "security-design: account-less owner in the book load only" },
+    { "id": "NFR4.1", "status": "OK", "target": "security-design: one run record with counts" },
+    { "id": "NFR4.2", "status": "OK", "target": "observability-design: report value and Reporter" },
+    { "id": "NFR4.3", "status": "OK", "target": "observability-design: exit code function" },
+    { "id": "NFR5.1", "status": "OK", "target": "reliability-design: one transaction per record, no retry, lost-connection listener" },
+    { "id": "NFR5.2", "status": "OK", "target": "reliability-design: stored source keys" },
+    { "id": "NFR5.3", "status": "OK", "target": "reliability-design: checks before the Loader exists" },
+    { "id": "NFR6.1", "status": "OK", "target": "logical-components: plain cells carry kind and shown text; the Planner applies the leading-digit rule" },
+    { "id": "NFR6.2", "status": "OK", "target": "logical-components: calendar day from the stored number and the workbook date system, no local time" },
+    { "id": "NFR6.3", "status": "OK", "target": "logical-components: stored text passed unchanged to the Planner" },
+    { "id": "NFR6.4", "status": "OK", "target": "logical-components: injected seams and pure Planner" },
+    { "id": "NFR6.5", "status": "OK", "target": "performance-design: one timed run" },
+    { "id": "NFR7.1", "status": "OK", "target": "security-design: pinned address, import check, audit proof first" },
+    { "id": "NFR11.1", "status": "OK", "target": "reliability-design: existing removal plus lock and recheck" }
+  ]
+}

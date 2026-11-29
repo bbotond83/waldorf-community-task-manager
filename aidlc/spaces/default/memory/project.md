@@ -39,6 +39,12 @@
 
 - ALWAYS check that every file listed in the test:* scripts exists after editing those lists, because node --test skips a mistyped path without failing. (learned 2026-11-26) <!-- cid:261108-ovis-tabla-workflow:code-generation:e00cf16766d90cce83db917f11f68f42fe9d77706a4732253529545548bb9218 -->
 
+- ALWAYS set TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" before the full check on the owner's Mac, because a long session TMPDIR likely stops the temporary test database from starting. (learned 2026-11-27) <!-- cid:261108-ovis-tabla-workflow:code-generation:be398eb2b757f0836d3b83ca2fef89642357219e5dc534bca4d2bc4aa84b81de -->
+
+- ALWAYS run a unit's database tests only on separate worker copies unless the owner approves wiping the main (public) data, because an unfiltered test file can empty it. (learned 2026-11-27) <!-- cid:261108-ovis-tabla-workflow:code-generation:e4e7bbd5e48cfbab652a572465aed9a7d7381b1497daec43aa0930c3874d2c88 -->
+
+- Speed checks must not depend on today's date: set up the dates they need in their own test data (learned 2026-11-28) <!-- cid:261108-ovis-tabla-workflow:code-generation:77dbe06d5d183ccf1349abd2a30a4e8b32bbf81c36f212b96acca216ac59919b -->
+
 ## Deployment
 
 <!-- Project-specific specialisation. -->
