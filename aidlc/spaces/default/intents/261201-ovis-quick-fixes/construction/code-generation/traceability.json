@@ -1,0 +1,25 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6", "FR2.1", "FR2.2", "FR2.3", "FR3.1", "FR3.2", "FR4.1", "FR4.2", "FR4.3", "NFR1", "NFR2", "NFR2.1", "NFR3", "NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "supabase/migrations/20261078_weekend_pick_assign_family.sql" },
+    { "id": "FR1.2", "status": "OK", "target": "supabase/migrations/20261078_weekend_pick_assign_family.sql" },
+    { "id": "FR1.3", "status": "OK", "target": "supabase/migrations/20261078_weekend_pick_assign_family.sql" },
+    { "id": "FR1.4", "status": "OK", "target": "tests/database/weekend-picks.test.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "app/admin/_components/UnpickedList.tsx" },
+    { "id": "FR1.6", "status": "OK", "target": "tests/database/weekend-picks.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "app/_checklists/ChecklistScreens.tsx" },
+    { "id": "FR2.2", "status": "OK", "target": "tests/integration/checklist-screens.test.tsx" },
+    { "id": "FR2.3", "status": "OK", "target": "tests/integration/checklist-screens.test.tsx" },
+    { "id": "FR3.1", "status": "OK", "target": "app/_events/EventForms.tsx" },
+    { "id": "FR3.2", "status": "OK", "target": "tests/integration/event-screens.test.tsx" },
+    { "id": "FR4.1", "status": "OK", "target": "package-lock.json" },
+    { "id": "FR4.2", "status": "OK", "target": "tests/unit/dependency-pins.test.ts" },
+    { "id": "FR4.3", "status": "OK", "target": "package-lock.json" },
+    { "id": "NFR1", "status": "OK", "target": "supabase/migrations/20261078_weekend_pick_assign_family.sql" },
+    { "id": "NFR2", "status": "OK", "target": "tests/database/weekend-picks-races.test.ts" },
+    { "id": "NFR2.1", "status": "OK", "target": "tests/database/weekend-picks.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "tests/integration/rota-weekend.test.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "tests/database/weekend-picks.test.ts" }
+  ]
+}

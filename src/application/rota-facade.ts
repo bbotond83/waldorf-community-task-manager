@@ -70,10 +70,14 @@ export interface RotaApplicationPort {
     slot: WeekendSlot;
     expectedVersion: number;
   }): Promise<DomainOutcome<RotaChangeModel>>;
-  /** A super admin assigns or changes a family's pick until the weekend starts (BR63.6). */
+  /**
+   * A super admin assigns or changes a family's pick until the weekend starts (BR63.6). `familyId` is the picking
+   * family the screen showed: the database refuses the call as out of date when the week is another family's by then.
+   */
   assignSlot(input: {
     idempotencyKey: string;
     rotaWeekId: string;
+    familyId: string;
     slot: WeekendSlot;
     expectedVersion: number;
   }): Promise<DomainOutcome<RotaChangeModel>>;
@@ -336,6 +340,7 @@ export class RotaApplicationFacade {
     input: {
       idempotencyKey: string;
       rotaWeekId: string;
+      familyId: string;
       slot: WeekendSlot;
       expectedVersion: number;
     },

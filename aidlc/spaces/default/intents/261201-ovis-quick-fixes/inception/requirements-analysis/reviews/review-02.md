@@ -1,0 +1,38 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-product-lead-agent
+**Date:** 2026-12-01T11:59:49Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > FR4 Acceptance | The acceptance test cannot show that FR4 worked. It asks for no high or critical audit findings, but the code scan records 0 high or critical and 7 moderate today. It passes even if all 7 remain. FR4.3 expects 0 but does not say whether the work is done if some remain. Acceptance also leaves out the check on the exact pinned versions (FR4.2) by name and the build and browser checks, which only NFR4 covers through the full check. | Make the pass condition: `npm audit` shows 0 findings, or each remaining finding is listed with its reason and the owner accepts it. State that the pinned-version test and `npm run verify:local` pass on the updated lockfile. | Resolved (reviewer) |
+| R-02 | Major | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > Out of scope, first item | A wrong-family pick can still happen. If the week changes hands after the admin loads the screen and before they click, and there is no pick yet, the weekend place version does not change (code scan, read from code, not reproduced). The admin sees family A, but family B gets the pick and the notice. This gap can last far longer than the during-save gap FR1 closes. Q1 asked only about a change during the save, so no recorded answer decides this exclusion. The "outdated screen" test in NFR2 could pass while this case stays open. | At approval, the owner decides: accept this remaining risk, stated in these plain terms, or bring it into scope. Bringing it in means the screen sends the family it showed, which changes the function's parameters and conflicts with the current Constraints line. In either case, state in NFR2 what the "outdated screen" test covers. | Resolved (reviewer) |
+| R-03 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > FR1.1, FR1.2 and Acceptance | The single acceptance case does not show which refusal wins when the family changes. The existing pick step can first refuse with "pick not needed" (the new family also has the weekend animal care week) or "family not eligible". It can also return "nothing changed" (the same slot is already picked). A check added only after that step would pass the listed scenario but could return a different refusal in the first two cases. | State that a family change during the call gives the out-of-date refusal even when one of these other results would also apply, or name the exceptions. Add a pass/fail case for at least one of them. | Resolved (reviewer) |
+| R-04 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > FR1.2 | The Hungarian message is not given, and no acceptance line or screen test covers it, so QA cannot check the exact text. The admin screen shows the general "cannot be done now" sentence for any refusal code it does not know. The existing version-conflict sentence says to reload but not to try again. | Give the exact Hungarian sentence, or name the existing one to reuse and match FR1.2 to it. Add a pass/fail check that the admin sees it. | Resolved (reviewer) |
+| R-05 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements-analysis-questions.md > Q1 option A | Option A calls the rule "the same rule as the parents' own pick". In `20261075` the parents' late hand-over is refused as "denied" (no permission), not as out of date. FR1.2 follows the out-of-date wording, so the admin and parent refusals will differ. | Tell the owner this at approval. Add one line to FR1 saying the admin refusal is deliberately out of date, while FR1.4 keeps the parents' "denied" refusal unchanged. | Resolved (reviewer) |
+| R-06 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > FR1 and NFR1 | The request document asks to "lock before reading", mirroring `20261075`. The requirements instead re-read after the locks and refuse. The code scan found that this is what `20261075` really does and that an earlier week lock would reverse the lock order. The requirements do not say they depart from the requested method. | Add one sentence recording the departure and the reason, so the owner approves it knowingly and the builder does not follow the request document's wording. | Resolved (reviewer) |
+| R-07 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > FR2.2 and Out of scope, third item | The "all done" box also appears on finished and cancelled events (code scan). The new text says the closing round can start, so on a cancelled event it would prompt organisers to act. The current thank-you text does not. The exclusion does not mention this effect, and no question asked the owner about it. | At approval, the owner confirms the new sentence may show on cancelled and finished events, or asks for it to be hidden or worded differently there. Record the choice. | Resolved (reviewer) |
+| R-08 | Minor | aidlc/spaces/default/intents/261201-ovis-quick-fixes/inception/requirements-analysis/requirements.md > NFR2, NFR3 and Constraints | The admin list will also have to supply the picking family's identifier; today it supplies only family names. Each row involves two families, the picking family and the weekend family. The required tests cover the changed pick function and what the admin form sends. None requires proof that the list supplies the right family. If it supplied the weekend family, every admin pick would be refused as out of date. Tests that set the family by hand could still pass. | Add a pass/fail check on the real database: the admin list returns the picking family for each week, and a pick sent with that returned value succeeds. | New |
+
+> R-01 Reviewer note: FR4 now passes only with 0 audit findings, or with each remaining one listed with its reason and accepted by the owner. It also names the pinned-version test and the full check.
+
+> R-02 Reviewer note: The open-screen case is now in scope (FR1.1 and its acceptance case). The Constraints allow the new function input, and NFR2 says what the outdated-screen test covers.
+
+> R-03 Reviewer note: FR1.3 says the family-change refusal wins over the other results, and there is an acceptance case for "pick not needed".
+
+> R-04 Reviewer note: FR1.2 gives the exact sentence, which matches the one the admin screens already use. NFR3 requires a check that it reaches the admin.
+
+> R-05 Reviewer note: FR1.6 says the admin and parent refusals differ on purpose and that this refines the Q1 wording.
+
+> R-06 Reviewer note: The method note records the departure from "lock before reading" and the reason. It matches `20261075`, which checks ownership again after its locks.
+
+> R-07 Reviewer note: The risk of the new sentence showing on finished and cancelled events is recorded under Accepted risks, with how the owner accepted it, and under Out of scope. The code still shows the box without checking for either state.
+
+### Summary
+
+The revision includes the open-screen fix, addresses all seven earlier findings, and is clear enough to build and test. One small test gap is worth weighing before approval. I checked the related code by reading it and ran no tests or dependency audit.

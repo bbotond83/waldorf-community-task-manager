@@ -255,7 +255,7 @@ export async function ChecklistBlock({
               role="status"
               data-testid="checklist-all-done"
             >
-              <strong>Minden feladat kész!</strong> Köszönjük a közösség munkáját.
+              <strong>Minden kész: jöhet a záró kör.</strong>
             </p>
           )}
         </>

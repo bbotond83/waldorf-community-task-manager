@@ -1077,6 +1077,8 @@ export type UnpickedItem = Readonly<{
   rotaWeekId: string;
   job: "indoor_cleaning" | "front_garden";
   weekStart: string;
+  /** The picking family as the list showed it; an assignment sends it back, so a week that moved is refused. */
+  familyId: string;
   familyDisplayName: string;
   weekendFamilyDisplayName: string;
   picksCloseAt?: string;

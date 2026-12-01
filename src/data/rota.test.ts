@@ -785,6 +785,7 @@ const unpickedItem = {
   rota_week_id: WEEK,
   job: "indoor_cleaning",
   week_start: "2026-12-07",
+  family_id: FAMILY,
   family_display_name: "Minta család",
   weekend_family_display_name: "Hétvégi család",
   picks_close_at: "2026-12-12T23:00:00+00:00",
@@ -805,6 +806,7 @@ test("the unpicked list maps the open picks with their free slots and the missed
               rota_week_id: DUTY,
               job: "front_garden",
               week_start: "2026-11-30",
+              family_id: FAMILY,
               family_display_name: "Másik család",
               weekend_family_display_name: "Hétvégi család",
             },
@@ -821,6 +823,7 @@ test("the unpicked list maps the open picks with their free slots and the missed
     rotaWeekId: WEEK,
     job: "indoor_cleaning",
     weekStart: "2026-12-07",
+    familyId: FAMILY,
     familyDisplayName: "Minta család",
     weekendFamilyDisplayName: "Hétvégi család",
     picksCloseAt: "2026-12-12T23:00:00+00:00",
@@ -831,6 +834,7 @@ test("the unpicked list maps the open picks with their free slots and the missed
     rotaWeekId: DUTY,
     job: "front_garden",
     weekStart: "2026-11-30",
+    familyId: FAMILY,
     familyDisplayName: "Másik család",
     weekendFamilyDisplayName: "Hétvégi család",
     freeSlots: [],
@@ -852,6 +856,18 @@ test("the unpicked list refused for anyone but a super admin stays denied, and a
         rpc: () =>
           envelope("success", null, {
             items: [{ ...unpickedItem, job: "water_carrying" }],
+            missed: [],
+          }),
+      }).port.unpickedList(),
+    TerminalDataFailure,
+  );
+  // A list that does not name the picking family cannot be assigned from (FR1.1).
+  await assert.rejects(
+    () =>
+      rota({
+        rpc: () =>
+          envelope("success", null, {
+            items: [{ ...unpickedItem, family_id: undefined }],
             missed: [],
           }),
       }).port.unpickedList(),
@@ -881,6 +897,7 @@ test("the standing, pick and assign commands pass their key and version to the n
   await port.assignSlot({
     idempotencyKey: key,
     rotaWeekId: WEEK,
+    familyId: FAMILY,
     slot: "saturday_closing",
     expectedVersion: 4,
   });
@@ -911,6 +928,7 @@ test("the standing, pick and assign commands pass their key and version to the n
         p_rota_week_id: WEEK,
         p_slot: "saturday_closing",
         p_expected_version: 4,
+        p_expected_family_id: FAMILY,
       },
     },
   ]);
@@ -942,6 +960,7 @@ test("a refused standing, pick or assign keeps the state and code of the refusal
     await port.assignSlot({
       idempotencyKey: "key-0001-abcdefgh",
       rotaWeekId: WEEK,
+      familyId: FAMILY,
       slot: "sunday_opening",
       expectedVersion: 1,
     }),

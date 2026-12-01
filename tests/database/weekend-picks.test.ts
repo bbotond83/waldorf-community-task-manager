@@ -11,6 +11,8 @@ import {
   OUTSIDER,
   PARENT_F1,
   PARENT_F2,
+  PARENT_ROW_CO,
+  PARENT_ROW_F1,
   SIGNED_OUT,
   SUPER_ADMIN,
   TEACHER_G1,
@@ -22,13 +24,17 @@ import {
   FAMILY_1,
   FAMILY_2,
   FAMILY_NO_GROUP,
+  FAMILY_SIX,
   PARENT_NG,
+  PARENT_SIX,
   seedRotaWorld,
   setChangeover,
   setStanding,
 } from "./rota-full-support.ts";
+import { snapshot } from "./removal-support.ts";
 import {
   futureWeek,
+  indoorReassignment,
   pickCommand,
   pickInvariantProblems,
   publishedWeekend,
@@ -78,6 +84,7 @@ const OWN_PICK_FIELDS = [
 const UNPICKED_FIELDS = [
   "change_until",
   "family_display_name",
+  "family_id",
   "free_slots",
   "job",
   "picks_close_at",
@@ -128,6 +135,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         (await slot(w, name)).place_version,
         nextKey("assign"),
         "weekend_pick_assign",
+        w[who].family,
       );
     /** Runs the internal step at a chosen moment; a refusal comes back as the stored result. */
     const step = async (
@@ -507,6 +515,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         version,
         key,
         "weekend_pick_assign",
+        w.indoor.family,
       );
       const notices = await count(db, "notifications", "kind = 'weekend_pick_assigned'");
       const again = await pickCommand(
@@ -518,6 +527,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         version,
         key,
         "weekend_pick_assign",
+        w.indoor.family,
       );
       assert.deepEqual([first.state, again.state, again.code], ["success", "success", "replayed"]);
       assert.equal(await count(db, "notifications", "kind = 'weekend_pick_assigned'"), notices);
@@ -525,6 +535,234 @@ for (const schema of DIRECTORY_SCHEMAS) {
         (await auditEvents(db)).filter((e) => e.action === "weekend_pick.assign").length,
         1,
       );
+      assert.equal(await count(db, "weekend_picks"), 1);
+      // The shown family is part of the request: the same key with another one is not the same click.
+      const other = await pickCommand(
+        db,
+        schema,
+        SUPER_ADMIN,
+        w.indoor.id,
+        "saturday_opening",
+        version,
+        key,
+        "weekend_pick_assign",
+        FAMILY_SIX,
+      );
+      assert.deepEqual([other.state, other.code], ["conflict", "idempotency_key_reused"]);
+    });
+
+    // ---- the family the administrator's screen showed ----------------------------------------------------
+
+    const assignShown = async (
+      w: WeekendWorld,
+      name: string | null,
+      version: number,
+      shownFamily: string | null,
+      key = nextKey("assign"),
+    ) =>
+      pickCommand(
+        db,
+        schema,
+        SUPER_ADMIN,
+        w.indoor.id,
+        name,
+        version,
+        key,
+        "weekend_pick_assign",
+        shownFamily,
+      );
+    const moveWeek = async (w: WeekendWorld, family: string) => {
+      const moved = await call(
+        SUPER_ADMIN,
+        "duty_reassign($1, $2, $3, $4)",
+        await indoorReassignment(db, w, family),
+      );
+      assert.equal(moved.state, "success", JSON.stringify(moved));
+    };
+    const noticedParents = async () =>
+      (
+        await db.query(
+          "select p.id as parent_id, p.family_id from notifications n join parents p on p.id = n.parent_id where n.kind = 'weekend_pick_assigned'",
+        )
+      ).rows as { parent_id: string; family_id: string }[];
+    /** The call is refused with the expected answer and changes no row of any table: no pick, place, audit or notice. */
+    const refusedWithoutAnyChange = async (
+      send: () => Promise<{ state: string; code: string | null }>,
+      expected: [string, string],
+    ) => {
+      const unchanged = await snapshot(db, schema);
+      const refused = await send();
+      assert.deepEqual([refused.state, refused.code], expected, JSON.stringify(refused));
+      assert.deepEqual(await snapshot(db, schema), unchanged);
+    };
+
+    it("FR1.4 allowed: the shown family is the week's family, and that family's parents are told", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      const result = await assignShown(w, "saturday_opening", version, FAMILY_1);
+      assert.equal(result.state, "success", JSON.stringify(result));
+      assert.equal(await holder(w, "saturday_opening"), FAMILY_1);
+      const told = await noticedParents();
+      assert.ok(told.some((row) => row.parent_id === PARENT_ROW_F1));
+      assert.ok(told.some((row) => row.parent_id === PARENT_ROW_CO));
+      assert.deepEqual([...new Set(told.map((row) => row.family_id))], [FAMILY_1]);
+      await noProblems();
+    });
+
+    it("FR1.1 refused: a call without the shown family is invalid and changes nothing", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, null),
+        ["validation", "request_invalid"],
+      );
+    });
+
+    it("FR1.2 outdated screen: an old place version, and a week moved after the screen was loaded", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version + 1, FAMILY_1),
+        ["conflict", "WEEKEND_SLOT_TAKEN"],
+      );
+      await moveWeek(w, FAMILY_SIX);
+      assert.equal((await slot(w, "saturday_opening")).place_version, version);
+      const key = nextKey("assign");
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, FAMILY_1, key),
+        ["conflict", "VERSION_CONFLICT"],
+      );
+      assert.equal(await count(db, "weekend_picks"), 0);
+      assert.deepEqual(await noticedParents(), []);
+      // FR1.5: after reloading, the pick for the new family is not a reused request, even with the refused call's key.
+      const reloaded = await assignShown(w, "saturday_opening", version, FAMILY_SIX, key);
+      assert.deepEqual(
+        [reloaded.state, reloaded.code],
+        ["success", null],
+        JSON.stringify(reloaded),
+      );
+      assert.equal(await holder(w, "saturday_opening"), FAMILY_SIX);
+      assert.deepEqual(
+        [...new Set((await noticedParents()).map((r) => r.family_id))],
+        [FAMILY_SIX],
+      );
+      await noProblems();
+    });
+
+    it("FR1.3 which refusal wins: the week moved to a family that needs no pick", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await moveWeek(w, w.weekend.family);
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, FAMILY_1),
+        ["conflict", "VERSION_CONFLICT"],
+      );
+      // With the week's own family as the shown one, the answer is the step's, as today.
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, w.weekend.family),
+        ["validation", "WEEKEND_PICK_NOT_NEEDED"],
+      );
+    });
+
+    it("FR1.3 which refusal wins: over 'not eligible' and a taken slot, but not over a refusal of the input", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await moveWeek(w, FAMILY_SIX);
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version + 1, FAMILY_1),
+        ["conflict", "VERSION_CONFLICT"],
+      );
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "shelter_cleaning", version, FAMILY_1),
+        ["validation", "WEEKEND_SLOT_NOT_PICKABLE"],
+      );
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "monday_noon", version, FAMILY_1),
+        ["validation", "request_invalid"],
+      );
+      await setChangeover(db, w.week);
+      await setStanding(db, schema, FAMILY_SIX, "leaving");
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, FAMILY_1),
+        ["conflict", "VERSION_CONFLICT"],
+      );
+    });
+
+    it("FR1.3 a refusal of the input comes first, also when the week moved to a family that needs no pick", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await moveWeek(w, w.weekend.family);
+      const refusals: [string | null, string][] = [
+        ["monday_noon", "request_invalid"],
+        [null, "request_invalid"],
+        ["shelter_cleaning", "WEEKEND_SLOT_NOT_PICKABLE"],
+      ];
+      // Both with the family an old screen showed and with the family the week has now.
+      for (const shown of [FAMILY_1, w.weekend.family]) {
+        for (const [name, code] of refusals) {
+          await refusedWithoutAnyChange(
+            () => assignShown(w, name, version, shown),
+            ["validation", code],
+          );
+        }
+      }
+    });
+
+    it("FR1.3 which refusal wins: over 'nothing changed', when the new family has already picked that slot", async () => {
+      const w = await world();
+      await moveWeek(w, FAMILY_SIX);
+      assert.equal((await pick(PARENT_SIX, w, "saturday_opening")).state, "success");
+      const version = (await slot(w, "saturday_opening")).place_version;
+      await refusedWithoutAnyChange(
+        () => assignShown(w, "saturday_opening", version, FAMILY_1),
+        ["conflict", "VERSION_CONFLICT"],
+      );
+      await noProblems();
+    });
+
+    it("NFR2.1 every open week of the list names its picking family, and a pick sent with that value succeeds", async () => {
+      const w = await world();
+      const view = (await call(SUPER_ADMIN, "weekend_unpicked_list()", [])) as unknown as {
+        items: {
+          rota_week_id: string;
+          job: string;
+          week_start: string;
+          family_id: string;
+          free_slots: { slot: string; place_version: number }[];
+        }[];
+      };
+      const open = view.items.filter((item) => item.free_slots.length > 0);
+      assert.deepEqual(
+        open.filter((item) => item.week_start === w.week).map((item) => item.job),
+        ["indoor_cleaning", "front_garden"],
+      );
+      for (const item of open) {
+        const families = (
+          await db.query(
+            "select w.family_id as picking, ww.family_id as weekend from rota_weeks w join rota_weeks ww on ww.plan_id = w.plan_id and ww.week_start = w.week_start and ww.job = 'weekend_animal_care' where w.id = $1",
+            [item.rota_week_id],
+          )
+        ).rows[0] as { picking: string; weekend: string };
+        const label = `${item.week_start} ${item.job}`;
+        assert.equal(item.family_id, families.picking, label);
+        assert.notEqual(item.family_id, families.weekend, label);
+        // The two pickers of a weekend take different free slots, so one list answers for both.
+        const free = item.free_slots[item.job === "indoor_cleaning" ? 0 : 1]!;
+        const result = await pickCommand(
+          db,
+          schema,
+          SUPER_ADMIN,
+          item.rota_week_id,
+          free.slot,
+          free.place_version,
+          nextKey("listed"),
+          "weekend_pick_assign",
+          item.family_id,
+        );
+        assert.equal(result.state, "success", `${label} ${JSON.stringify(result)}`);
+      }
+      assert.equal(await count(db, "weekend_picks"), open.length);
+      await noProblems();
     });
 
     // ---- what people see (BR65.1 to BR65.4) ---------------------------------------------------------------------
@@ -762,8 +1000,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
       );
       const view = (await call(SUPER_ADMIN, "weekend_unpicked_list()", [])) as unknown as {
         items: { week_start: string }[];
-        missed: { week_start: string; job: string; family_display_name: string }[];
+        missed: { week_start: string; job: string; family_id: string }[];
       };
+      assert.deepEqual(
+        view.missed.filter((m) => m.week_start === week).map((m) => m.family_id),
+        [w.indoor.family, w.front.family],
+      );
       assert.ok(view.missed.some((m) => m.week_start === week && m.job === "indoor_cleaning"));
       assert.ok(view.missed.some((m) => m.week_start === week && m.job === "front_garden"));
       assert.equal(

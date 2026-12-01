@@ -315,6 +315,35 @@ describe("the event page", () => {
     expect(out).not.toContain(`event-signup-withdraw-${OTHER_SIGNUP}`);
   });
 
+  it("tells on both sign-up forms who can read the note", async () => {
+    const hint =
+      "Például mikor érkezel, vagy miben segítenél. A megjegyzést a neveddel együtt minden bejelentkezett felhasználó látja, a pedagógusok is.";
+    world.detail = success(
+      detailOf(
+        {},
+        {
+          signups: [
+            {
+              id: SIGNUP,
+              parentDisplayName: "Szabó Anna",
+              familyDisplayName: "Szabó",
+              version: 2,
+              isOwn: true,
+            },
+          ],
+        },
+      ),
+    );
+    const out = await html(EventDetailScreen({ actor: parentActor, eventId: EVENT }));
+    const page = new DOMParser().parseFromString(out, "text/html");
+    // The new sign-up form and the change form of the own sign-up, each by its note box.
+    for (const testId of ["event-signup-note-input", `event-signup-change-note-${SIGNUP}`]) {
+      const note = page.querySelector(`[data-testid="${testId}"]`)!;
+      const described = note.getAttribute("aria-describedby")!;
+      expect(page.getElementById(described)?.textContent).toBe(hint);
+    }
+  });
+
   it("a closed event gives the reason, offers no new sign-up or change, and still allows withdrawing", async () => {
     world.detail = success(
       detailOf(

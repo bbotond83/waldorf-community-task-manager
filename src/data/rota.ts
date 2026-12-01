@@ -425,6 +425,7 @@ function toUnpickedItem(row: Row): UnpickedItem {
     rotaWeekId: text(row, "rota_week_id"),
     job: oneOf(row, "job", PICKING_JOBS),
     weekStart: text(row, "week_start"),
+    familyId: text(row, "family_id"),
     familyDisplayName: text(row, "family_display_name"),
     weekendFamilyDisplayName: text(row, "weekend_family_display_name"),
     ...(closes ? { picksCloseAt: closes } : {}),
@@ -586,7 +587,7 @@ export function createRotaPort(database: DatabaseClient): RotaApplicationPort {
         },
         idempotencyKey,
       ),
-    assignSlot: ({ idempotencyKey, rotaWeekId, slot, expectedVersion }) =>
+    assignSlot: ({ idempotencyKey, rotaWeekId, familyId, slot, expectedVersion }) =>
       command(
         "weekend_pick_assign",
         {
@@ -594,6 +595,7 @@ export function createRotaPort(database: DatabaseClient): RotaApplicationPort {
           p_rota_week_id: rotaWeekId,
           p_slot: slot,
           p_expected_version: expectedVersion,
+          p_expected_family_id: familyId,
         },
         idempotencyKey,
       ),

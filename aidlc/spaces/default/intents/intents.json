@@ -176,5 +176,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "2300e223"
+  },
+  {
+    "uuid": "01a23121-5c49-764d-b1b7-1761a274bdc4",
+    "slug": "ovis-quick-fixes",
+    "dirName": "261201-ovis-quick-fixes",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "31d8c497"
   }
 ]

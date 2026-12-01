@@ -55,7 +55,7 @@ const INTERNAL_FUNCTIONS = [
 ] as const;
 const SIGNED_IN_FUNCTIONS = [
   "weekend_pick_set(text, uuid, text, integer)",
-  "weekend_pick_assign(text, uuid, text, integer)",
+  "weekend_pick_assign(text, uuid, text, integer, uuid)",
   "rota_duty_card(uuid)",
   "rota_overview()",
   "weekend_unpicked_list()",

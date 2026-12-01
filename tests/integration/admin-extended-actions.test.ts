@@ -8,6 +8,9 @@ const world = vi.hoisted(() => ({
     saveTaskOrEvent: vi.fn(),
     assign: vi.fn(),
   },
+  rota: {
+    assignSlot: vi.fn(),
+  },
   revalidated: [] as string[],
 }));
 
@@ -30,8 +33,12 @@ vi.mock("../../app/admin/_lib/session.ts", () => ({
         }
       : { state: "signed-out" },
 }));
+vi.mock("../../app/_identity/rota-facade.ts", () => ({
+  resolveRotaFacade: async () => (world.signedIn ? world.rota : undefined),
+}));
 
 import { assignTaskAction, saveRecordAction, saveTaskAction } from "../../app/admin/actions.ts";
+import { assignSlotAction } from "../../app/admin/rota-actions.ts";
 
 const initial = { state: "initial" } as const;
 const ID = "11111111-0000-4000-8000-000000000001";
@@ -56,6 +63,50 @@ beforeEach(() => {
   world.facade.saveRecord.mockReset().mockResolvedValue(success({ id: ID }));
   world.facade.saveTaskOrEvent.mockReset().mockResolvedValue(success({ id: ID }));
   world.facade.assign.mockReset().mockResolvedValue(success({ id: ID }));
+  world.rota.assignSlot.mockReset().mockResolvedValue(success({ id: ID }));
+});
+
+describe("assignSlotAction with the family the unpicked list showed (BR63.6)", () => {
+  const FAMILY = "11111111-0000-4000-8000-0000000000f1";
+  const values = {
+    rotaWeekId: ID,
+    familyId: FAMILY,
+    slot: "saturday_closing:3",
+    idempotencyKey: `assign:${ID}:indoor_cleaning:${FAMILY}:v3`,
+  };
+
+  it("passes the shown family on, with the longer request key", async () => {
+    const result = await assignSlotAction(initial, form(values));
+    expect(result).toMatchObject({ state: "success", message: "A kijelölés mentve." });
+    expect(world.rota.assignSlot.mock.calls[0]![2]).toEqual({
+      idempotencyKey: values.idempotencyKey,
+      rotaWeekId: ID,
+      familyId: FAMILY,
+      slot: "saturday_closing",
+      expectedVersion: 3,
+    });
+  });
+
+  it("tells the administrator to reload when the week moved to another family", async () => {
+    world.rota.assignSlot.mockResolvedValueOnce(conflict("VERSION_CONFLICT"));
+    const result = await assignSlotAction(initial, form(values));
+    expect(result).toMatchObject({
+      state: "conflict",
+      message: "Az adatok időközben megváltoztak. Töltse újra az oldalt.",
+    });
+    expect(world.revalidated).toEqual([]);
+  });
+
+  it("sends nothing when the shown family is missing or not an identifier", async () => {
+    for (const familyId of ["", "not-a-family"]) {
+      const result = await assignSlotAction(initial, form({ ...values, familyId }));
+      expect(result).toMatchObject({
+        state: "validation",
+        message: "Töltse újra az oldalt, és próbálja újra.",
+      });
+    }
+    expect(world.rota.assignSlot).not.toHaveBeenCalled();
+  });
 });
 
 describe("saveRecordAction with the extended record form", () => {
