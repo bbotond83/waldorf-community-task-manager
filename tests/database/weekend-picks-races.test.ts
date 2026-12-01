@@ -10,7 +10,14 @@ import {
   SUPER_ADMIN,
 } from "./directory-support.ts";
 import { count } from "./identity-support.ts";
-import { FAMILY_1, FAMILY_2, FAMILY_NO_GROUP, seedRotaWorld } from "./rota-full-support.ts";
+import {
+  FAMILY_1,
+  FAMILY_2,
+  FAMILY_NO_GROUP,
+  FAMILY_SIX,
+  seedRotaWorld,
+} from "./rota-full-support.ts";
+import { callAndHold, waitUntilBlocked } from "./removal-support.ts";
 import {
   assertClockChange,
   mondayBefore,
@@ -19,6 +26,7 @@ import {
   runningSchoolYear,
 } from "./relative-dates.ts";
 import {
+  indoorReassignment,
   pickCommand,
   pickInvariantProblems,
   publishedWeekend,
@@ -60,14 +68,21 @@ for (const schema of DIRECTORY_SCHEMAS) {
       name: string,
       version: number,
       command: "weekend_pick_set" | "weekend_pick_assign" = "weekend_pick_set",
-    ) => pickCommand(second, schema, account, weekId, name, version, nextKey("pick"), command);
-    const viaFirst = (
-      account: string,
-      weekId: string,
-      name: string,
-      version: number,
-      command: "weekend_pick_set" | "weekend_pick_assign" = "weekend_pick_set",
-    ) => pickCommand(db, schema, account, weekId, name, version, nextKey("pick"), command);
+      shownFamily: string | null = null,
+    ) =>
+      pickCommand(
+        second,
+        schema,
+        account,
+        weekId,
+        name,
+        version,
+        nextKey("pick"),
+        command,
+        shownFamily,
+      );
+    const viaFirst = (account: string, weekId: string, name: string, version: number) =>
+      pickCommand(db, schema, account, weekId, name, version, nextKey("pick"));
 
     it("BR63.7 two families on one slot: one gets it, the other is told it is taken", async () => {
       const w = await world();
@@ -114,7 +129,14 @@ for (const schema of DIRECTORY_SCHEMAS) {
       const version = (await slot(w, "sunday_closing")).place_version;
       const [pick, assign] = await Promise.all([
         viaFirst(PARENT_F1, w.indoor.id, "sunday_closing", version),
-        viaSecond(SUPER_ADMIN, w.front.id, "sunday_closing", version, "weekend_pick_assign"),
+        viaSecond(
+          SUPER_ADMIN,
+          w.front.id,
+          "sunday_closing",
+          version,
+          "weekend_pick_assign",
+          w.front.family,
+        ),
       ]);
       assert.deepEqual(
         [pick.state, assign.state].sort(),
@@ -140,6 +162,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
           "sunday_opening",
           (await slot(w, "sunday_opening")).place_version,
           "weekend_pick_assign",
+          w.indoor.family,
         ),
       ]);
       assert.equal(
@@ -235,6 +258,57 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.equal(a.state, "success", JSON.stringify(a));
       assert.equal(b.state, "success", JSON.stringify(b));
       assert.equal(await count(db, "weekend_picks"), 1);
+      await noProblems();
+    });
+
+    it("FR1.1 FR1.2 the week moves while an administrator's pick is being saved: the pick is refused as out of date", async () => {
+      const w = await world();
+      const version = (await slot(w, "saturday_opening")).place_version;
+      const reassignment = await indoorReassignment(db, w, FAMILY_SIX);
+      const observer = await openDatabase();
+      try {
+        // The reassignment runs and keeps its locks: it is not committed yet.
+        const moved = await callAndHold(
+          second,
+          schema,
+          SUPER_ADMIN,
+          "duty_reassign($1, $2, $3, $4)",
+          reassignment,
+        );
+        assert.equal(moved.state, "success", JSON.stringify(moved));
+        // The pick still reads the former family, then waits for the locks.
+        const sent = Promise.allSettled([
+          pickCommand(
+            db,
+            schema,
+            SUPER_ADMIN,
+            w.indoor.id,
+            "saturday_opening",
+            version,
+            nextKey("pick"),
+            "weekend_pick_assign",
+            FAMILY_1,
+          ),
+        ]);
+        await waitUntilBlocked(observer, db);
+        await second.query("commit");
+        const [outcome] = await sent;
+        if (outcome.status === "rejected") throw outcome.reason;
+        assert.deepEqual(
+          [outcome.value.state, outcome.value.code],
+          ["conflict", "VERSION_CONFLICT"],
+          JSON.stringify(outcome.value),
+        );
+      } finally {
+        // Does nothing after the commit above; lets the locks go when an assertion failed before it.
+        await second.query("rollback");
+        await observer.end();
+      }
+      assert.equal(await count(db, "weekend_picks"), 0);
+      assert.equal((await slot(w, "saturday_opening")).family_id, FAMILY_NO_GROUP);
+      assert.equal((await slot(w, "saturday_opening")).place_version, version);
+      assert.equal(await count(db, "audit_events", "action = 'weekend_pick.assign'"), 0);
+      assert.equal(await count(db, "notifications", "kind = 'weekend_pick_assigned'"), 0);
       await noProblems();
     });
 

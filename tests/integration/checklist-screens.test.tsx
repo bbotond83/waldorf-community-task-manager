@@ -198,7 +198,10 @@ describe("the checklist block of the event page", () => {
     expect(out).toContain("checklist-undo-t-done");
     expect(out).toContain("checklist-withdraw-c-own");
     expect(out).toContain("Levétel");
-    expect(out).toContain("checklist-all-done");
+    // The whole text of the "all done" box, as the checklist rules word it.
+    expect(out).toMatch(
+      /<p [^>]*data-testid="checklist-all-done"[^>]*><strong>Minden kész: jöhet a záró kör\.<\/strong><\/p>/,
+    );
     expect(out).toContain("checklist-edit-link");
     expect(out).toContain("checklist-pull-link");
     expect(out).toContain("Teendők hozzáadása");

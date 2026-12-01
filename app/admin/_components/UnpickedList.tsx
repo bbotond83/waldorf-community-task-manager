@@ -51,10 +51,12 @@ function Item({ item, missed }: Readonly<{ item: UnpickedItem; missed: boolean }
           testId={`admin-unpicked-form-${item.rotaWeekId}-${item.job}`}
         >
           <input type="hidden" name="rotaWeekId" value={item.rotaWeekId} />
+          {/* The family this line shows: the database refuses the pick if the week moved on meanwhile. */}
+          <input type="hidden" name="familyId" value={item.familyId} />
           <input
             type="hidden"
             name="idempotencyKey"
-            value={`assign:${item.rotaWeekId}:${item.job}:v${first.placeVersion}`}
+            value={`assign:${item.rotaWeekId}:${item.job}:${item.familyId}:v${first.placeVersion}`}
           />
           <label className="visually-hidden" htmlFor={`slot-${item.rotaWeekId}-${item.job}`}>
             {ROTA_ASSIGN_TEXT.slotLabel}: {formatWeekRange(item.weekStart)},{" "}

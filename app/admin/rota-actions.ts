@@ -268,12 +268,13 @@ export async function assignSlotAction(
   formData: FormData,
 ): Promise<AdminActionState> {
   const rotaWeekId = text(formData, "rotaWeekId");
+  const familyId = text(formData, "familyId");
   // The list sends one value per free slot, `<slot>:<version of its place>` (the version that was on screen).
   const [slot = "", versionText = ""] = text(formData, "slot").split(":");
   const key = text(formData, "idempotencyKey");
   const expectedVersion = Number(versionText);
   const chosen = SLOTS.find((value) => value === slot);
-  if (!UUID.test(rotaWeekId) || !KEY.test(key)) {
+  if (!UUID.test(rotaWeekId) || !UUID.test(familyId) || !KEY.test(key)) {
     return invalid("Töltse újra az oldalt, és próbálja újra.");
   }
   if (!chosen || !Number.isInteger(expectedVersion) || expectedVersion < 1) {
@@ -288,7 +289,7 @@ export async function assignSlotAction(
   const result = await context.rota.assignSlot(
     context.session.applicationSession,
     context.session.scope,
-    { idempotencyKey: key, rotaWeekId, slot: chosen, expectedVersion },
+    { idempotencyKey: key, rotaWeekId, familyId, slot: chosen, expectedVersion },
   );
   if (result.state === "success") {
     refresh();

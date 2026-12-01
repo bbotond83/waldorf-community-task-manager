@@ -286,6 +286,7 @@ describe("RotaApplicationFacade", () => {
         await rota.assignSlot(admin, organization, {
           idempotencyKey: KEY,
           rotaWeekId: "w",
+          familyId: "f",
           slot: "saturday_opening",
           expectedVersion: 1,
         })
@@ -316,6 +317,7 @@ describe("RotaApplicationFacade", () => {
         await rota.assignSlot(who, scope, {
           idempotencyKey: KEY,
           rotaWeekId: "w",
+          familyId: "f",
           slot: "sunday_closing",
           expectedVersion: 1,
         }),
@@ -358,6 +360,7 @@ describe("RotaApplicationFacade", () => {
       (
         await rota.assignSlot(admin, organization, {
           ...pick,
+          familyId: "f",
           idempotencyKey: "x",
           expectedVersion: 1,
         })
@@ -368,6 +371,7 @@ describe("RotaApplicationFacade", () => {
       (
         await rota.assignSlot(admin, organization, {
           ...pick,
+          familyId: "f",
           idempotencyKey: KEY,
           expectedVersion: 0,
         })

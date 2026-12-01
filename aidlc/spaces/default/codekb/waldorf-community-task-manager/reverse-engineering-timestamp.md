@@ -2,28 +2,50 @@
 
 ## Run Record
 
-- Date: 2026-11-30
-- Commit: 64187013ab3a1f7e7e8fe60badbe0ff5b1415ebe
-- Breadth: focused scan at Minimal depth of the date dependencies in the tests, read-only, followed the same day by two revisions: the first read more of the database and browser tests, the second read every test file line by line. No tests, builds or database commands were run.
-- Coverage note: merged into the store of the earlier scan of 2026-11-30, which was current; that line of stores had kept the prose of the 2026-11-08 scan, not re-verified outside the changed sections, and listed its former deep coverage under `shallow.paths`. The test folders under `analyzed.paths` and the listed test setup, helper and text fixture files were read in full; the binary fixture `tests/fixtures/fictitious/workbook.xlsx` was not. The other files under `analyzed.paths` were examined for their date and clock dependencies (read in full or in their date-using parts), not reviewed in full. The test files under `src/` and `scripts/` were also all read in full but are not listed one by one, so Test Suites is not listed as an analyzed component. Migrations were read only at the functions that compare dates.
+- Date: 2026-12-01
+- Commit: 7a55e5dd28bae579cb83196bb20e0f812e1ca4ad
+- Breadth requested: full rescan at Minimal depth, then a revision that re-checked the test folders and a few screens, then one that traced the remaining fixed dates of 2027 or later (see `code-quality-assessment.md`), then one that recorded an npm audit result supplied by the coordinator (see `dependencies.md`). The scope is `partial` because other areas were only skimmed.
+- Depth of the test folders: `tests/database/`, `tests/browser/`, `tests/coverage/`, `tests/integration/`, `tests/unit/` and `tests/support/` were verified per file for purpose and date handling (file headers or test names, date and clock signals, representative date lines, and the shared date helpers). Test bodies were mostly not read line by line, so this does not vouch for each assertion.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: date-independent-tests
-fingerprint: 35cbc3d2c98691de8a0c759a9fb458e0f3828125
+intent: ovis-quick-fixes
+fingerprint: ccaae904109018b2974d667190ebfdebd5afb784
 analyzed:
   paths:
-    - .github/workflows/ci.yml
     - package.json
-    - playwright.config.ts
-    - scripts/db/shuffled-tests.ts
+    - tsconfig.json
+    - vitest.config.ts
+    - eslint.config.mjs
+    - stylelint.config.mjs
+    - next.config.ts
+    - proxy.ts
+    - README.md
+    - .github/workflows/ci.yml
     - scripts/db/runner.ts
-    - scripts/db/seed/write.ts
+    - scripts/db/shuffled-tests.ts
     - scripts/verification/run-local-verification.ts
     - scripts/verification/parts.ts
+    - scripts/verification/scan-core.ts
+    - scripts/verification/scan-artifacts.ts
+    - src/access/role-policy.ts
+    - src/application/facade-pipeline.ts
+    - src/data/gateway.ts
+    - src/runtime/production/composition.ts
+    - src/runtime/production/services.ts
+    - app/_checklists/ChecklistScreens.tsx
+    - app/admin/_components/UnpickedList.tsx
+    - app/api/readiness/route.ts
+    - app/munkatars/beosztas/route.ts
+    - supabase/migrations/20261075_swap_pick_race_fixes.sql
+    - tests/database/weekend-picks-races.test.ts
+    - tests/database/weekend-picks-support.ts
+    - tests/unit/eslint-glob-compatibility.test.ts
+    - playwright.config.ts
+    - scripts/db/seed/write.ts
     - tests/database/
     - tests/browser/
     - tests/coverage/
@@ -41,20 +63,18 @@ analyzed:
     - app/admin/_components/RemovalResult.tsx
     - app/admin/emlekeztetok/page.tsx
     - src/application/delivery-labels.ts
+    - scripts/db/moved-clock.ts
+    - scripts/db/moved-clock-preload.ts
   components:
+    - Request Proxy
     - CI Workflow
 shallow:
   paths:
-    - ./
-    - tests/
-    - scripts/
-    - scripts/verification/
-    - supabase/migrations/
-    - src/
     - app/
+    - src/
+    - scripts/
+    - supabase/
     - verification/
-    - qa-results/
-    - source-materials/
-    - HASZNALATI_UTMUTATO_HU.md
-    - app/globals.css
+    - package-lock.json
+    - tests/fixtures/fictitious/workbook.xlsx
 ```

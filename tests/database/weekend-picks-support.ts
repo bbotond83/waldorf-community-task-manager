@@ -109,17 +109,35 @@ export async function pickCommand(
   schema: string,
   account: string,
   weekId: string,
-  slot: string,
+  slot: string | null,
   version: number,
   key = nextKey("pick"),
   command: "weekend_pick_set" | "weekend_pick_assign" = "weekend_pick_set",
+  /** For `weekend_pick_assign` only: the picking family the administrator's screen showed. */
+  shownFamily: string | null = null,
 ) {
-  return callFunction(db, schema, account, `${command}($1, $2, $3, $4)`, [
-    key,
-    weekId,
-    slot,
-    version,
+  const values = [key, weekId, slot, version];
+  if (command === "weekend_pick_set") {
+    return callFunction(db, schema, account, `${command}($1, $2, $3, $4)`, values);
+  }
+  return callFunction(db, schema, account, `${command}($1, $2, $3, $4, $5)`, [
+    ...values,
+    shownFamily,
   ]);
+}
+
+/**
+ * The values of `duty_reassign($1, $2, $3, $4)` that give the picking week of the indoor-cleaning family to another
+ * family, with the place version an administrator's screen would show now.
+ */
+export async function indoorReassignment(db: pg.Client, world: WeekendWorld, familyId: string) {
+  const row = (
+    await db.query(
+      "select t.id as duty_id, a.version from tasks t join assignments a on a.task_id = t.id and a.status <> 'removed' where t.origin_kind = 'rota_week' and t.origin_id = $1",
+      [world.indoor.id],
+    )
+  ).rows[0] as { duty_id: string; version: number };
+  return [nextKey("move"), row.duty_id, row.version, familyId];
 }
 
 /** Every pick and its place agree, and a slot with no pick lies with the weekend family (BR63.9). Returns the problems. */

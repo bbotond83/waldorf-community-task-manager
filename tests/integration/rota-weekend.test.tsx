@@ -26,6 +26,8 @@ const { UnpickedList } = await import("../../app/admin/_components/UnpickedList.
 const { WeekendPicker } = await import("../../app/szulo/_components/WeekendPicker.tsx");
 
 const WEEK = "00000000-0000-4000-8000-0000000000a1";
+const FAMILY = "00000000-0000-4000-8000-0000000000f1";
+const MISSED_FAMILY = "00000000-0000-4000-8000-0000000000f2";
 
 const UNPICKED: UnpickedListModel = {
   items: [
@@ -33,6 +35,7 @@ const UNPICKED: UnpickedListModel = {
       rotaWeekId: WEEK,
       job: "indoor_cleaning",
       weekStart: "2026-11-23",
+      familyId: FAMILY,
       familyDisplayName: "Minta család 3",
       weekendFamilyDisplayName: "Minta család 4",
       changeUntil: "2026-11-27T11:00:00Z",
@@ -47,6 +50,7 @@ const UNPICKED: UnpickedListModel = {
       rotaWeekId: "00000000-0000-4000-8000-0000000000a2",
       job: "front_garden",
       weekStart: "2026-11-16",
+      familyId: MISSED_FAMILY,
       familyDisplayName: "Minta család 5",
       weekendFamilyDisplayName: "Minta család 6",
       freeSlots: [],
@@ -95,6 +99,16 @@ describe("the unpicked list of the dashboard (BR63.8)", () => {
     expect(data.get("rotaWeekId")).toBe(WEEK);
     expect(data.get("slot")).toBe("sunday_opening:1");
     expect(await screen.findByText("A kijelölés mentve.")).toBeInTheDocument();
+  });
+
+  it("sends the family the line shows, in its own field and in the request key", async () => {
+    adminAction.mockResolvedValue({ state: "success", message: "A kijelölés mentve." });
+    render(<UnpickedList result={success(UNPICKED)} />);
+    fireEvent.click(screen.getByRole("button", { name: "Kijelölés mentése" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledTimes(1));
+    const data = adminAction.mock.calls[0]![1] as FormData;
+    expect(data.get("familyId")).toBe(FAMILY);
+    expect(data.get("idempotencyKey")).toBe(`assign:${WEEK}:indoor_cleaning:${FAMILY}:v3`);
   });
 
   it("shows nothing for a caller who may not read it, and an error for a failed read", () => {

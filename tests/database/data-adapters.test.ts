@@ -1631,9 +1631,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
         const unpicked = await superPort.unpickedList();
         assert.equal(unpicked.state, "success");
         if (unpicked.state === "success") {
-          assert.ok(
-            unpicked.data.items.some((item) => item.rotaWeekId === w.indoor.id),
-            "the indoor-cleaning family has not picked yet",
+          assert.equal(
+            unpicked.data.items.find((item) => item.rotaWeekId === w.indoor.id)?.familyId,
+            w.indoor.family,
+            "the indoor-cleaning family has not picked yet, and the list names it",
           );
         }
         const notAllowed = await (await rota("parent")).unpickedList();
@@ -1687,6 +1688,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         ).assignSlot({
           idempotencyKey: nextKey("as"),
           rotaWeekId: w.front.id,
+          familyId: w.front.family,
           slot: "sunday_closing",
           expectedVersion: other.version as number,
         });
@@ -1701,6 +1703,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         ).assignSlot({
           idempotencyKey: nextKey("as"),
           rotaWeekId: w.indoor.id,
+          familyId: w.indoor.family,
           slot: "sunday_closing",
           expectedVersion: 1,
         });

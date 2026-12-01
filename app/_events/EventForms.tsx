@@ -199,6 +199,10 @@ function CheckBox({
 
 /* ---------- Sign-ups ---------- */
 
+/** Shown with the note on both sign-up forms: who gets to read what a parent writes there. */
+const SIGNUP_NOTE_HINT =
+  "Például mikor érkezel, vagy miben segítenél. A megjegyzést a neveddel együtt minden bejelentkezett felhasználó látja, a pedagógusok is.";
+
 /** The time a sign-up may name lies inside the event (BR108.2); the field limits are the event's own hours. */
 function chosenAtLimits(event: Pick<EventModel, "startsAt" | "endsAt">) {
   return { min: isoToBudapestLocal(event.startsAt), max: isoToBudapestLocal(event.endsAt) };
@@ -232,7 +236,7 @@ export function SignupAddForm({
         id="signup-note"
         name="note"
         label="Megjegyzés (nem kötelező)"
-        hint="Például mikor érkezel, vagy miben segítenél."
+        hint={SIGNUP_NOTE_HINT}
         maxLength={500}
         testId="event-signup-note-input"
       />
@@ -275,6 +279,7 @@ export function SignupChangeForm({
         id={`signup-note-${signup.id}`}
         name="note"
         label="Megjegyzés"
+        hint={SIGNUP_NOTE_HINT}
         defaultValue={signup.note}
         maxLength={500}
         testId={`event-signup-change-note-${signup.id}`}
