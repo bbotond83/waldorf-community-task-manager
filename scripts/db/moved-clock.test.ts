@@ -322,7 +322,7 @@ describe("moved clock: target and library", () => {
   it("refuses another host, another password, a remote Docker and another port", async () => {
     const world = fake();
     for (const databaseUrl of [
-      "postgresql://postgres:postgres@db.example.test:54322/postgres",
+      "postgresql://postgres:postgres@example.test:54322/postgres",
       "postgresql://postgres:other@127.0.0.1:54322/postgres",
       "postgresql://postgres:postgres@127.0.0.1:5432/postgres",
     ]) {
