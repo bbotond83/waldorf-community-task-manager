@@ -29,6 +29,7 @@ import {
   openDirectoryDatabase,
 } from "./directory-support.ts";
 import { insertJob, insertNotification, NOTIFICATION_SCHEMAS } from "./notifications-support.ts";
+import { assertClockChange, dayAfter, nextClockChange } from "./relative-dates.ts";
 
 type Item = {
   id: string;
@@ -378,10 +379,15 @@ for (const schema of NOTIFICATION_SCHEMAS) {
     it("plans from the Budapest calendar date: across the clock changes the due dates stay 7 and 1 days before the duty (BR53.2)", async () => {
       // Budapest moves its clocks on the last Sunday of March and October. A task on such a Sunday, planned a
       // week and a day ahead, would be an hour off if the offsets were computed on local clock times.
+      // The next spring and autumn changes more than eight days ahead, so both reminders still lie before the duty.
+      const spring = nextClockChange("spring");
+      const autumn = nextClockChange("autumn");
+      await assertClockChange(db, spring, "spring");
+      await assertClockChange(db, autumn, "autumn");
       for (const [start, label] of [
-        ["2027-03-28 12:00:00+02", "spring forward (2027-03-28)"],
-        ["2027-10-31 08:00:00+01", "fall back (2027-10-31)"],
-        ["2027-03-29 01:30:00+02", "the day after the change"],
+        [`${spring} 12:00:00+02`, `spring forward (${spring})`],
+        [`${autumn} 08:00:00+01`, `fall back (${autumn})`],
+        [`${dayAfter(spring)} 01:30:00+02`, `the day after the change (${dayAfter(spring)})`],
       ] as const) {
         await db.query("delete from reminder_recipients");
         await db.query("delete from reminder_jobs");

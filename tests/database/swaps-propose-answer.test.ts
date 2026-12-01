@@ -21,9 +21,11 @@ import {
   SUPER_ADMIN,
   TEACHER_G1,
   uuid,
+  YEAR_1,
 } from "./directory-support.ts";
 import { asActor, authenticated, failureOf } from "./identity-support.ts";
-import { ROTA_FAMILIES, setChangeover, setStanding } from "./rota-full-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
+import { ROTA_FAMILIES, setStanding } from "./rota-full-support.ts";
 import {
   auditOf,
   noticesOf,
@@ -60,7 +62,17 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedSwapWorld(db, schema);
+      await runningSchoolYear(db);
     });
+
+    /** The changeover date comes 30 days from today, and the duty starts about four weeks after it. */
+    async function moveDutyPastChangeover(task: string) {
+      await db.query(
+        "update school_years set changeover_date = school_today() + 30 where id = $1",
+        [YEAR_1],
+      );
+      await setStart(db, task, "58 days");
+    }
 
     /** A request made by the first family to the second, ready to answer. */
     async function openRequest(reason: string | null = "Időpont-ütközés") {
@@ -195,13 +207,9 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
 
     it("refuses an exchange that the changeover rule forbids with the reason for the caller's own family only (BR71.4)", async () => {
-      await setChangeover(db, "2027-02-01");
       await setStanding(db, schema, FAMILY_2, "leaving");
       // The second family is leaving after the changeover date, so it cannot receive a duty that starts after it.
-      await db.query(
-        "update tasks set starts_at = '2027-03-01T10:00:00Z', ends_at = '2027-03-01T12:00:00Z' where id = $1",
-        [TASK_1],
-      );
+      await moveDutyPastChangeover(TASK_1);
       const own = await calls.request(PARENT_F2, PLACE_F2_T3, PLACE_F1_T1);
       assert.deepEqual(
         [own.state, own.code, own.reason],
@@ -422,12 +430,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
       // A request whose places are intact but whose rule now fails reports the reason code.
       await calls.withdraw(PARENT_F1, id);
       const second = await openRequest();
-      await setChangeover(db, "2027-02-01");
       await setStanding(db, schema, FAMILY_1, "leaving");
-      await db.query(
-        "update tasks set starts_at = '2027-03-01T10:00:00Z', ends_at = '2027-03-01T12:00:00Z' where id = $1",
-        [TASK_3],
-      );
+      await moveDutyPastChangeover(TASK_3);
       const blocked = await calls.respond(PARENT_F2, second, true);
       assert.deepEqual(
         [blocked.state, blocked.code, blocked.reason],

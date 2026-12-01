@@ -33,6 +33,7 @@
     "test:database:seed": "node --experimental-strip-types --test --test-concurrency=1 tests/database/audit-purge.test.ts tests/database/seed.test.ts tests/database/reset.test.ts tests/database/seed-timing.test.ts",
     "test:bundle": "node --experimental-strip-types --test --test-concurrency=1 tests/database/identity-bundle.test.ts",
     "test:database:shuffled": "node --experimental-strip-types scripts/db/shuffled-tests.ts",
+    "test:database:moved-clock": "node --experimental-strip-types scripts/db/moved-clock.ts",
     "test": "npm run test:domain && npm run test:scripts && npm run test:delivery",
     "test:coverage:domain": "node --experimental-strip-types --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=80 --test-coverage-functions=80 --test-coverage-exclude=\"tests/**\" --test \"src/**/*.test.ts\"",
     "test:coverage:delivery": "vitest run --config vitest.config.ts --coverage",

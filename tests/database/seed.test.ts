@@ -34,6 +34,46 @@ import { lockSchemas, openDatabase, prepareSchema, bindSchema } from "./stack-su
 const SCHEMAS = ["worker_1", "worker_2"] as const;
 const [A, B] = SCHEMAS;
 
+/**
+ * What the seed's fixed school year (2026-09-01 to 2027-06-30, four break weeks) allows, written down from that calendar
+ * and not read from the rows the seed wrote, so a seed that writes too little cannot lower the expectation.
+ */
+// Every 4th of the year's 44 weeks, counted from 2026-08-31, without the break week of 2026-12-21. The first one is
+// before the school year starts, so it never has an occurrence.
+const BOTTLE_MONDAYS = [
+  "2026-08-31",
+  "2026-09-28",
+  "2026-10-26",
+  "2026-11-23",
+  "2027-01-18",
+  "2027-02-15",
+  "2027-03-15",
+  "2027-04-12",
+  "2027-05-10",
+  "2027-06-07",
+];
+// The last six teaching weeks. While the seed day is before the first of them, six or more weeks lie ahead.
+const LAST_PICK_MONDAYS = [
+  "2027-05-24",
+  "2027-05-31",
+  "2027-06-07",
+  "2027-06-14",
+  "2027-06-21",
+  "2027-06-28",
+];
+
+const addDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** The day the seed ran. The whole seed is one transaction, so no midnight can fall inside it. */
+async function seedDayOf(db: pg.Client, schema: string): Promise<string> {
+  const { rows } = await db.query(
+    `select to_char(published_at::date, 'YYYY-MM-DD') as day from "${schema}".rota_plans where status = 'published'`,
+  );
+  assert.equal(rows.length, 1, "one published plan");
+  return String(rows[0].day);
+}
+
 describe("seed on the real stack", () => {
   let db: pg.Client;
 
@@ -162,7 +202,7 @@ describe("seed on the real stack", () => {
     assert.equal(await rowCount(db, A, "info_sections"), 6);
   });
 
-  it("U9: the large set holds the starting list with a school year of occurrences: switched-off items have none, the bottle cleaning follows every 4th published water week, the past is done or skipped by a person who belongs there", async () => {
+  it("U9: the large set holds the starting list with a school year of occurrences: switched-off items have none, the bottle cleaning follows every 4th published water week, the past is done or skipped by a person who belongs there", async (t) => {
     const { deps, lines } = realSeedDeps();
     assert.equal(await seedMain(["--schema", A, "--large"], deps), 0, lines.join("\n"));
     const one = async (sql: string) => (await db.query(sql.replaceAll("{S}", `"${A}"`))).rows[0];
@@ -187,19 +227,18 @@ describe("seed on the real stack", () => {
          join ${`"${A}"`}.rota_weeks w on w.id = o.rota_week_id
         order by o.due_date`,
     );
-    assert.ok(bottles.rows.length >= 2, `the bottle weeks so far: ${bottles.rows.length}`);
     assert.ok(bottles.rows.every((row) => row.held === true));
-    const gaps = await db.query(
-      `select count(*)::int as n from (
-         select row_number() over (order by w.week_start) as n_week, w.week_start
-           from ${`"${A}"`}.rota_weeks w join ${`"${A}"`}.rota_plans p on p.id = w.plan_id and p.status = 'published'
-          where w.job = 'water_carrying') x
-        where (x.n_week - 1) % 4 = 0
-          and not exists (select 1 from ${`"${A}"`}.recurring_occurrences o where o.due_date = x.week_start)
-          and x.week_start >= date '2026-09-01' and x.week_start <= current_date + 14
-          and exists (select 1 from ${`"${A}"`}.rota_weeks w2 where w2.week_start = x.week_start and w2.job = 'water_carrying' and w2.family_id is not null)`,
+    // The seed makes occurrences from a year before the day it ran (not before the school year) to 14 days after it. So
+    // at least two bottle weeks are expected until 2028-05-10, and none from 2028-06-07.
+    const seededOn = await seedDayOf(db, A);
+    const from = [addDays(seededOn, -365), "2026-09-01"].sort()[1]!;
+    const wanted = BOTTLE_MONDAYS.filter((day) => day >= from && day <= addDays(seededOn, 14));
+    t.diagnostic(`bottle weeks expected on this day: ${wanted.length}`);
+    assert.deepEqual(
+      bottles.rows.map((row) => row.due),
+      wanted,
+      "every 4th published water week of the window, and no other week, has an occurrence",
     );
-    assert.equal(gaps.rows[0].n, 0, "every 4th published water week has an occurrence");
     const states = await db.query(
       `select status, count(*)::int as n from ${`"${A}"`}.recurring_occurrences group by status order by status`,
     );
@@ -409,7 +448,7 @@ describe("seed on the real stack", () => {
     assert.deepEqual(await schemaUsers(db, "public"), []);
   });
 
-  it("BR60.1 BR61.1 the small set holds a four-rota draft and one leaving and one new family, and the large set a published plan with six picks, repeatably", async () => {
+  it("BR60.1 BR61.1 the small set holds a four-rota draft and one leaving and one new family, and the large set a published plan with up to six picks, repeatably", async (t) => {
     const jobs = async () =>
       (
         await db.query(
@@ -456,12 +495,25 @@ describe("seed on the real stack", () => {
       (await db.query(`select status from "${A}".rota_plans`)).rows.map((row) => row.status),
       ["published"],
     );
-    assert.equal(await rowCount(db, A, "weekend_picks"), 6);
-    assert.equal(
-      await rowCount(db, A, "assignments", "source = 'weekend_pick'"),
-      6,
-      "each pick moved one opening to the picking family",
-    );
+    // The seed picks only for weeks after the day it runs, up to six: six until 2027-05-23, fewer from 2027-05-24 and
+    // none from 2027-06-28.
+    assert.equal(buildSeedPlan(A, "large").rotaPlan.picks, 6);
+    const seededOn = await seedDayOf(db, A);
+    const picks = LAST_PICK_MONDAYS.filter((monday) => monday > seededOn).length;
+    t.diagnostic(`picks expected on this day: ${picks}`);
+    assert.equal(await rowCount(db, A, "weekend_picks"), picks);
+    assert.equal(await rowCount(db, A, "assignments", "source = 'weekend_pick'"), picks);
+    const moved = (
+      await db.query(
+        `select count(*)::int as n
+           from "${A}".weekend_picks pk
+           join "${A}".rota_weeks w on w.id = pk.rota_week_id
+           join "${A}".tasks d on d.origin_kind = 'weekend_slot' and d.origin_id = pk.weekend_slot_id
+           join "${A}".assignments a on a.task_id = d.id and a.status <> 'removed'
+          where a.source = 'weekend_pick' and a.family_id = w.family_id`,
+      )
+    ).rows[0]!.n;
+    assert.equal(moved, picks, "each pick moved one opening to the picking family");
     const slots = await rowCount(db, A, "weekend_slots");
     assert.equal(slots % 5, 0, "five slots for every weekend week");
     assert.equal(
@@ -482,7 +534,7 @@ describe("seed on the real stack", () => {
       before,
       "a second seed changes nothing",
     );
-    assert.equal(await rowCount(db, A, "weekend_picks"), 6);
+    assert.equal(await rowCount(db, A, "weekend_picks"), picks);
     assert.equal(await rowCount(db, A, "weekend_slots"), slots);
   });
 

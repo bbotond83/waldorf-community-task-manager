@@ -9,6 +9,7 @@ import {
   PARENT_F1,
   SUPER_ADMIN,
 } from "./directory-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { FAMILY_SIX } from "./rota-full-support.ts";
 import { placeRow, refused, requestRow, seedSwapWorld, swapCalls } from "./swaps-support.ts";
 import {
@@ -41,6 +42,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedSwapWorld(db, schema);
+      await runningSchoolYear(db);
       world = await publishedWeekend(db, schema);
     });
 
@@ -178,6 +180,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedSwapWorld(db, schema);
+      await runningSchoolYear(db);
       past = await publishedWeekend(db, schema, { week: await futureWeek(db, -14) });
     });
     const dutyOf = async (weekRowId: string) =>

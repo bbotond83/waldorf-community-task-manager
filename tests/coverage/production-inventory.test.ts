@@ -154,7 +154,8 @@ describe("honest executable denominator", () => {
     // repeated-keys, report, reporter and tidy): 394 + 6. The reader, the planning and the command add thirteen there
     // (answers, build-fixture, layout, layout-check, loader, main, planner-books, planner-families, planner-todos,
     // runner, source-keys, test-workbook and workbook-reader): 400 + 13.
-    expect(inventory.length).toBe(413);
+    // The date-independent tests add the by-hand moved-clock command and its preload (scripts/db): 413 + 2.
+    expect(inventory.length).toBe(415);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "src/runtime/StatusBadge.tsx",

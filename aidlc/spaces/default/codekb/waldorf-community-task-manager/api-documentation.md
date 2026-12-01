@@ -64,6 +64,8 @@ Note that the database's `reminder_list` and `reminder_retry` would allow a grou
 
 All return JSON with `state`, `reference` and `code` unless noted. Commands take `p_idempotency_key`; most take an expected version.
 
+Clock use: several functions decide by the current time or the current school year, and some background checks take the time as `p_now`. The ones that affect tests are listed with their effect in "Date Dependencies in Tests" in `code-quality-assessment.md`. The tables below were not re-verified in the 2026-11-30 focused scan and do not list later functions.
+
 ### Directory and settings
 
 | Function | Caller | Notes |

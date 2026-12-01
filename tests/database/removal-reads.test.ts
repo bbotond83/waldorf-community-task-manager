@@ -355,7 +355,44 @@ describe("removal timings on the large seed", () => {
     await selectSchema(db, TIMING_SCHEMA);
     await resetWorkerData(db, TIMING_SCHEMA);
     await seedSchema(realSeedDeps().deps, { schema: TIMING_SCHEMA, size: "large" });
+    await moveSeededRotaAroundToday();
   });
+
+  /**
+   * The seed's rota and animal slots lie in its own fixed school year, and the removal's rota and duty steps count only
+   * what is still ahead. This moves them together so that the rota's first week is twelve weeks before this week. The move goes by way of
+   * far-off weeks, so that no two rows of one job ever share a week while it runs.
+   */
+  async function moveSeededRotaAroundToday(): Promise<void> {
+    const FAR_DAYS = 7 * 5200;
+    await selectSchema(db, TIMING_SCHEMA);
+    const { days } = (
+      await db.query(
+        `select (date_trunc('week', school_today()::timestamp)::date - 7 * 12) - min(week_start) as days
+           from rota_weeks`,
+      )
+    ).rows[0] as { days: number };
+    assert.ok(Number.isInteger(days), "the seed made a rota");
+    await db.query("update rota_weeks set week_start = week_start + $1::integer", [FAR_DAYS]);
+    await db.query("update rota_weeks set week_start = week_start + $1::integer", [
+      days - FAR_DAYS,
+    ]);
+    // The animal care slots lie in the same fixed year, so they move by the same days, again by way of far-off days.
+    await db.query("update animal_slots set slot_date = slot_date + $1::integer", [FAR_DAYS]);
+    await db.query("update animal_slots set slot_date = slot_date + $1::integer", [
+      days - FAR_DAYS,
+    ]);
+    // The duties of the rota and of the slots move too, at the same Budapest clock times, so that they stay together.
+    await db.query(
+      `update tasks
+          set starts_at = ((starts_at at time zone 'Europe/Budapest') + make_interval(days => $1::integer))
+                            at time zone 'Europe/Budapest',
+              ends_at = ((ends_at at time zone 'Europe/Budapest') + make_interval(days => $1::integer))
+                          at time zone 'Europe/Budapest'
+        where origin_kind in ('rota_week', 'weekend_slot', 'animal_slot')`,
+      [days],
+    );
+  }
   after(async () => {
     await resetSchema(realSeedDeps().deps, { schema: TIMING_SCHEMA });
     await db.end();
@@ -506,6 +543,21 @@ describe("removal timings on the large seed", () => {
     // The browser timing (tests/browser/removal-timing.spec.ts) removes the same family.
     assert.equal(subject.id, seedId(TIMING_SCHEMA, "family:1"));
     await selectSchema(db, TIMING_SCHEMA);
+    // The removal's duty step works on the duties still ahead. Each kind the family holds must have some on any date.
+    const ahead = (
+      await db.query(
+        `select t.origin_kind as kind, count(*)::int as n
+           from assignments a join tasks t on t.id = a.task_id
+          where a.family_id = $1 and a.status <> 'removed' and t.starts_at > now() and t.status <> 'cancelled'
+          group by 1 order by 1`,
+        [subject.id],
+      )
+    ).rows as { kind: string; n: number }[];
+    report(`busiest family's duties ahead: ${JSON.stringify(ahead)}`);
+    assert.deepEqual(
+      ahead.map((row) => row.kind),
+      ["animal_slot", "manual", "rota_week", "weekend_slot"],
+    );
     const full = succeeded(
       await callFunction(db, TIMING_SCHEMA, account.id, "removal_preview('family', $1)", [
         subject.id,

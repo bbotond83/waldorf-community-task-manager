@@ -53,6 +53,7 @@ import {
   YEAR_1,
 } from "./directory-support.ts";
 import { count, FAMILY_ADMIN_G1 } from "./identity-support.ts";
+import { daysFromToday, runningSchoolYear } from "./relative-dates.ts";
 import { seedRotaWorld } from "./rota-full-support.ts";
 import { report, stackSettings } from "./stack-support.ts";
 import { publishedWeekend } from "./weekend-picks-support.ts";
@@ -194,6 +195,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedCoordinationWorld(db, schema);
+      await runningSchoolYear(db);
       // A group administrator is also a parent (BR3.2): the first one holds the parent right of their own family.
       await db.query(
         "insert into app_role_grants (subject_id, role, scope_type, scope_id, organization_id) values ($1, 'parent', 'family', $2, $3)",
@@ -740,9 +742,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
           id: "new",
           expectedVersion: 1,
           kind: "school-year",
-          name: "2027/2028",
-          startsOn: "2027-09-01",
-          endsOn: "2028-06-30",
+          name: "Következő tanév",
+          // Always after the running year of this file, which ends at most 473 days from today.
+          startsOn: await daysFromToday(db, 500),
+          endsOn: await daysFromToday(db, 800),
         });
         assert.equal(year.state, "success");
         const group = await admin("super", "records.save", {
@@ -775,8 +778,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
           expectedVersion: 1,
           kind: "school-year",
           name: "X",
-          startsOn: "2030-01-01",
-          endsOn: "2030-12-31",
+          startsOn: await daysFromToday(db, 900),
+          endsOn: await daysFromToday(db, 1200),
         });
         assert.equal(forbidden.state, "denied");
 
@@ -1575,6 +1578,9 @@ for (const schema of DIRECTORY_SCHEMAS) {
       /** A published week whose indoor-cleaning family is family 1, front garden family 2, weekend family the third. */
       async function rotaWorld() {
         await seedRotaWorld(db, schema);
+        // 40 weeks, 28 of them from this week on. With the default 80, the unpicked list passed the
+        // 8-second statement limit on CI.
+        await runningSchoolYear(db, YEAR_1, 40);
         return publishedWeekend(db, schema);
       }
       const rota = async (who: Who) => createRotaPort((await services(who)).database);

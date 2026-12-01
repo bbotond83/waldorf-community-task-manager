@@ -17,6 +17,7 @@ import {
   TEACHER_G1,
   uuid,
 } from "./directory-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import {
   auditOf,
   noticesOf,
@@ -50,6 +51,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedSwapWorld(db, schema);
+      await runningSchoolYear(db);
     });
 
     /** The version the screen shows for a duty that has one place: the place's. */

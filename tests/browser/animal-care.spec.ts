@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { SERIOUS, bindSeededSchema, signInAs } from "./support/seeded-schema.ts";
+import { moveSeededYearToToday } from "./support/seed-year.ts";
 
 /**
  * The critical animal-care and information flow (U8): a parent opens the sign-up page, takes a free slot and gives it
@@ -22,6 +23,8 @@ async function expectAccessible(page: Page, label: string) {
 }
 
 test("a parent takes a free animal-care slot and gives it up again", async ({ page }) => {
+  // The test needs free slots still ahead: the seeded year is moved around today.
+  await moveSeededYearToToday(world().schema);
   await signInAs(page, world().account("parent-1"));
   await page.goto("/szulo/allatok");
   await expect(page.getByTestId("animal-page")).toBeVisible();
@@ -94,6 +97,8 @@ test("a super admin saves the animal-care times", async ({ page }) => {
 });
 
 test("a teacher reads who looks after the animals, with no sign-up control", async ({ page }) => {
+  // The list shows slots from today on: the seeded year is moved around today.
+  await moveSeededYearToToday(world().schema);
   await signInAs(page, world().account("teacher-1"));
   await page.goto("/teacher/allatok");
   await expect(page.getByTestId("animal-page")).toBeVisible();

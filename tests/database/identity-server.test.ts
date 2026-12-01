@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { after, before, beforeEach, describe, it } from "node:test";
 import type pg from "pg";
+import { OFFSET_VARIABLE } from "../../scripts/db/moved-clock-preload.ts";
 import { PUBLISHED_PORTS } from "../../scripts/db/stack.ts";
 import {
   acceptInvitation,
@@ -42,6 +43,15 @@ const APP_URL = "http://127.0.0.1:3000";
 const MAIL_API = "http://127.0.0.1:54324/api/v1";
 
 type Mail = { to: string; subject: string; text: string; html: string };
+
+/**
+ * The time by the sign-in service's own clock, for what is compared with that clock: a token's expiry, a session's idle
+ * time and a recovery code's age. That is the real time. It differs from `Date.now()` only under the moved-clock
+ * command, which moves the test's and the database's clocks but cannot move the service's.
+ */
+const serviceNow = () => Date.now() - Number(process.env[OFFSET_VARIABLE] ?? 0) * 1000;
+/** The same moment as a database parameter (a date made from a value is never moved). */
+const serviceTime = () => new Date(serviceNow()).toISOString();
 
 /** Reads mail from the mail catcher's web API, the way a person would open it. */
 async function mailTo(address: string, expected = 1): Promise<Mail[]> {
@@ -110,7 +120,7 @@ for (const schema of IDENTITY_SCHEMAS) {
         `email_hash = '${keyedHash(address, SESSION_SECRET, "email")}'`,
       );
     const secret = () => `Pw-${randomBytes(6).toString("hex")}-1`;
-    const now = () => Date.now();
+    const now = serviceNow;
 
     const signInDeps = (overrides: Partial<Parameters<typeof signIn>[1]> = {}) => ({
       service,
@@ -204,7 +214,7 @@ for (const schema of IDENTITY_SCHEMAS) {
         const second = await signIn({ email: who.address, password: who.password }, signInDeps());
         assert.ok(second.state === "success", "a second session of the same account");
         // A refresh near expiry spends the refresh token and hands back new ones.
-        const nearExpiry = () => Date.now() + 3600 * 1000 - 10_000;
+        const nearExpiry = () => serviceNow() + 3600 * 1000 - 10_000;
         const refreshed = await resolveSession(
           { accessToken: who.tokens.accessToken, refreshToken: who.tokens.refreshToken },
           { service, database, now: nearExpiry },
@@ -256,7 +266,7 @@ for (const schema of IDENTITY_SCHEMAS) {
         // Fresh token: nothing to do.
         assert.equal((await decideRefresh(cookies(who.tokens), { ...base, now })).action, "none");
         // An hour later the access token has expired: the live refresh token renews the pair and the session stays.
-        const later = () => Date.now() + 3600 * 1000 + 5000;
+        const later = () => serviceNow() + 3600 * 1000 + 5000;
         const renewed = await decideRefresh(cookies(who.tokens), { ...base, now: later });
         assert.equal(renewed.action, "renew");
         assert.ok(renewed.action === "renew");
@@ -275,9 +285,20 @@ for (const schema of IDENTITY_SCHEMAS) {
         assert.equal(revoked.action, "clear");
         // Idle for more than 30 days: the sign-in service refuses the refresh too.
         const idle = await signedIn("refresher3", superGrant);
+        // First by the database's clock: with a token still valid, only the database is asked.
         await db.query(
           "update auth.sessions set refreshed_at = (now() - interval '31 days') at time zone 'utc' where user_id = $1",
           [idle.id],
+        );
+        assert.equal(
+          (await resolveSession(idle.tokens, { service, database, now })).status,
+          "signed-out",
+          "31 days idle by the database's clock is refused by the database",
+        );
+        // Then by the sign-in service's clock, which it measures the idle time with.
+        await db.query(
+          "update auth.sessions set refreshed_at = ($2::timestamptz - interval '31 days') at time zone 'utc' where user_id = $1",
+          [idle.id, serviceTime()],
         );
         const stale = await decideRefresh(cookies(idle.tokens), { ...base, now: later });
         assert.equal(stale.action, "clear");
@@ -1027,13 +1048,14 @@ for (const schema of IDENTITY_SCHEMAS) {
         const weak = await completePasswordReset({ tokenHash, password: "weak" }, resetDeps());
         assert.equal(weak.state, "validation");
         // The code is still good after the rejected attempt; now let it expire with a controllable clock.
+        // The sign-in service judges the code's age, so the two hours are counted back on its clock.
         await db.query(
-          "update auth.users set recovery_sent_at = now() - interval '2 hours' where id = $1",
-          [who.id],
+          "update auth.users set recovery_sent_at = $2::timestamptz - interval '2 hours' where id = $1",
+          [who.id, serviceTime()],
         );
         await db.query(
-          "update auth.one_time_tokens set created_at = now() - interval '2 hours' where user_id = $1",
-          [who.id],
+          "update auth.one_time_tokens set created_at = ($2::timestamptz - interval '2 hours') at time zone 'utc' where user_id = $1",
+          [who.id, serviceTime()],
         );
         const expired = await completePasswordReset({ tokenHash, password: secret() }, resetDeps());
         assert.equal(expired.state, "denied");

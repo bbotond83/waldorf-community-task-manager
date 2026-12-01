@@ -14,8 +14,10 @@ import {
   SIGNED_OUT,
   SUPER_ADMIN,
   TEACHER_G1,
+  YEAR_1,
 } from "./directory-support.ts";
 import { auditEvents, count } from "./identity-support.ts";
+import { nextDecemberWeek, nextFebruaryMarchTurn, runningSchoolYear } from "./relative-dates.ts";
 import {
   FAMILY_1,
   FAMILY_2,
@@ -93,7 +95,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
     after(async () => {
       await db.end();
     });
-    beforeEach(() => seedRotaWorld(db, schema));
+    beforeEach(async () => {
+      await seedRotaWorld(db, schema);
+      await runningSchoolYear(db);
+    });
 
     const call = (account: string, sql: string, values: unknown[]) =>
       callFunction(db, schema, account, sql, values);
@@ -268,8 +273,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     it("BR63.3 a break week: only the front-garden family picks", async () => {
       const week = await futureWeek(db, 21, 3);
       await db.query(
-        "insert into break_weeks (organization_id, school_year_id, week_start) select organization_id, id, $1 from school_years where starts_on <= $1 and ends_on >= $1 limit 1",
-        [week],
+        "insert into break_weeks (organization_id, school_year_id, week_start) select organization_id, id, $1 from school_years where id = $2",
+        [week, YEAR_1],
       );
       const w = await world({ week, indoor: null });
       const indoor = await db.query(
@@ -408,7 +413,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     it("BR63.4 a past weekend is closed: the command refuses, nothing moves", async () => {
       const week = await (async () => {
         const row = await db.query(
-          "select to_char(min(week_start), 'YYYY-MM-DD') as d from school_weeks((select id from school_years order by starts_on limit 1))",
+          "select to_char(min(week_start), 'YYYY-MM-DD') as d from school_weeks($1)",
+          [YEAR_1],
         );
         return String(row.rows[0].d);
       })();
@@ -634,10 +640,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.deepEqual([closeCard.day, closeCard.part_of_day], ["sunday", "evening"]);
     });
 
+    const turn = nextFebruaryMarchTurn();
     for (const [week, watering] of [
-      ["2027-02-22", false],
-      ["2027-03-01", true],
-      ["2026-12-14", false],
+      [turn.lastOfFebruary, false],
+      [turn.firstOfMarch, true],
+      [nextDecemberWeek(), false],
     ] as const) {
       it(`BR65.2 the front-garden card of the week of ${week} ${watering ? "includes" : "leaves out"} watering`, async () => {
         const w = await world({ week });
@@ -659,11 +666,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     it("BR65.1 the overview lists four rotas and the five weekend duties with the exact fields", async () => {
       const w = await world();
       await pick(PARENT_F1, w, "saturday_opening");
-      const weeks = (
-        await db.query(
-          "select count(*)::int as n from school_weeks((select id from school_years order by starts_on limit 1))",
-        )
-      ).rows[0].n as number;
+      const weeks = (await db.query("select count(*)::int as n from school_weeks($1)", [YEAR_1]))
+        .rows[0].n as number;
       for (const account of [PARENT_F1, PARENT_F2, TEACHER_G1, ADMIN_G1, SUPER_ADMIN]) {
         const view = (await call(account, "rota_overview()", [])) as unknown as {
           state: string;
@@ -746,7 +750,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     it("BR63.8 a pick nobody made by Saturday shows as missed for the rest of the year", async () => {
       const week = await (async () => {
         const row = await db.query(
-          "select to_char(min(week_start), 'YYYY-MM-DD') as d from school_weeks((select id from school_years order by starts_on limit 1))",
+          "select to_char(min(week_start), 'YYYY-MM-DD') as d from school_weeks($1)",
+          [YEAR_1],
         );
         return String(row.rows[0].d);
       })();

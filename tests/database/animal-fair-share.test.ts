@@ -10,6 +10,7 @@ import {
   OUTSIDER,
   YEAR_1,
 } from "./directory-support.ts";
+import { daysFromToday } from "./relative-dates.ts";
 import { setChangeover, setStanding } from "./rota-full-support.ts";
 import {
   FAMILY_1,
@@ -34,7 +35,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     after(async () => {
       await db.end();
     });
-    beforeEach(() => seedAnimalWorld(db, schema));
+    beforeEach(() => seedAnimalWorld(db, schema, { runningYear: true }));
 
     const share = (account: string, year = YEAR_1) =>
       callFunction(db, schema, account, "animal_fair_share($1)", [year]);
@@ -94,7 +95,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
 
     it("gives a leaving family a smaller share by its active weeks (BR83.3)", async () => {
       await hold(FAMILY_1, 8);
-      await setChangeover(db, "2026-11-01");
+      await setChangeover(db, await daysFromToday(db, -30));
       await setStanding(db, schema, FAMILY_2, "leaving");
       const result = await share(PARENT_F1);
       const families = result.families as Row[];

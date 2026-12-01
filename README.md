@@ -360,6 +360,66 @@ protects any other test file.
 node --experimental-strip-types --test --test-concurrency=1 --test-name-pattern="in worker_3" tests/database/migration-run.test.ts
 ```
 
+`npm run test:database:moved-clock -- <YYYY-MM-DD>` runs database tests as if today were that later date (by hand only;
+CI does not run it). With a pretend clock in place, every SQL clock in the local stack's database container and the
+JavaScript date of the test processes move; the clock starts at 12:00 Budapest time. The sign-in service, the data API,
+the mail catcher, timers and the Mac's and Docker's clocks stay real. The command checks each moved clock before it runs
+a test. It restarts the database container twice, so do not use the app while it runs.
+
+Because the sign-in service keeps the real clock, for the length of a run a database trigger moves the session times that
+service writes for test accounts to the pretend date. Addresses that start with `public.` (the groups that run "in
+public", and the app's own seeded accounts) are included only with `--wipe-app-data`. It changes no app rule (the 30-day
+session limit stays), and the command runs no test unless a probe shows that a new session is moved and a 31-day-old one
+stays old. To stay on a worker copy:
+
+```bash
+npm run test:database:moved-clock -- 2027-07-06 --name-pattern "in worker_3" tests/database/weekend-picks.test.ts
+```
+
+A run without file names covers every file of the `test:database:*` lists. The command refuses to start without
+`--wipe-app-data` (your agreement that the run may empty or change `public`) unless both of these hold: the name pattern
+is exactly `in worker_1`, `in worker_2`, `in worker_3` or `in worker_4`, and you name the test files. Even then it
+refuses `seed.test`, `reset.test`, `identity-config.test`, `identity-email-change.test` and `identity-hook.test`, which
+work on the app data. That list is kept by hand: before you name a new file without the flag, check that it stays on a
+worker copy.
+
+**What a run leaves behind in your app data.** The cleanup removes the pretend clock, the trigger and future-dated test
+sign-in sessions. It does not remove other rows written under the pretend date.
+
+- **After a worker-copy run:** the sign-in service's password hook always writes to `public.sign_in_attempts`, so wrong
+  password attempts made by test users stay there, dated in the future. From the code: each row is keyed to one sign-in
+  user; it can only lock that user (five within 15 minutes would keep that test user locked until the pretend date), not
+  the app's seeded accounts, which have other ids; no daily check reads the table, it only deletes old rows from it. You
+  can keep using the app. To remove the rows, reset the app data as below (this also removes everything else in it).
+- **After a run with `--wipe-app-data`:** `public` holds whatever the last tests wrote, and any of those rows may be dated
+  in the future, including the records of the daily checks, reminders and emails. Their effect on the app was not
+  checked. Reset before you use the app again: `npm run db:reset -- --yes`, then `npm run db:seed`. **This empties your
+  local app data**, which such a run has already replaced with test data.
+
+Only one run or cleanup can be active at a time: the command keeps a lock file,
+`~/.cache/waldorf-moved-clock/run.lock`, and a second start (also `--cleanup`) refuses and changes nothing. After the
+tests, and before the cleanup, it checks the clocks again; if any is back on the real date, the run fails whatever the
+tests said.
+
+The command needs one extra file, which it does not download: Debian's
+`libfaketime_0.9.10-2.1_arm64.deb` (arm64 only,
+`http://ftp.debian.org/debian/pool/main/f/faketime/libfaketime_0.9.10-2.1_arm64.deb`). Put it in
+`~/.cache/waldorf-moved-clock/`, or set `MOVED_CLOCK_LIBFAKETIME_DEB` to its path. The command checks its SHA256 and uses
+it only inside the database container.
+
+The pretend clock is removed after a passed, failed or interrupted run. If the command was killed, it also leaves its
+lock behind. First make sure no moved-clock command or test process is still running (the refusal names the process
+number), then remove what is left with `npm run test:database:moved-clock -- --cleanup --override-lock`. If the command
+itself cannot run, remove the clock by hand, delete the lock file, and check that the date shown is today's:
+
+```bash
+docker exec supabase_db_waldorf-community-task-manager rm -rf /etc/ld-nix.so.preload /etc/faketimerc /var/tmp/moved-clock
+docker restart --timeout 60 supabase_db_waldorf-community-task-manager
+docker exec supabase_db_waldorf-community-task-manager psql -U supabase_admin -d postgres -c "drop schema if exists moved_clock cascade"
+docker exec supabase_db_waldorf-community-task-manager psql -U postgres -c "select now()"
+rm -f ~/.cache/waldorf-moved-clock/run.lock
+```
+
 The pieces behind these commands can be run alone: `npm run test:domain` (the node test runner over `src/`),
 `npm run test:scripts` (the tooling tests), `npm run test:delivery` (the component and page tests),
 `npm run test:coverage:domain` and `npm run test:coverage:delivery` (coverage of each part), `npm run verify:manifests`

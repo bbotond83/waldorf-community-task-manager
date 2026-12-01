@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { SERIOUS, signInAs, bindSeededSchema } from "./support/seeded-schema.ts";
+import { moveSeededYearToToday } from "./support/seed-year.ts";
 
 const world = bindSeededSchema();
 
@@ -223,6 +224,8 @@ test("Tanév: the super admin sets a family's standing, sees the counts and the 
 test("a family chooses its weekend slot on its duty card, and the administrator sees who has not chosen", async ({
   page,
 }) => {
+  // A pick is open only for a weekend still ahead, so the seeded year is moved around today before publishing.
+  await moveSeededYearToToday(world().schema);
   await publishSeededDraft(page);
 
   // Find a week of the parent's family that owes a pick and is still open.

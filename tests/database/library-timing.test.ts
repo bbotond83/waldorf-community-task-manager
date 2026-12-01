@@ -9,6 +9,7 @@ import {
   uuid,
 } from "./directory-support.ts";
 import { caller, insertBook, seedLibraryWorld, PARENT_ROW_SUPER } from "./library-support.ts";
+import { daysFromToday, runningSchoolYear } from "./relative-dates.ts";
 import { ensureAccount, report } from "./stack-support.ts";
 import { PARENT_F1, PARENT_F2, PARENT_ROW_F1, PARENT_ROW_F2 } from "./working-groups-support.ts";
 
@@ -187,11 +188,37 @@ for (const schema of DIRECTORY_SCHEMAS) {
         "insert into family_year_standings (organization_id, family_id, school_year_id, standing) values ($1, $2, $3, 'leaving')",
         [ORGANIZATION, family, year],
       );
-      await db.query(
-        "update school_years set changeover_date = (current_date + 10) where id = $1",
-        [year],
+      // The check only works on the year that holds today, so this test sets that year and its changeover itself.
+      await runningSchoolYear(db, year);
+      await db.query("update school_years set changeover_date = $2 where id = $1", [
+        year,
+        await daysFromToday(db, 10),
+      ]);
+      const openLoans = (
+        await db.query(
+          "select count(*)::int as n from loans where borrower_family_id = $1 and returned_at is null",
+          [family],
+        )
+      ).rows[0].n as number;
+      const answers: { created: number; skipped: number }[] = [];
+      await timed(
+        "library_due_check",
+        5000,
+        async () => {
+          answers.push((await db.query("select library_due_check(now()) as r")).rows[0].r);
+        },
+        3,
       );
-      await timed("library_due_check", 5000, () => db.query("select library_due_check(now())"), 3);
+      // The timings count only if every run had every open loan to work through: the first run tells the family's one
+      // parent with an account about each, and each later run goes through them all again and sends nothing new.
+      report(
+        `library_due_check in ${schema}: ${openLoans} open loans of the leaving family, answers ${JSON.stringify(answers)}`,
+      );
+      assert.ok(openLoans >= BOOKS / 10, `only ${openLoans} open loans to check`);
+      assert.deepEqual(answers, [
+        { created: openLoans, skipped: 0 },
+        ...Array.from({ length: 3 }, () => ({ created: 0, skipped: openLoans })),
+      ]);
     });
   });
 }

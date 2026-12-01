@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { bindSeededSchema, signInAs } from "./support/seeded-schema.ts";
+import { moveSeededYearToToday } from "./support/seed-year.ts";
 
 /**
  * Takes the screenshots of the swap and duty-change screens for the owner's comparison with the Stitch designs (team
@@ -10,6 +11,9 @@ const FOLDER = process.env.SWAP_SCREENSHOTS;
 test.skip(!FOLDER, "set SWAP_SCREENSHOTS to a folder to take the screenshots");
 
 const world = bindSeededSchema();
+
+// The pictures need a running school year: the seeded year is moved around today.
+test.beforeAll(async () => moveSeededYearToToday(world().schema));
 
 const SIZES = {
   phone: { width: 390, height: 844 },

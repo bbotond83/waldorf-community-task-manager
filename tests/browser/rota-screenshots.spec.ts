@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { signInAs, bindSeededSchema } from "./support/seeded-schema.ts";
+import { moveSeededYearToToday } from "./support/seed-year.ts";
 
 const world = bindSeededSchema();
+
+// The pictures need rota weeks that can still be picked: the seeded year is moved around today.
+test.beforeAll(async () => moveSeededYearToToday(world().schema));
 
 /**
  * Takes the screenshots of the calendar, rota, standings, unpicked list and weekend picker screens for the owner's

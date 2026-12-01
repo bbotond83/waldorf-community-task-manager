@@ -13,6 +13,7 @@ import {
   SUPER_ADMIN,
   YEAR_1,
 } from "./directory-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { FAMILY_SIX, seedRotaWorld, setChangeover } from "./rota-full-support.ts";
 import { bindSchema, failureOf, openDatabase } from "./stack-support.ts";
 import {
@@ -63,6 +64,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedRotaWorld(db, schema);
+      await runningSchoolYear(db);
       // The administrator is also a parent of a family, as in the community, so the alerts have a recipient.
       await db.query(
         "insert into parents (id, organization_id, family_id, display_name, account_id) values ($1, $2, $3, 'Rendszergazda Réka', $4)",

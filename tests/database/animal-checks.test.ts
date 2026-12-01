@@ -12,6 +12,7 @@ import {
   SUPER_ADMIN,
   YEAR_1,
 } from "./directory-support.ts";
+import { daysFromToday } from "./relative-dates.ts";
 import { setChangeover, setStanding } from "./rota-full-support.ts";
 import { PARENT_ROW_ADMIN_G1 } from "./working-groups-support.ts";
 import {
@@ -38,7 +39,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     after(async () => {
       await db.end();
     });
-    beforeEach(() => seedAnimalWorld(db, schema));
+    beforeEach(() => seedAnimalWorld(db, schema, { runningYear: true }));
 
     const familyOf = async (parent: string) =>
       String(
@@ -109,7 +110,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
 
       it("sends nothing about a full window and leaves out families that may not hold the day (refused)", async () => {
         const { moment, monday } = await sundayNoon(db);
-        await setChangeover(db, "2026-10-01");
+        await setChangeover(db, await daysFromToday(db, -30));
         await setStanding(db, schema, FAMILY_2, "leaving");
         await runCheck(db, schema, "animal_empty_slots_check", moment);
         const families = new Set(
@@ -191,7 +192,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         for (let i = 0; i < 6; i += 1) {
           await fill((await slotAfter(db, 3, "morning", i)).duty_id, FAMILY_1);
         }
-        await setChangeover(db, "2026-10-01");
+        await setChangeover(db, await daysFromToday(db, -30));
         await setStanding(db, schema, FAMILY_2, "leaving");
         await runCheck(db, schema, "animal_fair_share_check", await wednesdayNoon(db));
         const reminded = await Promise.all(

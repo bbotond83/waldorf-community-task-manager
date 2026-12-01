@@ -14,6 +14,7 @@ import {
   SUPER_ADMIN,
   TEACHER_G1,
 } from "./directory-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { FAMILY_SIX, seedRotaWorld } from "./rota-full-support.ts";
 import { makeDraft } from "./rota-support.ts";
 import { failureOf } from "./stack-support.ts";
@@ -71,7 +72,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
     after(async () => {
       await db.end();
     });
-    beforeEach(() => seedRotaWorld(db, schema));
+    beforeEach(async () => {
+      await seedRotaWorld(db, schema);
+      await runningSchoolYear(db);
+    });
 
     const world = () => publishedWeekend(db, schema);
     const owner = async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows;

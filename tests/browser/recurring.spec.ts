@@ -4,6 +4,7 @@ import { resetSchema } from "../../scripts/db/reset.ts";
 import { defaultSeedDeps, seedSchema } from "../../scripts/db/seed.ts";
 import { defaultCommandDeps } from "../../scripts/db/seed-support.ts";
 import { SERIOUS, bindSeededSchema, signInAs } from "./support/seeded-schema.ts";
+import { moveSeededYearAndWaterDutiesToToday } from "./support/seed-year.ts";
 
 /**
  * The critical recurring-duty flow (U9): a coordinator adds a schedule for the group, a member of the group marks the
@@ -106,6 +107,8 @@ test("my duties list the family's and the groups' duties, and the duty card of a
     { ...defaultSeedDeps(), log: () => undefined },
     { schema: world().schema, size: "small", rotaPlan: "published" },
   );
+  // The cards need water weeks around today: the seeded year is moved there, with the water duties made again.
+  await moveSeededYearAndWaterDutiesToToday(world().schema);
   await signInAs(page, world().account("parent-1"));
   await page.goto("/szulo/ismetlodo");
   await expect(page.getByTestId("recurring-mine-page")).toBeVisible();

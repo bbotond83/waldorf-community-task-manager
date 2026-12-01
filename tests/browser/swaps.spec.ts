@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { SERIOUS, bindSeededSchema, signInAs } from "./support/seeded-schema.ts";
+import { moveSeededYearToToday } from "./support/seed-year.ts";
 
 /**
  * The critical swap flow (U7): the seeded open swap is addressed to the fifth family (the third of the first group),
@@ -11,6 +12,9 @@ const world = bindSeededSchema();
 
 test.beforeEach(async () => {
   await world().reseed();
+  // The administrator's list shows this school year's swaps, and the leaving family may take a duty only before the
+  // changeover: the seeded year is moved around today, as the seeded duties of the swap are dated from today.
+  await moveSeededYearToToday(world().schema);
 });
 
 test("the other family sees the open swap with its reason, confirms it, and it is then listed as ended", async ({
