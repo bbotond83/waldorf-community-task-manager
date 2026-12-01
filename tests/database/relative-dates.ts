@@ -13,16 +13,21 @@ const WEEKS_OF_THE_YEAR = 80;
 const DAY_MS = 86_400_000;
 
 /**
- * Moves the test world's first school year around today: it starts on the Monday twelve weeks before this week and
- * ends on the Friday 67 weeks after it. As in the fixed year, no day of the year is after the changeover date.
+ * Moves the test world's first school year around today: it starts on the Monday twelve weeks before this week and,
+ * by default, ends on the Friday 67 weeks after it. As in the fixed year, no day of the year is after the changeover
+ * date. Pass fewer `weeks` where a published rota is read: every week still ahead adds work to those reads.
  */
-export async function runningSchoolYear(db: pg.Client, year: string = YEAR_1): Promise<void> {
+export async function runningSchoolYear(
+  db: pg.Client,
+  year: string = YEAR_1,
+  weeks: number = WEEKS_OF_THE_YEAR,
+): Promise<void> {
   const moved = await db.query(
     `update school_years y
         set starts_on = d.monday, ends_on = d.monday + $3::integer, changeover_date = d.monday + $3::integer + 1
        from (select date_trunc('week', school_today()::timestamp)::date - 7 * $2::integer as monday) d
       where y.id = $1`,
-    [year, WEEKS_BEFORE_THIS_ONE, 7 * WEEKS_OF_THE_YEAR - 3],
+    [year, WEEKS_BEFORE_THIS_ONE, 7 * weeks - 3],
   );
   assert.equal(moved.rowCount, 1, "the test world has the school year");
 }

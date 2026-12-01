@@ -1578,7 +1578,9 @@ for (const schema of DIRECTORY_SCHEMAS) {
       /** A published week whose indoor-cleaning family is family 1, front garden family 2, weekend family the third. */
       async function rotaWorld() {
         await seedRotaWorld(db, schema);
-        await runningSchoolYear(db);
+        // 40 weeks, 28 of them from this week on. With the default 80, the unpicked list passed the
+        // 8-second statement limit on CI.
+        await runningSchoolYear(db, YEAR_1, 40);
         return publishedWeekend(db, schema);
       }
       const rota = async (who: Who) => createRotaPort((await services(who)).database);
