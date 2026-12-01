@@ -100,6 +100,7 @@
 ### Database Tooling
 - **Location**: `scripts/db/`, `supabase/config.toml`, `supabase/roles.sql`
 - **Responsibility**: start, stop, migrate, worker schemas, seed with invented data, reset, first super admin, loopback guards.
+- **Date note**: the seed's school year is fixed; see "Date Dependencies in Tests" in `code-quality-assessment.md`.
 
 ### Verification Tooling
 - **Location**: `scripts/verification/`, `verification/`, `scripts/start-smoke.mjs`, `scripts/validate-*`
@@ -108,6 +109,7 @@
 ### Test Suites
 - **Location**: `src/**/*.test.ts`, `scripts/**/*.test.ts`, `tests/`
 - **Responsibility**: domain, delivery (Vitest), database against the local stack, browser with accessibility checks.
+- **Limits**: parts of the database and browser suites depend on today's date; see "Date Dependencies in Tests" in `code-quality-assessment.md`.
 
 ### CI Workflow
 - **Location**: `.github/workflows/ci.yml`
@@ -123,3 +125,4 @@
 | Done marks and to-do items | Coordination Database Layer, Notifications Database Layer, Parent Screens, Admin Screens |
 | Real reminders | Notifications Database Layer, Data Adapters, a new scheduler boundary |
 | One-off migration script | Database Tooling, Directory Database Layer, Coordination Database Layer; possibly removal of the Workbook Parser, Import Workflow Screen and Import Database Layer |
+| Date-independent tests | Test Suites, Database Tooling, Verification Tooling, CI Workflow |

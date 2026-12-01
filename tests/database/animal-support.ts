@@ -11,6 +11,7 @@ import {
   uuid,
   YEAR_1,
 } from "./directory-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { FAMILY_SIX, PARENT_SIX, seedRotaWorld } from "./rota-full-support.ts";
 import { ADMIN_G1, TEACHER_G1 } from "./identity-support.ts";
 
@@ -41,9 +42,11 @@ export type Result = Awaited<ReturnType<typeof callFunction>>;
 export async function seedAnimalWorld(
   db: pg.Client,
   schema: string,
-  options: { slots?: boolean } = {},
+  options: { slots?: boolean; runningYear?: boolean } = {},
 ): Promise<void> {
   await seedRotaWorld(db, schema);
+  // Before the slots are made, so that they follow the year. Files that state facts about the fixed year leave it.
+  if (options.runningYear) await runningSchoolYear(db);
   await db.query(
     "insert into groups (id, organization_id, school_year_id, name, description) values ($1, $2, $3, $4, 'Az állatok gondozása.')",
     [CARE_GROUP, ORGANIZATION, YEAR_1, CARE_GROUP_NAME],

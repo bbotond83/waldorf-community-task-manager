@@ -129,6 +129,23 @@ async function addFutureWeekendPicks(db: Db): Promise<void> {
 }
 
 /**
+ * Moves a freshly seeded copy's school year, with everything dated by it, so that this week is its thirteenth week.
+ * Answers how many days it moved. It makes no weekend pick.
+ */
+export async function moveSeedYearAroundToday(db: Db): Promise<number> {
+  const { rows } = await db.query(
+    `select (date_trunc('week', school_today()::timestamp)::date - 7 * $1::integer)
+              - date_trunc('week', starts_on::timestamp)::date as days
+       from school_years`,
+    [WEEKS_OF_THE_YEAR_BEFORE_THIS_ONE],
+  );
+  assert.equal(rows.length, 1, "the seed has one school year");
+  const days = Number(rows[0]?.days);
+  await moveSchoolYear(db, days);
+  return days;
+}
+
+/**
  * Prepares the dates of a freshly seeded copy and returns the resulting state. It fails if the copy cannot be given a
  * running school year with enough weekend picks ahead.
  */
@@ -149,14 +166,7 @@ export async function prepareSwapTimingYear(
       `simulated ended school year: ${ended.startsOn} to ${ended.endsOn}, today ${ended.today}, 0 weekend picks, 0 rota duties ahead`,
     );
   }
-  const { rows } = await db.query(
-    `select (date_trunc('week', school_today()::timestamp)::date - 7 * $1::integer)
-              - date_trunc('week', starts_on::timestamp)::date as days
-       from school_years`,
-    [WEEKS_OF_THE_YEAR_BEFORE_THIS_ONE],
-  );
-  const days = Number(rows[0]?.days);
-  await moveSchoolYear(db, days);
+  const days = await moveSeedYearAroundToday(db);
   await addFutureWeekendPicks(db);
   const state = await schoolYearState(db);
   assert.ok(state.containsToday, `the year contains today: ${JSON.stringify(state)}`);

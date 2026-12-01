@@ -8,6 +8,8 @@ It is a personal project for one community: all user-facing text is Hungarian, a
 
 The active intent (`261108-ovis-tabla-workflow`) is to match the whole app to the spreadsheet's real workflow so the spreadsheet can be retired. The owner-approved gap analysis is `aidlc/spaces/default/knowledge/documents/ovis-tabla-gap-analysis.md`.
 
+Update 2026-11-30: the intent now active is `261130-date-independent-tests`, which makes the database and browser tests independent of today's date (see "Date Dependencies in Tests" in `code-quality-assessment.md`). The rest of this document was not re-verified in that focused scan.
+
 ## Domain Vocabulary
 
 | Term in code | Hungarian on screen | Meaning |

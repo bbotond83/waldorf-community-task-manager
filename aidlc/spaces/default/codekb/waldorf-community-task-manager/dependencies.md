@@ -13,7 +13,7 @@
 | SMTP server | Invitation email | Runtime | Local mail catcher today; real provider unverified |
 | Docker | Local stack | Dev | Required by the Supabase CLI |
 
-Full versions are in `technology-stack.md`. Dependency scanning is `npm audit --audit-level=high`; the last report mentions 5 moderate findings, none high or critical. That count is historical.
+Full versions are in `technology-stack.md`, including a change to the workbook library. Dependency scanning is `npm audit --audit-level=high`; the last report mentions 5 moderate findings, none high or critical. That count is historical.
 
 ## Internal Dependencies
 
@@ -70,6 +70,10 @@ Things that must stay in step, usually guarded by a test:
 | `PARENT_NOTIFICATION_USE_CASES`, `ADMIN_NOTIFICATION_USE_CASES` and the use cases that change assignments | Test |
 | The README command list and `package.json` | `tests/unit/readme-commands.test.ts` |
 | Pinned dependency versions | `tests/unit/dependency-pins.test.ts` |
+| A new database test file, its `test:database:*` script and the list in `scripts/db/shuffled-tests.ts` | `scripts/db/shuffled-tests.test.ts` keeps the scripts and the list identical (`scripts/verification/ci-config.test.ts` pins many names); no guard seen for a file left out of both, which never runs |
+| Browser specs and the seeded-schema helper `bindSeededSchema()` | `tests/unit/browser-harness.test.ts` |
+| Production file count | `tests/coverage/production-inventory.test.ts` |
+| The database test year, the seed school year and tests asserting facts of that year | `scripts/db/seed/data.test.ts` pins the seed year only; see "Date Dependencies in Tests" in `code-quality-assessment.md` |
 
 ## Dependency Risks
 

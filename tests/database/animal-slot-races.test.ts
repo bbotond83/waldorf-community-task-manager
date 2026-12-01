@@ -36,7 +36,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       await Promise.all(pool.map((connection) => connection.end()));
       await db.end();
     });
-    beforeEach(() => seedAnimalWorld(db, schema));
+    beforeEach(() => seedAnimalWorld(db, schema, { runningYear: true }));
 
     const call = (index: number, account: string, sql: string, values: unknown[]) =>
       callFunction(pool[index]!, schema, account, sql, values);

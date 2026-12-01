@@ -4,6 +4,7 @@ import { defaultSeedDeps, seedSchema } from "../../scripts/db/seed.ts";
 import { defaultCommandDeps } from "../../scripts/db/seed-support.ts";
 import { seedAccount, seedId } from "../../scripts/db/seed/index.ts";
 import { bindSeededSchema, signInAs } from "./support/seeded-schema.ts";
+import { moveSeededYearAndWaterDutiesToToday } from "./support/seed-year.ts";
 
 /**
  * Takes the screenshots of the recurring-duty screens for the owner's comparison with the Stitch designs (team practice:
@@ -22,6 +23,8 @@ test.beforeAll(async () => {
     { ...defaultSeedDeps(), log: () => undefined },
     { schema: world().schema, size: "small", rotaPlan: "published" },
   );
+  // The cards need water weeks around today: the seeded year is moved there, with the water duties made again.
+  await moveSeededYearAndWaterDutiesToToday(world().schema);
 });
 
 async function shoot(page: Page, name: string, expectHeading: string | RegExp) {

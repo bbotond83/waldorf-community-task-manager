@@ -99,6 +99,8 @@ There is no message bus and no asynchronous event. One database function call is
 | Merged migrations are never edited | Replacing a function means a new file; the latest definition wins |
 | Migrations are schema-neutral | The same files run in `public` and `worker_1` to `worker_4`; a file naming a fixed schema is refused |
 
+Time (2026-11-30): database rules and application code read the real clock separately, with no shared clock boundary and no override. Functions keep the search path used at migration time. The consequences for testing are in "Date Dependencies in Tests" in `code-quality-assessment.md`.
+
 ### Security and Privacy Boundaries
 
 - Sessions: an active session is required by every helper (`current_session_is_active`), including a 30-day inactivity limit and active-account check.

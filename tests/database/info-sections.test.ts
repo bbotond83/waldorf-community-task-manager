@@ -52,7 +52,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       await db.end();
     });
     beforeEach(async () => {
-      await seedAnimalWorld(db, schema, { slots: false });
+      await seedAnimalWorld(db, schema, { slots: false, runningYear: true });
       await db.query("delete from info_sections");
       await db.query(`select ${schema}.info_starting_sections_install($1)`, [ORGANIZATION]);
     });

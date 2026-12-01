@@ -13,6 +13,7 @@ import {
   uuid,
   YEAR_1,
 } from "./directory-support.ts";
+import { daysFromToday } from "./relative-dates.ts";
 import { setChangeover, setStanding } from "./rota-full-support.ts";
 import {
   activePlace,
@@ -42,7 +43,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     after(async () => {
       await db.end();
     });
-    beforeEach(() => seedAnimalWorld(db, schema));
+    beforeEach(() => seedAnimalWorld(db, schema, { runningYear: true }));
 
     const giveUp = (account: string, place: string, version: number, key = nextKey("gu")) =>
       callFunction(db, schema, account, "slot_give_up($1, $2, $3)", [key, place, version]);
@@ -99,7 +100,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
 
     it("applies the changeover rule on the slot's date (refused)", async () => {
       const slot = await slotAfter(db, 3);
-      await setChangeover(db, "2026-10-01");
+      await setChangeover(db, await daysFromToday(db, -30));
       await setStanding(db, schema, FAMILY_2, "leaving");
       const result = await signUp(db, schema, PARENT_F2, slot.duty_id);
       assert.equal(result.code, "DUTY_INELIGIBLE", JSON.stringify(result));

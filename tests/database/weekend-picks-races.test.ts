@@ -12,6 +12,13 @@ import {
 import { count } from "./identity-support.ts";
 import { FAMILY_1, FAMILY_2, FAMILY_NO_GROUP, seedRotaWorld } from "./rota-full-support.ts";
 import {
+  assertClockChange,
+  mondayBefore,
+  nextClockChange,
+  ordinaryWeek,
+  runningSchoolYear,
+} from "./relative-dates.ts";
+import {
   pickCommand,
   pickInvariantProblems,
   publishedWeekend,
@@ -38,7 +45,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
       await second.end();
       await db.end();
     });
-    beforeEach(() => seedRotaWorld(db, schema));
+    beforeEach(async () => {
+      await seedRotaWorld(db, schema);
+      await runningSchoolYear(db);
+    });
 
     const world = (options?: Parameters<typeof publishedWeekend>[2]) =>
       publishedWeekend(db, schema, options);
@@ -250,8 +260,14 @@ for (const schema of DIRECTORY_SCHEMAS) {
     const stamp = async (epoch: number) =>
       String((await db.query("select to_timestamp($1)::text as t", [epoch])).rows[0].t);
 
-    for (const week of ["2026-12-14", "2027-03-22"]) {
-      it(`BR63.5 the boundaries of the week of ${week}${week === "2027-03-22" ? " (the clocks change that Sunday)" : ""}`, async () => {
+    for (const clocksChange of [false, true]) {
+      it(`BR63.5 the boundaries of ${clocksChange ? "the week in which the clocks change in spring (on its Sunday)" : "a week without a clock change"}`, async () => {
+        let week: string;
+        if (clocksChange) {
+          const sunday = nextClockChange("spring");
+          await assertClockChange(db, sunday, "spring");
+          week = mondayBefore(sunday);
+        } else week = await ordinaryWeek(db);
         const w = await world({ week });
         const t = (
           await db.query(

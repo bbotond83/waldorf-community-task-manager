@@ -14,6 +14,7 @@ import {
   PARENT_ROW_F2,
 } from "./directory-support.ts";
 import { authenticated } from "./identity-support.ts";
+import { assertClockChange, nextClockChange } from "./relative-dates.ts";
 import { asActor, failureOf, openDatabase } from "./stack-support.ts";
 import {
   noticesOf,
@@ -81,7 +82,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
 
     it("leaves a swap alone just before the earlier duty starts and expires it just after, in both clock-change weeks", async () => {
-      for (const start of ["2027-03-28T03:00:00Z", "2027-10-31T01:00:00Z"]) {
+      // The next spring and autumn clock changes still ahead.
+      const spring = nextClockChange("spring");
+      const autumn = nextClockChange("autumn");
+      await assertClockChange(db, spring, "spring");
+      await assertClockChange(db, autumn, "autumn");
+      for (const start of [`${spring}T03:00:00Z`, `${autumn}T01:00:00Z`]) {
         await seedSwapWorld(db, schema);
         for (const task of [TASK_1, TASK_3]) {
           await db.query(

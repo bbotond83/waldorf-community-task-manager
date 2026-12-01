@@ -21,6 +21,7 @@ import {
   seedLibraryWorld,
   watchRows,
 } from "./library-support.ts";
+import { daysFromToday, runningSchoolYear } from "./relative-dates.ts";
 import { asActor, failureOf, openDatabase, bindSchema } from "./stack-support.ts";
 import {
   PARENT_F1,
@@ -81,17 +82,20 @@ for (const schema of DIRECTORY_SCHEMAS) {
       insertLoan(db, { book, parent, family });
 
     it("sends one notice per parent with an account of a leaving family holding a book, from 30 days before the changeover to the day before", async () => {
-      await setChangeover("2027-03-15");
+      // The reminder's text reads the year that holds today, so this window sits in a year around today.
+      await runningSchoolYear(db, year);
+      const changeover = await daysFromToday(db, 60);
+      await setChangeover(changeover);
       await leaving();
       const loan = await holdBook();
       assert.deepEqual(
-        await dueCheck("2027-02-12T12:00:00Z"),
+        await dueCheck(`${await daysFromToday(db, 29)}T12:00:00Z`),
         { created: 0, skipped: 0 },
         "31 days before",
       );
       assert.equal((await reminders()).length, 0);
       assert.deepEqual(
-        await dueCheck("2027-02-13T12:00:00Z"),
+        await dueCheck(`${await daysFromToday(db, 30)}T12:00:00Z`),
         { created: 1, skipped: 0 },
         "30 days before",
       );
@@ -106,7 +110,9 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.equal(described.title, "Könyvet vissza kell vinni: A kis herceg");
       assert.equal(described.path, `/szulo/konyvtar/${BOOK_A}`);
       assert.ok(
-        String(described.detail ?? described.body ?? "").includes("2027"),
+        String(described.detail ?? described.body ?? "").includes(
+          `${changeover.replaceAll("-", ". ")}.`,
+        ),
         "the text shows the changeover date",
       );
       assert.equal((await loanRows(db, BOOK_A))[0]!.id, loan, "the loan is untouched");

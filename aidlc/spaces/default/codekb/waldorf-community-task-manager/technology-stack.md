@@ -14,15 +14,17 @@
 
 | Library | Version | Role |
 |---|---|---|
-| next | 16.4.2 | App Router, server components and actions, `proxy.ts` |
+| next | 16.4.6 | App Router, server components and actions, `proxy.ts` |
 | react, react-dom | 19.2.8 | UI |
-| @next/env | 16.4.2 | Environment files in tooling |
+| @next/env | 16.4.6 | Environment files in tooling |
 | @supabase/supabase-js | 2.117.3 | Data API client |
 | zod | 4.6.7 | Runtime configuration |
 | nodemailer | 10.2.1 | Invitation email |
 | @e965/xlsx | 0.20.3 | Workbook reader |
 
 `@next/eslint-plugin-next` has an override replacing `fast-glob` with `tinyglobby@0.2.17`.
+
+At commit `64187013`, `package.json` no longer lists `@e965/xlsx`; it lists `xlsx` 0.20.3 as a development dependency.
 
 ## Backend Services
 
@@ -50,6 +52,8 @@
 | eslint, prettier, jsdom, @testing-library/react, @testing-library/jest-dom, @types/react, @types/react-dom | `latest` | Floating |
 | PostgreSQL 18 client and server tools | 18 | Disposable role-migration check |
 | Node test runner | built in | Domain, tooling and database tests |
+
+No fake-clock or time-shifting tool is in use; see "Date Dependencies in Tests" in `code-quality-assessment.md`.
 
 ## Infrastructure and Delivery
 

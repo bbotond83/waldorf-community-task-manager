@@ -1,0 +1,1 @@
+"Make the database and browser tests independent of today's date. Several tests use fixed 2027 dates or the seed's fixed school year (ends 2027-06-30) and will start failing, which blocks the required Validate check. Input: aidlc/spaces/default/knowledge/documents/ovis-tabla-open-issues-plan.md, issue #1 and Intent 1."

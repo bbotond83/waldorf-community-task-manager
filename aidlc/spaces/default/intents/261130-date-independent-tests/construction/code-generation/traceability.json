@@ -1,0 +1,79 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR2",
+    "FR3.1", "FR3.2", "FR3.3", "FR3.4", "FR3.5", "FR3.6",
+    "FR4.1", "FR4.2", "FR5", "NFR1", "NFR2", "NFR3"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "tests/database/swaps-for-later-units.test.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "tests/database/library-timing.test.ts" },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "tests/database/seed.test.ts",
+      "note": "After the R-01 change: 18 of 18 on the real date, 2027-05-31 and 2027-10-05."
+    },
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "tests/database/seed.test.ts",
+      "note": "After the R-01 change: 18 of 18 on the real date, 2027-05-31 and 2027-10-05."
+    },
+    {
+      "id": "FR2",
+      "status": "OK",
+      "target": "tests/browser/support/seed-year.ts",
+      "note": "The four CI specs passed on the real date and the screenshot specs ran once. No run on a real or moved later date; the full local check (FR4.1) has not been run."
+    },
+    { "id": "FR3.1", "status": "OK", "target": "README.md" },
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "scripts/db/moved-clock.ts",
+      "note": "Full runs by the main session: 3749 of 3749 passed, 142 files, on 2027-07-06 and on 2027-10-05. Repeated after the review fixes with the same result."
+    },
+    { "id": "FR3.3", "status": "OK", "target": "scripts/db/moved-clock.ts" },
+    { "id": "FR3.4", "status": "OK", "target": "scripts/db/moved-clock.ts" },
+    {
+      "id": "FR3.5",
+      "status": "N/A",
+      "target": "Condition not met: the clock method meets FR3.3 and FR3.4, so no fallback or owner acceptance is needed."
+    },
+    {
+      "id": "FR3.6",
+      "status": "OK",
+      "target": "tests/database/identity-server.test.ts",
+      "note": "Owner accepted, at the Code Generation gate (relayed by the main session), the two tests adapted to the clock method. Sign-in session times were simulated in the pretend-date runs. Causes are in code-summary.md."
+    },
+    {
+      "id": "FR4.1",
+      "status": "Deferred",
+      "target": "Not met yet: npm run verify:local has not been run. Deferred until Build and Test records a passing run on the real date; the pretend-date runs do not replace it."
+    },
+    { "id": "FR4.2", "status": "OK", "target": "tests/database/removal-reads.test.ts" },
+    {
+      "id": "FR5",
+      "status": "Deferred",
+      "target": "Not done in Code Generation: no commit, push or pull request. The owner is asked first."
+    },
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "tests/database/seed.test.ts",
+      "note": "Applies to all changed tests; seed.test holds the stated FR1.4 exception."
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "tests/database/relative-dates.ts",
+      "note": "The weekday and midnight review is in code-summary.md. Only some weekdays were run, and no midnight case."
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "scripts/db/moved-clock.ts",
+      "note": "The real interrupted (Ctrl-C) run check predates the sign-in re-dating and was not repeated. After the review fixes, the lock refusal, a force-killed run with its override cleanup and a passing second clock check were run on the real stack (worker_3); the failing second clock check is unit tested only. Pretend-dated rows that can remain in public, and the reset step, are documented in README.md."
+    }
+  ]
+}

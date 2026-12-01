@@ -43,7 +43,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       await other.end();
       await db.end();
     });
-    beforeEach(() => seedAnimalWorld(db, schema, { slots: false }));
+    beforeEach(() => seedAnimalWorld(db, schema, { slots: false, runningYear: true }));
 
     const get = (account: string, year = YEAR_1) =>
       callFunction(db, schema, account, "animal_calendar_get($1)", [year]);

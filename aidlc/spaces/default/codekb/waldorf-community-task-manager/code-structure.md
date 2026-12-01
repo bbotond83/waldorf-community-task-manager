@@ -67,6 +67,8 @@ proxy.ts                Session refresh and content security policy
 | `20261039` to `20261042` | Import and its dashboard and lifecycle links |
 | `20261043` to `20261046` | Repairs, audit purge, denied-audit limit |
 
+Later migration files (up to `20261077`) exist at commit `64187013`; this map and the layout above were not rebuilt in the 2026-11-30 focused scan.
+
 ## Code Patterns
 
 - **Database use-case template**: active session check, idempotency key check, `identity_actor_organization()`, fingerprint, `platform_idempotency_check`, inner block with `platform_abort` for refusals, store on success, catch `U3R00`. New functions should copy it.
@@ -79,6 +81,7 @@ proxy.ts                Session refresh and content security policy
 - **Forms**: hidden `id`, `expectedVersion`, `idempotencyKey`; a `useActionState` wrapper (`ParentMutationForm`, `AdminMutationForm`) shows outcomes.
 - **Session resolvers**: each area has `_lib/session.ts`, `_lib/facade.ts` and an access-state component; `layout.tsx` blocks the page when access fails.
 - **Styling hooks**: kebab-case classes with an area prefix (`parent-`, `teacher-`, `admin-`, `filter-`) and `data-testid` attributes, which browser specs rely on.
+- **Test worlds and support files**: database tests build their data through `tests/database/*-support.ts`; browser specs use `tests/browser/support/` (seeded schema, relative dates). Which of these set up their own dates is listed in "Date Dependencies in Tests" in `code-quality-assessment.md`.
 
 ## Conventions
 

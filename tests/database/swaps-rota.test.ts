@@ -20,6 +20,7 @@ import {
   seedSwapWorld,
   swapCalls,
 } from "./swaps-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { PARENT_NG } from "./rota-full-support.ts";
 import { publishedWeekend, slotOf, type WeekendWorld } from "./weekend-picks-support.ts";
 
@@ -41,6 +42,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
     beforeEach(async () => {
       await seedSwapWorld(db, schema);
+      await runningSchoolYear(db);
       world = await publishedWeekend(db, schema);
     });
 
