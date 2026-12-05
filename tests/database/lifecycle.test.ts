@@ -30,6 +30,7 @@ import {
   uuid,
 } from "./directory-support.ts";
 import { auditEvents, count } from "./identity-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 type Result = Awaited<ReturnType<typeof callFunction>>;
 type Candidate = {
@@ -121,11 +122,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
       version?: number,
       key = nextKey("lc"),
     ) =>
-      fn(account, "lifecycle_run($1, $2, $3, $4)", [
+      fn(account, "lifecycle_run($1, $2, $3, $4, $5, $6)", [
         key,
         family,
         version ?? (await versionOf(family)),
         confirmed,
+        ...RUN_KEY_VALUES,
       ]);
     const versionOf = async (family: string) =>
       (await db.query("select version from families where id = $1", [family])).rows[0]
@@ -630,7 +632,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.equal(
         (
           await db.query(
-            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean)', 'execute') as a",
+            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean, text, text)', 'execute') as a",
           )
         ).rows[0].a,
         false,

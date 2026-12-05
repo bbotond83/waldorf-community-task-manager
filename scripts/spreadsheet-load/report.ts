@@ -60,6 +60,8 @@ export const ROW_REASONS = [
   "refused",
   "too_many",
   "merge_spans_columns",
+  // Data safety U2 (BR2.4): a family that an earlier removal blocked.
+  "family_blocked",
 ] as const;
 export type RowReason = (typeof ROW_REASONS)[number];
 
@@ -117,6 +119,8 @@ export const RUN_FAILURES = [
   "database_failed",
   "connection_lost",
   "unexpected_error",
+  // Data safety U2 (BR2.1): the fingerprint key is missing, malformed or not the one the database recorded.
+  "fingerprint_key_invalid",
 ] as const;
 export type RunFailure = (typeof RUN_FAILURES)[number];
 

@@ -13,6 +13,7 @@ import {
   seedGroupWorld,
   SUPER_ADMIN,
 } from "./working-groups-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /**
  * The four race tests of the scalability design (NFR5.11, NFR5.12), each run 50 times on separate connections with
@@ -135,11 +136,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
       }
     };
     const lifecycle = (client: "sender" | "other", version: number) =>
-      (client === "sender" ? onSender : onOther)(SUPER_ADMIN, "lifecycle_run($1, $2, $3, true)", [
-        nextKey("lc"),
-        FAMILY,
-        version,
-      ]);
+      (client === "sender" ? onSender : onOther)(
+        SUPER_ADMIN,
+        "lifecycle_run($1, $2, $3, true, $4, $5)",
+        [nextKey("lc"), FAMILY, version, ...RUN_KEY_VALUES],
+      );
 
     it(`join against the removal of the same parent, ${ITERATIONS} times`, async () => {
       const started = performance.now();

@@ -41,6 +41,7 @@ import {
   tokenHashFor,
 } from "./identity-support.ts";
 import { bindSchema, openDatabase } from "./stack-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /** The fixed-list tests of BR3.1 to BR3.13 and BR5.1, by the names of the Unit's test plan. */
 const when = { starts_at: "2027-03-01T10:00:00Z", ends_at: "2027-03-01T12:00:00Z" };
@@ -245,7 +246,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         ["directory_archive_item($1, 'group', $2, 1)", [key(), GROUP_2]],
         ["family_archive($1, $2, 1)", [key(), FAMILY_2]],
         ["family_restore($1, $2, 1)", [key(), FAMILY_2]],
-        ["lifecycle_run($1, $2, 1, true)", [key(), FAMILY_2]],
+        ["lifecycle_run($1, $2, 1, true, $3, $4)", [key(), FAMILY_2, ...RUN_KEY_VALUES]],
         ["settings_save($1, 1, true, 'duty')", [key()]],
       ];
       for (const [sql, values] of calls) {

@@ -4,10 +4,20 @@ import { describe, it } from "node:test";
 import { checkLayout, type TableRow, type Tables } from "./layout-check.ts";
 import { TABS, type TabId } from "./layout.ts";
 import { type Mapping, readMapping } from "./mapping-reader.ts";
-import { type FamiliesResult, type FamilyPlan, planFamilies } from "./planner-families.ts";
+import { FingerprintKey } from "../../src/data/family-fingerprint.ts";
+import {
+  type FamiliesResult,
+  type FamilyPlan,
+  planFamilies as planFamiliesWithKey,
+} from "./planner-families.ts";
 import { familyKey } from "./source-keys.ts";
 import type { Cell, Sheet } from "./workbook-reader.ts";
 import { readWorkbook } from "./workbook-reader.ts";
+
+/** An invented fingerprint key for tests only; never a real one. */
+const TEST_KEY = new FingerprintKey(Buffer.from("0123456789abcdef".repeat(4), "hex"));
+const planFamilies = (tables: Tables, mapping: Mapping): FamiliesResult =>
+  planFamiliesWithKey(tables, mapping, TEST_KEY);
 
 const fixture = (name: string) =>
   readFileSync(new URL(`../../tests/fixtures/fictitious/${name}`, import.meta.url));
@@ -98,7 +108,7 @@ describe("planning the families", () => {
       ],
     );
     const malna = loadOf(families[0]);
-    assert.equal(malna.sourceKey, familyKey("Kitalált Málna család"));
+    assert.equal(malna.sourceKey, familyKey("Kitalált Málna család", TEST_KEY));
     assert.deepEqual(malna.payload, {
       display_name: "Kitalált Málna család",
       parents: [

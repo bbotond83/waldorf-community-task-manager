@@ -22,6 +22,7 @@ import {
   removeAssignment,
   saveTask,
 } from "./admin-tasks.ts";
+import { type FingerprintKeyResult, readFingerprintKey } from "./family-fingerprint.ts";
 import { DataGateway } from "./gateway.ts";
 import { listDeliveryProblems, retryDeliveries } from "./notifications.ts";
 import type { Payload } from "./payload.ts";
@@ -79,9 +80,15 @@ export const DATABASE_ADMIN_OPERATIONS: readonly AdminOperation[] = Object.freez
 
 export class DatabaseAdminPort implements AdminApplicationPort {
   private readonly gateway: DataGateway;
+  private readonly readFingerprintKey: () => FingerprintKeyResult;
 
-  constructor(database: DatabaseClient) {
+  /** `readKey` gives the family fingerprint key (data safety U2); by default the server's own setting. */
+  constructor(
+    database: DatabaseClient,
+    readKey: () => FingerprintKeyResult = () => readFingerprintKey(process.env),
+  ) {
     this.gateway = new DataGateway(database);
+    this.readFingerprintKey = readKey;
   }
 
   async execute<T>(input: {
@@ -142,7 +149,7 @@ export class DatabaseAdminPort implements AdminApplicationPort {
       case "lifecycle.list":
         return listLifecycle(this.gateway, input.payload);
       case "lifecycle.run":
-        return runLifecycle(this.gateway, call);
+        return runLifecycle(this.gateway, call, this.readFingerprintKey);
       case "settings.get":
         return getSettings(this.gateway);
       case "settings.save":
@@ -159,6 +166,9 @@ export class DatabaseAdminPort implements AdminApplicationPort {
   }
 }
 
-export function createAdminPort(database: DatabaseClient): AdminApplicationPort {
-  return new DatabaseAdminPort(database);
+export function createAdminPort(
+  database: DatabaseClient,
+  readKey?: () => FingerprintKeyResult,
+): AdminApplicationPort {
+  return new DatabaseAdminPort(database, readKey);
 }

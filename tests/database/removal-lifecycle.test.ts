@@ -55,6 +55,7 @@ import {
   TODO_OF_FAMILY,
   waitUntilBlocked,
 } from "./removal-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /**
  * The later delete or anonymise of a family that left (U14, W4; BR206.1 to BR206.4; AC3.6.6; NFR1.5, NFR4.1 to
@@ -228,10 +229,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
       key: string = nextKey("later"),
       version?: number,
     ): Promise<Result> =>
-      callFunction(db, schema, account, "lifecycle_run($1, $2, $3, true)", [
+      callFunction(db, schema, account, "lifecycle_run($1, $2, $3, true, $4, $5)", [
         key,
         family,
         version ?? (await familyVersion(db, family)),
+        ...RUN_KEY_VALUES,
       ]);
     const waited = (family: string) =>
       db.query("update families set archived_at = now() - interval '40 days' where id = $1", [
@@ -489,15 +491,15 @@ for (const schema of DIRECTORY_SCHEMAS) {
             holder,
             schema,
             SUPER_ADMIN,
-            "lifecycle_run($1, $2, $3, true)",
-            [nextKey("two"), family, version],
+            "lifecycle_run($1, $2, $3, true, $4, $5)",
+            [nextKey("two"), family, version, ...RUN_KEY_VALUES],
           );
           const second = callFunction(
             other,
             schema,
             SUPER_ADMIN,
-            "lifecycle_run($1, $2, $3, true)",
-            [nextKey("two"), family, version],
+            "lifecycle_run($1, $2, $3, true, $4, $5)",
+            [nextKey("two"), family, version, ...RUN_KEY_VALUES],
           );
           await waitUntilBlocked(db, other);
           await holder.query("commit");

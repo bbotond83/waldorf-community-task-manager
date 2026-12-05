@@ -99,6 +99,9 @@ export async function saveAdvancedSettingsAction(
   return mapAdvancedResult(result, "A megengedett beállítások mentése sikerült.");
 }
 
+const FINGERPRINT_KEY_REFUSAL =
+  "A titkos kulcs hiányzik, vagy nem egyezik a korábban rögzítettel, ezért nem történt semmi.";
+
 function mapAdvancedResult<T>(
   result: ApplicationResult<T>,
   successMessage: string,
@@ -114,6 +117,9 @@ function mapAdvancedResult<T>(
     GRANT_STALE: "A jogosultság verziója megváltozott.",
     LIFECYCLE_BLOCKED: "A jelöltet megőrzési szabály blokkolja.",
     LIFECYCLE_STALE: "A jelölt állapota megváltozott.",
+    // Data safety U2 (BR3.2): no usable fingerprint key, so nothing happened.
+    FINGERPRINT_KEY_MISSING: FINGERPRINT_KEY_REFUSAL,
+    FINGERPRINT_KEY_MISMATCH: FINGERPRINT_KEY_REFUSAL,
     SETTINGS_RECIPIENT_INVALID: "A címzetti kör nem engedélyezett.",
     SETTINGS_STALE: "A beállítások időközben megváltoztak.",
   };

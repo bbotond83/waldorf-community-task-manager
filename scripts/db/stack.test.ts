@@ -87,6 +87,7 @@ function fakeDeps(setup: Setup = {}) {
     writeSecretFile: (path, content) => {
       files[path] = content;
     },
+    readFile: (path) => files[path],
     environment: setup.environment ?? {},
     log: (line) => lines.push(line),
     now: () => (clock += 1000),
@@ -111,6 +112,17 @@ describe("start command", () => {
     assert.match(fake.files[PUBLIC_ENV_FILE]!, new RegExp(`SMTP_PORT=${PUBLISHED_PORTS.smtp}`));
     assert.equal(fake.files[PUBLIC_ENV_FILE]!.includes(FAKE_SERVICE), false);
     assert.ok(fake.files[SERVICE_ENV_FILE]!.includes(`SUPABASE_SERVICE_ROLE_KEY=${FAKE_SERVICE}`));
+    assert.equal(fake.files[PUBLIC_ENV_FILE]!.includes("FAMILY_FINGERPRINT_KEY"), false);
+  });
+
+  it("keeps an existing fingerprint key when it rewrites the local file, and never prints it", async () => {
+    const fake = fakeDeps();
+    const key = "ab".repeat(32);
+    fake.files[PUBLIC_ENV_FILE] = `SUPABASE_URL=old\nFAMILY_FINGERPRINT_KEY=${key}\n`;
+    assert.equal(await startStack(fake.deps, { allowAllInterfaces: false }), 0);
+    assert.ok(fake.files[PUBLIC_ENV_FILE]!.includes(`FAMILY_FINGERPRINT_KEY=${key}`));
+    assert.match(fake.files[PUBLIC_ENV_FILE]!, /SUPABASE_URL=http:\/\/127\.0\.0\.1:54321/);
+    assert.equal(fake.lines.join("\n").includes(key), false);
   });
 
   it("never prints keys, passwords or connection addresses", async () => {

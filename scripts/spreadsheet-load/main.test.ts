@@ -132,7 +132,12 @@ describe("the silent shell", () => {
         "--mapping",
         `/nowhere/${SECRET}.json`,
       ],
-      { cwd: folder, encoding: "utf8" },
+      {
+        cwd: folder,
+        encoding: "utf8",
+        // An invented fingerprint key (data safety U2), so the run gets as far as the files.
+        env: { ...process.env, FAMILY_FINGERPRINT_KEY: "0123456789abcdef".repeat(4) },
+      },
     );
     assert.equal(result.status, 1);
     assert.equal(result.stderr, "");

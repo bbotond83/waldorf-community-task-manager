@@ -8,7 +8,7 @@ import type { TodoPayload } from "./planner-todos.ts";
  * one at a time, every value bound as a parameter. A database or driver error becomes a fixed code here and its own
  * message goes no further (NFR1.1).
  */
-export type DatabaseFailure = "database_failed" | "connection_lost";
+export type DatabaseFailure = "database_failed" | "connection_lost" | "fingerprint_key_invalid";
 
 export class LoaderFailure extends Error {
   readonly code: DatabaseFailure;
@@ -35,6 +35,8 @@ export interface Answer {
 }
 
 export interface Loader {
+  /** The database's key check (data safety U2, W1 step 3): once, before the first family. */
+  checkKey(): Promise<Answer>;
   loadFamily(sourceKey: string, payload: FamilyPayload): Promise<Answer>;
   loadTodo(sourceKey: string, payload: TodoPayload): Promise<Answer>;
   loadBook(sourceKey: string, payload: BookPayload): Promise<Answer>;
@@ -43,7 +45,8 @@ export interface Loader {
 }
 
 const CALLS = {
-  loadFamily: "select migration_load_family($1, $2::uuid, $3::jsonb) as result",
+  checkKey: "select migration_load_key_check($1) as result",
+  loadFamily: "select migration_load_family($1, $2::uuid, $3::jsonb, $4) as result",
   loadTodo: "select migration_load_todo($1, $2::uuid, $3::jsonb) as result",
   loadBook: "select migration_load_book($1, $2::uuid, $3::jsonb) as result",
   findParent: "select migration_find_parent($1::uuid, $2) as result",
@@ -64,7 +67,15 @@ function isAnswer(value: unknown): value is Answer {
   );
 }
 
-export function createLoader(connection: Connection, organizationId: string): Loader {
+/**
+ * `checkValue` is the fingerprint key's check value (BR1.3), sent with the key check and with every family; the key
+ * itself never reaches the database.
+ */
+export function createLoader(
+  connection: Connection,
+  organizationId: string,
+  checkValue: string,
+): Loader {
   const failure = (): LoaderFailure =>
     new LoaderFailure(connection.isLost() ? "connection_lost" : "database_failed");
 
@@ -83,7 +94,9 @@ export function createLoader(connection: Connection, organizationId: string): Lo
     call(sql, [sourceKey, organizationId, JSON.stringify(payload)]);
 
   return {
-    loadFamily: load(CALLS.loadFamily),
+    checkKey: () => call(CALLS.checkKey, [checkValue]),
+    loadFamily: (sourceKey, payload) =>
+      call(CALLS.loadFamily, [sourceKey, organizationId, JSON.stringify(payload), checkValue]),
     loadTodo: load(CALLS.loadTodo),
     loadBook: load(CALLS.loadBook),
     findParent: (fullName) => call(CALLS.findParent, [organizationId, fullName]),

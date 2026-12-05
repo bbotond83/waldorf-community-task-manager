@@ -58,9 +58,20 @@ function mappingLine(problem: MappingProblem): string {
   return `mapping file table ${table}${position}: ${fixed(MAPPING_REASONS, problem.reason)}`;
 }
 
+/**
+ * Fixed Hungarian explanations of some row reasons, for the owner (data safety U2, BR2.4). They name no family, person or
+ * address.
+ */
+const ROW_REASON_TEXTS: Partial<Record<(typeof ROW_REASONS)[number], string>> = {
+  family_blocked:
+    "egy korábbi eltávolítás letiltotta ennek a családnak az újbóli betöltését; ha mégis kell, vegye fel kézzel",
+};
+
 function rowLine(problem: RowProblem): string {
   const field = problem.field === undefined ? "" : ` ${fixed(FIELD_NAMES, problem.field)}:`;
-  return `${fixed(REPORT_TABS, problem.tab)} rows ${rowList(problem.rows)}:${field} ${fixed(ROW_REASONS, problem.reason)}`;
+  const reason = fixed(ROW_REASONS, problem.reason);
+  const explained = ROW_REASON_TEXTS[problem.reason];
+  return `${fixed(REPORT_TABS, problem.tab)} rows ${rowList(problem.rows)}:${field} ${reason}${explained === undefined ? "" : ` (${explained})`}`;
 }
 
 /** A column's place in its tab's fixed list; a tab's own problem comes before its columns'. */

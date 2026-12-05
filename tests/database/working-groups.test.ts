@@ -44,6 +44,7 @@ import {
   seedGroupWorld,
   SUPER_ADMIN,
 } from "./working-groups-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /**
  * The database rules of U4, working groups (BR40 to BR44), each on the fixed list of the unit's test plan:
@@ -1196,10 +1197,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
         const version = (
           await db.query("select version from families where id = $1", [FAMILY_ADMIN_G1])
         ).rows[0].version as number;
-        const result = await call(SUPER_ADMIN, "lifecycle_run($1, $2, $3, true)", [
+        const result = await call(SUPER_ADMIN, "lifecycle_run($1, $2, $3, true, $4, $5)", [
           nextKey("lc"),
           FAMILY_ADMIN_G1,
           version,
+          ...RUN_KEY_VALUES,
         ]);
         assert.equal(result.state, "success");
         assert.deepEqual(await openGrants(db, ADMIN_G1), []);

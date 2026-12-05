@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
+import { FINGERPRINT_KEY_SETTING } from "../../src/data/family-fingerprint.ts";
 import { redactSecrets } from "../../src/runtime/database/redact.ts";
 import {
   DEFAULT_SCHEMA,
@@ -44,6 +45,8 @@ export interface StackDeps {
   isPortOpen: (host: string, port: number) => Promise<boolean>;
   externalAddresses: () => string[];
   writeSecretFile: (path: string, content: string) => void;
+  /** Reads an ignored local file, or `undefined` when it does not exist. */
+  readFile: (path: string) => string | undefined;
   environment: Readonly<Record<string, string | undefined>>;
   log: Log;
   now: () => number;
@@ -113,6 +116,7 @@ export function defaultStackDeps(): StackDeps {
       writeFileSync(path, content, { mode: 0o600 });
       chmodSync(path, 0o600);
     },
+    readFile: (path) => (existsSync(path) ? readFileSync(path, "utf8") : undefined),
     environment: process.env,
     log: (line) => console.log(line),
     now: () => Date.now(),
@@ -262,6 +266,8 @@ export async function startStack(
     }
 
     log("[7/7] writing the local environment files");
+    // The fingerprint key (data safety U2) lives in the same file but is not the stack's: a restart keeps it.
+    const kept = parseEnvFile(deps.readFile(PUBLIC_ENV_FILE) ?? "")[FINGERPRINT_KEY_SETTING];
     deps.writeSecretFile(
       PUBLIC_ENV_FILE,
       formatEnvFile(
@@ -272,6 +278,7 @@ export async function startStack(
           DATABASE_SCHEMA: DEFAULT_SCHEMA,
           SMTP_HOST: "127.0.0.1",
           SMTP_PORT: String(PUBLISHED_PORTS.smtp),
+          ...(kept ? { [FINGERPRINT_KEY_SETTING]: kept } : {}),
         },
       ),
     );

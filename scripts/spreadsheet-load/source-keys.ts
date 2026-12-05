@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { familyFingerprint, type FingerprintKey } from "../../src/data/family-fingerprint.ts";
 import { comparisonForm } from "./tidy.ts";
 
 /**
@@ -11,7 +12,12 @@ function hash(parts: readonly string[]): string {
     .digest("hex");
 }
 
-export const familyKey = (familyName: string) => `u15:family:${hash([familyName])}`;
+/**
+ * A family's key is the keyed fingerprint of its spreadsheet name (data safety U2, BR2.2), so the load record never holds
+ * an unkeyed hash of a name and an anonymise-or-delete run can block the same name.
+ */
+export const familyKey = (familyName: string, key: FingerprintKey) =>
+  `u15:family:${familyFingerprint(key, familyName)}`;
 export const todoKey = (tema: string, subtask: string, n: number) =>
   `u15:todo:${hash([tema, subtask])}:${n}`;
 export const bookKey = (title: string, authors: string, n: number) =>

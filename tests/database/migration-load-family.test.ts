@@ -4,7 +4,6 @@ import type pg from "pg";
 import {
   callFunction,
   DIRECTORY_SCHEMAS,
-  ORGANIZATION,
   openDirectoryDatabase,
   OTHER_ORGANIZATION,
   PARENT_F1,
@@ -14,6 +13,7 @@ import {
 import {
   afterWaiting,
   assertServiceOnly,
+  familyLoadCall,
   loadAs,
   removalCall,
   rowCount,
@@ -171,8 +171,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
         db,
         schema,
         [SUPER_ADMIN, PARENT_F1],
-        "migration_load_family($1, $2, $3::jsonb)",
-        ["u15:family:a", ORGANIZATION, JSON.stringify(FAMILY)],
+        familyLoadCall("u15:family:a", FAMILY).sql,
+        familyLoadCall("u15:family:a", FAMILY).values,
       );
       assert.equal(await loadedFamilies(), 0);
     });
@@ -210,13 +210,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
 
     it("two at once: the same family loaded twice at the same moment is stored once (NFR5.2)", async () => {
-      const values = ["u15:family:a", ORGANIZATION, JSON.stringify(FAMILY)];
-      const held = await serviceCallAndHold(
-        first,
-        schema,
-        "migration_load_family($1, $2, $3::jsonb)",
-        values,
-      );
+      const call = familyLoadCall("u15:family:a", FAMILY);
+      const held = await serviceCallAndHold(first, schema, call.sql, call.values);
       const waited = await afterWaiting(db, first, second, () =>
         loadAs(second, schema, "migration_load_family", "u15:family:a", FAMILY),
       );
@@ -229,12 +224,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     });
 
     it("two at once: two families claiming one address at the same moment store only the first", async () => {
-      const held = await serviceCallAndHold(
-        first,
-        schema,
-        "migration_load_family($1, $2, $3::jsonb)",
-        ["u15:family:a", ORGANIZATION, JSON.stringify(FAMILY)],
-      );
+      const call = familyLoadCall("u15:family:a", FAMILY);
+      const held = await serviceCallAndHold(first, schema, call.sql, call.values);
       const waited = await afterWaiting(db, first, second, () =>
         loadAs(second, schema, "migration_load_family", "u15:family:b", {
           ...FAMILY,

@@ -521,6 +521,11 @@ export const ELEVATED: Record<
   // a delete right on the audit table; it checks that the caller is the system, sets the transaction-local purge
   // setting for its own transaction only, and is called by identity_housekeeping (the service-role key).
   audit_purge: "service_role",
+  // Data safety U2, FR3 (the re-load block): the load's key check is the service role's, as the loads are; the key check
+  // and the per-key lock are internal helpers of the load and the run.
+  migration_load_key_check: "service_role",
+  platform_fingerprint_key_ensure: INTERNAL,
+  platform_fingerprint_lock: INTERNAL,
 };
 
 /** Tables with row-level security and the test that covers each (NFR1.2): fails when one has no entry. */
@@ -593,6 +598,10 @@ const POLICY_TEST_COVERAGE: Record<string, string> = {
   family_year_standings: "rota-standing.test.ts (table access)",
   weekend_slots: "weekend-picks.test.ts (table access)",
   weekend_picks: "weekend-picks.test.ts (table access)",
+  fingerprint_key_check:
+    "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
+  blocked_family_names:
+    "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
 };
 
 /**
@@ -676,6 +685,8 @@ const PROBE_DECISION: Record<string, string> = {
   email_attempts: "none: U5 table, never a detail screen",
   timed_runs: "none: U5 table, never a detail screen",
   timed_check_runs: "none: U5 table, never a detail screen",
+  fingerprint_key_check: "none: no application access",
+  blocked_family_names: "none: no application access",
 };
 
 for (const schema of IDENTITY_SCHEMAS) {

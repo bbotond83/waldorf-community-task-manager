@@ -12,7 +12,13 @@ import {
   createRotaPort,
   createTeacherPort,
 } from "../../src/data/index.ts";
+import { FINGERPRINT_KEY_SETTING, readFingerprintKey } from "../../src/data/family-fingerprint.ts";
 import { createSignInService } from "../../src/identity/service.ts";
+import { TEST_FINGERPRINT_KEY } from "./fingerprint-support.ts";
+
+/** The invented test fingerprint key (data safety U2), never the owner's own. */
+const testFingerprintKey = () =>
+  readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: TEST_FINGERPRINT_KEY });
 import { createDatabaseClient } from "../../src/runtime/database/client.ts";
 import {
   resolveAdminAccess,
@@ -215,7 +221,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         type: "organization" as const,
         organizationId: ORGANIZATION,
       };
-      return createAdminPort(asPerson).execute<unknown>({
+      return createAdminPort(asPerson, testFingerprintKey).execute<unknown>({
         actorId: ACCOUNTS[who],
         operation,
         scope,

@@ -927,6 +927,12 @@ export class AdminPortDouble implements AdminApplicationPort {
   private runLifecycle(
     payload: Readonly<Record<string, unknown>>,
   ): DomainOutcome<LifecycleOutcomeModel> {
+    // Data safety U2 (BR3.2): the server had no usable fingerprint key, or the database recorded another one.
+    if (
+      payload.scenario === "FINGERPRINT_KEY_MISSING" ||
+      payload.scenario === "FINGERPRINT_KEY_MISMATCH"
+    )
+      return { state: "conflict", code: payload.scenario };
     const candidate = this.lifecycle.find((item) => item.id === payload.id);
     if (!candidate) return { state: "denied" };
     if (candidate.version !== payload.expectedVersion)

@@ -227,6 +227,19 @@ it("sends no scenario value in any admin payload, whatever the form carries", as
   expect(seen.length).toBeGreaterThanOrEqual(4);
   for (const payload of seen) expect(payload).not.toHaveProperty("scenario");
 });
+it.each(["FINGERPRINT_KEY_MISSING", "FINGERPRINT_KEY_MISMATCH"])(
+  "the lifecycle run without a usable fingerprint key (%s) says in Hungarian that nothing happened (data safety U2, BR3.2)",
+  async (scenario) => {
+    signIn();
+    force(scenario);
+    const result = await advanced.runLifecycleAction(initial, form({ familyId: "family-feny" }));
+    expect(result.state).toBe("conflict");
+    expect(result.message).toBe(
+      "A titkos kulcs hiányzik, vagy nem egyezik a korábban rögzítettel, ezért nem történt semmi.",
+    );
+    expect(result.message).not.toMatch(/[0-9a-f]{64}/);
+  },
+);
 it("runs advanced mutation outcomes with real invalid identities", async () => {
   signIn();
   const actions = [

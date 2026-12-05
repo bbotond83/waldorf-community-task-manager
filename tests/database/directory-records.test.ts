@@ -32,6 +32,7 @@ import {
 } from "./identity-support.ts";
 import { FRESH_SCHEMA_SETTINGS } from "../../scripts/db/migrate.ts";
 import { applyMigrations, readMigrationFiles, TRACKING_SCHEMA } from "../../scripts/db/runner.ts";
+import { asFamilySourceKey, TEST_CHECK_VALUE } from "./fingerprint-support.ts";
 import { openDatabase, root } from "./stack-support.ts";
 
 type Result = Awaited<ReturnType<typeof callFunction>>;
@@ -659,10 +660,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
     // ---- migration_load_family (C17) ----
 
     const loadFamily = (source: string, family: unknown, actor = asServiceRole) =>
-      callAs(db, schema, actor, "migration_load_family($1, $2, $3::jsonb)", [
-        source,
+      callAs(db, schema, actor, "migration_load_family($1, $2, $3::jsonb, $4)", [
+        asFamilySourceKey(source),
         ORGANIZATION,
         JSON.stringify(family),
+        TEST_CHECK_VALUE,
       ]);
     const loaded = {
       display_name: "Betöltött család",
@@ -719,8 +721,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
           db,
           schema,
           account,
-          "migration_load_family($1, $2, $3::jsonb)",
-          ["sor-4", ORGANIZATION, JSON.stringify(loaded)],
+          "migration_load_family($1, $2, $3::jsonb, $4)",
+          [asFamilySourceKey("sor-4"), ORGANIZATION, JSON.stringify(loaded), TEST_CHECK_VALUE],
         ).then(
           (result) => result.state,
           (error: { code?: string }) => error.code,

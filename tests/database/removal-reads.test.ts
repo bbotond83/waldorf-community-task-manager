@@ -58,6 +58,7 @@ import {
   // Imported under another name: the lint rule for React hooks takes any `use…` call for a hook.
   useSchema as selectSchema,
 } from "./stack-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /**
  * The two reads of a removal (U14, W6 and W7; BR200.1, BR200.2, BR205.1 to BR205.3; NFR1.2, NFR4.4) and the timings
@@ -597,7 +598,13 @@ describe("removal timings on the large seed", () => {
             [family],
           );
           const current = await version(family);
-          return () => call("lifecycle_run($1, $2, $3, true)", [nextKey("t"), family, current]);
+          return () =>
+            call("lifecycle_run($1, $2, $3, true, $4, $5)", [
+              nextKey("t"),
+              family,
+              current,
+              ...RUN_KEY_VALUES,
+            ]);
         },
       ],
     ];

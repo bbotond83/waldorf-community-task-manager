@@ -59,7 +59,9 @@
     "db:seed:large": "node --experimental-strip-types scripts/db/seed.ts --large",
     "db:reset": "node --experimental-strip-types scripts/db/reset.ts",
     "timed:run": "node --experimental-strip-types scripts/timed-run.ts",
-    "migration:load": "node --experimental-strip-types --no-warnings scripts/spreadsheet-load/main.ts"
+    "migration:load": "node --experimental-strip-types --no-warnings scripts/spreadsheet-load/main.ts",
+    "fingerprint-key:create": "node --experimental-strip-types scripts/fingerprint-key/create.ts",
+    "fingerprint-key:replace": "node --experimental-strip-types scripts/fingerprint-key/replace.ts"
   },
   "dependencies": {
     "@next/env": "16.4.6",
