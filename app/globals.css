@@ -5021,3 +5021,32 @@ nav a:hover {
     display: grid;
   }
 }
+
+/* Data safety U2 (BR5.7): the pending erasures of removed members' sign-in addresses on the data protection page. */
+.admin-erasures {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 2rem;
+}
+
+.admin-erasure-facts {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.admin-erasure-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.admin-erasure-facts dt {
+  color: var(--color-muted);
+}
+
+.admin-erasure-facts dd {
+  margin: 0;
+  font-weight: 700;
+}

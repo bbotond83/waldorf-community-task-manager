@@ -29,6 +29,7 @@ import {
   type NotificationListModel,
   type NotificationModel,
   type OwnProfileModel,
+  type PendingErasureModel,
   type ProfileFields,
   type RemovedParentModel,
   type VersionModel,
@@ -548,6 +549,8 @@ export class AdminPortDouble implements AdminApplicationPort {
   private grants = INITIAL_GRANTS.map((grant) => ({ ...grant }));
   private lastGrantOutcome?: GrantOutcome;
   private lifecycle = INITIAL_LIFECYCLE.map((candidate) => ({ ...candidate }));
+  /** Data safety U2 (BR5.7): the pending erasures the data protection page lists; none unless a test sets some. */
+  pendingErasures: PendingErasureModel[] = [];
   private settings: AdvancedSettingsModel = {
     recipients: [
       {
@@ -642,6 +645,14 @@ export class AdminPortDouble implements AdminApplicationPort {
         return this.listLifecycle(payload);
       case "lifecycle.run":
         return this.runLifecycle(payload);
+      case "lifecycle.erasures":
+        return this.pendingErasures.length
+          ? { state: "success", data: { items: this.pendingErasures.map((item) => ({ ...item })) } }
+          : { state: "empty" };
+      case "lifecycle.retry":
+        // The double has no sign-in users: a listed erasure is answered as already done and leaves the list.
+        this.pendingErasures = this.pendingErasures.filter((item) => item.erasureId !== payload.id);
+        return { state: "success", data: { target: null } };
       case "settings.get":
         return {
           state: "success",
