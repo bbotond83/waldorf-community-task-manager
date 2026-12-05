@@ -1,0 +1,43 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-removal-races",
+  "upstream_ids": [
+    "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR1.5", "FR1.6", "FR1.7",
+    "FR2.1", "FR2.2", "FR2.3", "FR2.4",
+    "BR1.1", "BR1.2", "BR1.3", "BR1.4", "BR1.5",
+    "BR2.1", "BR2.2", "BR2.3", "BR2.4", "BR2.5", "BR2.6",
+    "BR3.1", "BR4.1", "BR4.2", "BR4.3", "BR4.4", "BR4.5",
+    "NFR6.10"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR1.2", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR1.3", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR1.4", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR1.5", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR1.6", "status": "OK", "target": "tests/database/removal-complete-sets.test.ts" },
+    { "id": "FR1.7", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "FR2.1", "status": "OK", "target": "tests/database/removal-lock-order.test.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "tests/database/removal-complete-sets.test.ts" },
+    { "id": "FR2.3", "status": "OK", "target": "tests/database/removal-lock-order.test.ts" },
+    { "id": "FR2.4", "status": "OK", "target": "tests/database/removal-lock-order.test.ts" },
+    { "id": "BR1.1", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "BR1.2", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "BR1.3", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR1.4", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR1.5", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "BR2.1", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR2.2", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR2.3", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR2.4", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR2.5", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR2.6", "status": "OK", "target": "tests/database/removal-named-locks.test.ts" },
+    { "id": "BR3.1", "status": "OK", "target": "tests/database/removal-complete-sets.test.ts" },
+    { "id": "BR4.1", "status": "OK", "target": "tests/database/removal-lock-order.test.ts" },
+    { "id": "BR4.2", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "BR4.3", "status": "OK", "target": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "id": "BR4.4", "status": "OK", "target": "tests/database/removal-lock-order.test.ts" },
+    { "id": "BR4.5", "status": "OK", "target": "tests/database/removal-complete-sets.test.ts" },
+    { "id": "NFR6.10", "status": "OK", "target": "src/runtime/database/client.test.ts" }
+  ]
+}

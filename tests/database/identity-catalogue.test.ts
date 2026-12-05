@@ -42,6 +42,9 @@ export const ELEVATED: Record<
   platform_finish_operation: INTERNAL,
   platform_idempotency_check: INTERNAL,
   platform_idempotency_store: INTERNAL,
+  platform_named_family_of_parent: INTERNAL,
+  lifecycle_removal_lock_set: INTERNAL,
+  lifecycle_lock_duties_and_places: INTERNAL,
   lifecycle_hold_place: "authenticated",
   lifecycle_hold_release: "authenticated",
   // U2: the session check and the policy helpers

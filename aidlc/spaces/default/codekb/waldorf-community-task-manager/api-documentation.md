@@ -1,55 +1,43 @@
 # API Documentation
 
-## External HTTP Surface
+## HTTP Surface
 
-| Route | Method | Purpose |
-|---|---|---|
-| `/api/readiness` | GET | 200 `{"status":"ready","marker":"waldorf-local-ready"}`, or 503 with a configuration code |
-| `/munkatars/beosztas` and `/munkatars/beosztas/[id]` | GET | Compatibility addresses for the teacher schedule (the first answers 307) |
+| Route | Behaviour |
+|---|---|
+| `app/api/readiness/route.ts` (GET) | 200 `ready` with a local marker, or 503 `not-ready` with a configuration code |
+| `app/munkatars/beosztas/route.ts` (GET) | 307 redirect to the teacher area, keeping the query |
+| `app/munkatars/beosztas/[id]/route.ts` | Not opened |
 
-All other interaction is through pages and Next.js server actions. There is no public REST or GraphQL API. The request proxy sets a nonce-based content security policy and renews session cookies; `next.config.ts` adds security headers.
+There is no public REST or GraphQL API of the application's own. Screens change data through Next.js server actions: 21 files under app/ start with a `use server` directive.
 
 ## Database Function API
 
-Called through the Supabase data API as the signed-in account, or with the service role from server-only code. The catalogue in `tests/database/identity-catalogue.test.ts` lists 184 elevated functions executable by `authenticated` and 30 by `service_role`; it is the full name list.
+This is the real write contract. Application roles read through row-level security and change data only through named functions (team rule). The full function list was not counted or catalogued.
 
-| Family | Examples |
-|---|---|
-| Rotas and picks | `rota_plan_publish`, `rota_duty_card`, `weekend_pick_set`, `weekend_pick_assign`, `weekend_unpicked_list` |
-| Duty changes | `swap_request`, `swap_respond`, `cancellation_request`, `duty_reassign` |
-| Events | `event_get`, `event_signup_add`, `event_signup_change`, `food_offer_add` |
-| Checklists | `checklist_get`, `checklist_claim`, `checklist_task_mark_done`, `template_save` |
-| Other features | `todo_*`, `recurring_*`, `library_*`, `animal_*`, `info_*`, `working_group_*`, `removal_preview` |
-| System | `timed_checks_run_system`, `notice_email_claim`, `migration_load_*`, invitation and sign-in functions |
+Command contract (as seen in the functions read):
 
-Every command answers `{state, reference, code, ...}`. The adapter maps permission errors, duplicates and rejected values to `denied`, `conflict` and `validation`, and throws typed errors for other failures.
+- First argument is an idempotency key; commands on versioned records take an expected version.
+- Answer is an envelope with a state (for example success, denied, validation, conflict, invalidated), a reference id and a code.
+- A repeated key with the same content replays; with other content it answers `idempotency_key_reused`.
 
-## Contracts for the Current Intent
+## Functions Central to Data Safety
 
-### weekend_pick_assign(p_idempotency_key text, p_rota_week_id uuid, p_slot text, p_expected_version integer)
+| Function | Purpose | Latest definition |
+|---|---|---|
+| `parent_remove(key, parent, version)` | Remove one parent | M073:684-774 |
+| `family_archive` via `family_archive_core` | Remove a family | core M073:781-883 |
+| `family_restore(key, family, version)` | Restore an archived family | M073:909-972 |
+| `lifecycle_list(state)` | Archived families with delete or anonymise label | M073:1382-1416 |
+| `lifecycle_run(key, family, version, confirmed)` | Delete or anonymise | M073:1345-1378, core 1187-1341 |
+| `weekend_pick_assign(key, week, slot, version, expected_family)` | Admin weekend pick | M078:17-101 |
+| `weekend_unpicked_list()` | Open and missed picks, with family id | M078:108-166 |
+| `event_get(event)` | Event with sign-ups and notes | M056:1359-1438 |
+| `checklist_get(event)` | Checklist with claims and notes | M067:2560-2655 |
 
-- Caller: super admin. Executable by `authenticated`.
-- `p_expected_version` is the version of the chosen slot's place. No family is passed.
-- Success: `reference` is the pick id, plus `duty_id`. When the pick changes, active parents with accounts of the picking family get `weekend_pick_assigned` and an audit row `weekend_pick.assign` is written.
-- Refusals include `authorization_denied`, `idempotency_key_reused`, `WEEKEND_PICK_NOT_NEEDED`, `WEEKEND_SLOT_NOT_PICKABLE`, `WEEKEND_PICK_CLOSED`, `DUTY_INELIGIBLE`, `WEEKEND_SLOT_TAKEN`.
-- Callers: `src/data/rota.ts` (`assignSlot`), `assignSlotAction` in `app/admin/rota-actions.ts`, form in `app/admin/_components/UnpickedList.tsx`. The form's key is `assign:<week>:<job>:v<version of the first free slot>`.
+## Service-only Load Functions
 
-### weekend_pick_step (internal)
+`migration_load_family`, `migration_load_todo`, `migration_load_book`, `migration_find_parent`, `migration_record_run` (M074). All are executable by the service role only (M074:430-446). scripts/spreadsheet-load/loader.ts:45-51 is the caller. A database or driver error becomes a fixed code and its message goes no further.
 
-Not executable by signed-in roles. Locks, validates, writes the pick and moves places. It does not send notices.
+## Command-line Interfaces
 
-### event_get(p_event_id uuid)
-
-Gated by active session and `can_read_community()`. Returns the event, notices, roles, all sign-ups (names, family, `note`, chosen time, `is_own`), food offers and a caller block. Notes are not filtered by viewer.
-
-### event_signup_add / event_signup_change
-
-The server action trims the note, omits an empty one and cuts it at 500 characters (`app/_events/actions.ts`).
-
-### checklist_get
-
-Returns `all_done` as true or false for the organising team and null for others; the adapter turns null into an absent `allDone`.
-
-## Command-Line Interfaces
-
-`npm run db:start|stop|migrate|worker|seed|reset|first-super-admin`; `npm run timed:run -- --mode daily|friday_noon|deliver`; `npm run migration:load -- --workbook <path> --mapping <path>` (local stack only); `npm run test:database:moved-clock -- <YYYY-MM-DD> [options] [files]` (see `code-quality-assessment.md`).
+npm scripts in package.json: `db:start`, `db:stop`, `db:migrate`, `db:seed`, `db:reset`, `db:worker`, `db:first-super-admin`, `timed:run`, `migration:load`, `verify:local` and the test and scan commands.

@@ -1,0 +1,1 @@
+"Data safety hardening from the Ovis tábla follow-up list, before any real data or hosted site: removal races and lock order, safe removal/restore/spreadsheet re-load, access and privacy rules, and the missing concurrency and clock-change tests. Input: aidlc/spaces/default/knowledge/documents/ovis-tabla-open-issues-plan.md, issues #4 to #13, #16, #18 and Intent 3."

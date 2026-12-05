@@ -184,5 +184,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "31d8c497"
+  },
+  {
+    "uuid": "01a2322e-f31f-728f-95bb-c2565635a07f",
+    "slug": "data-safety-hardening",
+    "dirName": "261201-data-safety-hardening",
+    "scope": "classic",
+    "status": "in-flight",
+    "request": "1e4a62bf"
   }
 ]
