@@ -1,9 +1,21 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
-import { loadToolingSettings, type SqlClient, ToolingError } from "../db/common.ts";
+import {
+  type FingerprintKey,
+  type FingerprintKeyResult,
+  keyCheckValue,
+  readFingerprintKey,
+} from "../../src/data/family-fingerprint.ts";
+import {
+  loadToolingSettings,
+  parseEnvFile,
+  PUBLIC_ENV_FILE,
+  type SqlClient,
+  ToolingError,
+} from "../db/common.ts";
 import { connectLocalStack } from "../db/local-guard.ts";
-import { foundParent, loadOutcome, type Outcome } from "./answers.ts";
+import { foundParent, keyChecked, loadOutcome, type Outcome } from "./answers.ts";
 import {
   type GateFs,
   type InputKind,
@@ -54,6 +66,8 @@ export interface RunnerDependencies {
   readonly files?: GateFs;
   readonly repositoryRoot?: string;
   readonly readWorkbook?: typeof readWorkbook;
+  /** The fingerprint key (data safety U2, BR1.2); by default from the environment, then the local settings file. */
+  readonly fingerprintKey?: () => FingerprintKeyResult;
 }
 
 /** The part of a database client a run needs, with the event a lost connection raises. */
@@ -117,6 +131,25 @@ export function localSettings(root: string = REPOSITORY_ROOT) {
   });
 }
 
+/**
+ * The fingerprint key as the owner keeps it: the process environment first, then the ignored local settings file that
+ * `npm run fingerprint-key:create` writes. Only its validity leaves here, never its text.
+ */
+export function localFingerprintKey(root: string = REPOSITORY_ROOT): FingerprintKeyResult {
+  let fromFile: Record<string, string> = {};
+  try {
+    fromFile = parseEnvFile(readFileSync(join(root, PUBLIC_ENV_FILE), "utf8"));
+  } catch {
+    // No settings file: only the environment counts.
+  }
+  return readFingerprintKey({ ...fromFile, ...pickDefined(process.env) });
+}
+
+const pickDefined = (environment: NodeJS.ProcessEnv): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(environment).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  );
+
 /** Exactly the two paths, each once. */
 function parsePaths(args: readonly string[]): { workbook: string; mapping: string } | undefined {
   const paths: Partial<Record<string, string>> = {};
@@ -146,6 +179,7 @@ type Prepared =
 function prepare(
   paths: { workbook: string; mapping: string },
   dependencies: RunnerDependencies,
+  fingerprintKey: FingerprintKey,
 ): Prepared {
   const stop = (failure: RunFailure, problems: readonly Problem[] = []): Prepared => ({
     ok: false,
@@ -169,7 +203,7 @@ function prepare(
   if (!mapped.ok) return stop(mapped.failure, mapped.problems);
   const layout = checkLayout(book.sheets);
   if (!layout.ok) return stop(layout.failure, layout.problems);
-  const families = planFamilies(layout.tables, mapped.mapping);
+  const families = planFamilies(layout.tables, mapped.mapping, fingerprintKey);
   if (!families.ok) return stop(families.failure, families.problems);
   return { ok: true, tables: layout.tables, mapping: mapped.mapping, families: families.families };
 }
@@ -392,17 +426,30 @@ async function guardedConnection(dependencies: RunnerDependencies): Promise<Conn
   return connection!;
 }
 
-async function loadInto(connection: Connection, inputs: Inputs): Promise<RunReport> {
+async function loadInto(
+  connection: Connection,
+  inputs: Inputs,
+  checkValue: string,
+): Promise<RunReport> {
   const community = await onlyCommunity(connection);
-  return community === undefined
-    ? stoppedReport("community_not_single")
-    : loadAll(createLoader(connection, community), inputs);
+  if (community === undefined) return stoppedReport("community_not_single");
+  const loader = createLoader(connection, community, checkValue);
+  // W1 step 3 (BR2.1): a different key stops the run before anything is written, not even the run record.
+  try {
+    keyChecked(await loader.checkKey());
+  } catch (error) {
+    return stoppedReport(failureCode(error));
+  }
+  return loadAll(loader, inputs);
 }
 
 async function report(dependencies: RunnerDependencies): Promise<RunReport> {
   const paths = parsePaths(dependencies.args);
   if (!paths) return stoppedReport("usage_invalid");
-  const inputs = prepare(paths, dependencies);
+  // W1 step 2 (BR1.4): without a usable key nothing goes near the database.
+  const key = (dependencies.fingerprintKey ?? localFingerprintKey)();
+  if (!key.ok) return stoppedReport("fingerprint_key_invalid");
+  const inputs = prepare(paths, dependencies, key.key);
   if (!inputs.ok) return stoppedReport(inputs.failure, inputs.problems);
   let connection: Connection;
   try {
@@ -414,7 +461,7 @@ async function report(dependencies: RunnerDependencies): Promise<RunReport> {
     );
   }
   try {
-    return await loadInto(connection, inputs);
+    return await loadInto(connection, inputs, keyCheckValue(key.key));
   } finally {
     await connection.end().catch(() => undefined);
   }

@@ -6,7 +6,11 @@ import type {
   RemovalSubjectModel,
 } from "../../../src/application/index.ts";
 import { formatShortDay } from "../../../src/application/rota-format.ts";
-import { REMOVAL_FLAGGED_KIND_LABELS, REMOVAL_TEXTS } from "../../../src/data/copy.ts";
+import {
+  ERASURE_TEXTS,
+  REMOVAL_FLAGGED_KIND_LABELS,
+  REMOVAL_TEXTS,
+} from "../../../src/data/copy.ts";
 import { AsyncStatePanel } from "./AsyncStatePanel.tsx";
 
 /** What the address of a result page may carry: flags and group ids, never a name (see `app/admin/_lib/removal.ts`). */
@@ -20,6 +24,12 @@ const WORDS = {
 /** The group ids the address names; the page reads which of them still have no coordinator. */
 export const namedGroups = (query: RemovalResultQuery): readonly string[] =>
   query.csoport === undefined ? [] : [query.csoport].flat();
+
+/** How many sign-in addresses the removal could not erase yet (data safety U2, BR5.7); anything else reads as none. */
+export function pendingErasures(query: RemovalResultQuery): number {
+  const value = query.torles;
+  return typeof value === "string" && /^[1-9]\d{0,3}$/.test(value) ? Number(value) : 0;
+}
 
 /**
  * What a removal left to handle (U14, W7): shown right after the removal and again from the archived family. The
@@ -69,6 +79,15 @@ export function RemovalResult({
                 data-testid="admin-removal-sign-out-warning"
               >
                 {REMOVAL_TEXTS.signOutWarning}
+              </p>
+            )}
+            {justRemoved && pendingErasures(query) > 0 && (
+              <p
+                className="admin-action-state admin-action-state-conflict"
+                role="alert"
+                data-testid="admin-removal-erasure-warning"
+              >
+                {ERASURE_TEXTS.pendingNotice(pendingErasures(query))}
               </p>
             )}
             <section data-testid="admin-removal-flagged">

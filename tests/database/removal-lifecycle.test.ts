@@ -55,6 +55,7 @@ import {
   TODO_OF_FAMILY,
   waitUntilBlocked,
 } from "./removal-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /**
  * The later delete or anonymise of a family that left (U14, W4; BR206.1 to BR206.4; AC3.6.6; NFR1.5, NFR4.1 to
@@ -205,6 +206,9 @@ const REMOVED_BY_THE_RUN = [
   "parent_profiles.parent_id",
   "parents.family_id",
   "reminder_recipients.family_id",
+  // Data safety U2 (BR5.1): the kept links go on both outcomes.
+  "removed_member_accounts.family_id",
+  "removed_member_accounts.parent_id",
   "return_watches.parent_id",
 ];
 
@@ -228,10 +232,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
       key: string = nextKey("later"),
       version?: number,
     ): Promise<Result> =>
-      callFunction(db, schema, account, "lifecycle_run($1, $2, $3, true)", [
+      callFunction(db, schema, account, "lifecycle_run($1, $2, $3, true, $4, $5)", [
         key,
         family,
         version ?? (await familyVersion(db, family)),
+        ...RUN_KEY_VALUES,
       ]);
     const waited = (family: string) =>
       db.query("update families set archived_at = now() - interval '40 days' where id = $1", [
@@ -282,6 +287,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.deepEqual(Object.keys(result).sort(), [
         "audit_event_id",
         "code",
+        // Data safety U2 (BR5.1): the erasure list, ids only.
+        "erasures",
         "outcome",
         "reference",
         "state",
@@ -297,14 +304,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
         [],
         "the removal had finished every step",
       );
-      const left = Object.entries(await snapshot(db, schema))
-        // A deactivated account keeps its e-mail: the one documented exception (BR35.2).
-        .filter(([table]) => table !== "accounts")
-        .flatMap(([table, rows]) =>
-          [...stored, "saját"]
-            .filter((value) => rows.includes(value))
-            .map((value) => `${table}: ${value}`),
-        );
+      // Data safety U2 (BR5.1): no exception any more; the erased accounts hold only a placeholder address.
+      const left = Object.entries(await snapshot(db, schema)).flatMap(([table, rows]) =>
+        [...stored, "saját"]
+          .filter((value) => rows.includes(value))
+          .map((value) => `${table}: ${value}`),
+      );
       assert.deepEqual(left, []);
       const event = (await auditEvents(db)).find(
         (entry) => entry.action === "lifecycle.anonymize",
@@ -489,15 +494,15 @@ for (const schema of DIRECTORY_SCHEMAS) {
             holder,
             schema,
             SUPER_ADMIN,
-            "lifecycle_run($1, $2, $3, true)",
-            [nextKey("two"), family, version],
+            "lifecycle_run($1, $2, $3, true, $4, $5)",
+            [nextKey("two"), family, version, ...RUN_KEY_VALUES],
           );
           const second = callFunction(
             other,
             schema,
             SUPER_ADMIN,
-            "lifecycle_run($1, $2, $3, true)",
-            [nextKey("two"), family, version],
+            "lifecycle_run($1, $2, $3, true, $4, $5)",
+            [nextKey("two"), family, version, ...RUN_KEY_VALUES],
           );
           await waitUntilBlocked(db, other);
           await holder.query("commit");

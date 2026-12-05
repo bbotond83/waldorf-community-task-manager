@@ -4,6 +4,11 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import {
+  FINGERPRINT_KEY_SETTING,
+  keyCheckValue,
+  readFingerprintKey,
+} from "../../src/data/family-fingerprint.ts";
 import { IDENTITY_QUERY } from "../db/local-guard.ts";
 import { FIXTURE_FOLDER, REPOSITORY_ROOT } from "./file-gate.ts";
 import { TABS } from "./layout.ts";
@@ -25,6 +30,8 @@ const SETTINGS = {
   apiUrl: "http://127.0.0.1:54321",
 };
 const SECRET = "Kitalált Titok";
+/** An invented fingerprint key for tests only; never a real one. */
+const TEST_KEY_HEX = "0123456789abcdef".repeat(4);
 const WORKBOOK = join(REPOSITORY_ROOT, FIXTURE_FOLDER, "workbook.xlsx");
 const MAPPING = join(REPOSITORY_ROOT, FIXTURE_FOLDER, "mapping.json");
 const ARGS = ["--workbook", WORKBOOK, "--mapping", MAPPING];
@@ -75,10 +82,13 @@ interface Fake {
   readonly respond?: (name: string, values: readonly unknown[], call: number) => unknown;
   readonly lostAfterError?: boolean;
   readonly communityFails?: boolean;
+  /** The key check's answer (data safety U2); success when not given. */
+  readonly keyCheck?: Answer;
 }
 
 function fakeDatabase(fake: Fake = {}) {
   const calls: { name: string; sql: string; values: readonly unknown[] }[] = [];
+  const keyChecks: { name: string; sql: string; values: readonly unknown[] }[] = [];
   const state = { ended: 0, connected: 0, lost: false };
   const connection: Connection = {
     async query(sql, values = []) {
@@ -98,6 +108,11 @@ function fakeDatabase(fake: Fake = {}) {
         return rows(Array.from({ length: fake.communities ?? 1 }, (_, id) => ({ id: `o${id}` })));
       }
       const name = /^select (\w+)\(/.exec(sql)![1]!;
+      // The key check is kept apart, so the load calls keep their numbers.
+      if (name === "migration_load_key_check") {
+        keyChecks.push({ name, sql, values });
+        return rows([{ result: fake.keyCheck ?? answer({ reference: null }) }]);
+      }
       calls.push({ name, sql, values });
       try {
         return rows([{ result: (fake.respond ?? firstLoad)(name, values, calls.length) }]);
@@ -115,7 +130,7 @@ function fakeDatabase(fake: Fake = {}) {
     state.connected += 1;
     return connection;
   };
-  return { calls, state, connect };
+  return { calls, keyChecks, state, connect };
 }
 
 async function runWith(fake: Fake = {}, change: Partial<RunnerDependencies> = {}) {
@@ -126,10 +141,12 @@ async function runWith(fake: Fake = {}, change: Partial<RunnerDependencies> = {}
     write: (line) => lines.push(line),
     settings: () => SETTINGS,
     connect: database.connect,
+    fingerprintKey: () => readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: TEST_KEY_HEX }),
     ...change,
   });
   const output = lines.join("\n");
   assert.equal(output.includes(SECRET), false);
+  assert.equal(output.includes(TEST_KEY_HEX), false, "the key never reaches the report");
   return { code, lines, output, ...database };
 }
 
@@ -408,6 +425,71 @@ describe("a run that must write nothing", () => {
       },
     );
     assert.deepEqual(settings.lines, stopped("unexpected_error"));
+  });
+
+  it("stops without a usable fingerprint key before it connects (data safety U2, BR1.4)", async () => {
+    for (const value of [undefined, "", "abc", `${TEST_KEY_HEX}0`, "g".repeat(64)]) {
+      const result = await runWith(
+        {},
+        { fingerprintKey: () => readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: value }) },
+      );
+      assert.deepEqual(result.lines, stopped("fingerprint_key_invalid"));
+      assert.equal(result.state.connected, 0);
+      assert.deepEqual(result.calls, []);
+    }
+  });
+
+  it("stops before any write when the database recorded another key (BR2.1)", async () => {
+    const result = await runWith({
+      keyCheck: answer({ state: "conflict", reference: null, code: "FINGERPRINT_KEY_MISMATCH" }),
+    });
+    assert.deepEqual(result.lines, stopped("fingerprint_key_invalid"));
+    assert.equal(result.keyChecks.length, 1);
+    assert.deepEqual(result.calls, [], "no family, to-do, book or run record");
+    const odd = await runWith({ keyCheck: answer({ state: "denied", reference: null }) });
+    assert.deepEqual(odd.lines, stopped("database_failed"));
+    assert.deepEqual(odd.calls, []);
+    assert.equal(result.code, 1);
+    assert.equal(result.state.ended, 1);
+  });
+
+  it("sends only the key's check value, with the key check and with every family (BR1.3)", async () => {
+    const result = await runWith();
+    const key = readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: TEST_KEY_HEX });
+    assert.ok(key.ok);
+    const checkValue = keyCheckValue(key.key);
+    assert.equal(result.keyChecks.length, 1, "once, before the first family");
+    assert.deepEqual(result.keyChecks[0]!.values, [checkValue]);
+    const families = result.calls.filter((call) => call.name === "migration_load_family");
+    assert.ok(families.length > 0);
+    for (const call of families) {
+      assert.equal(call.values[3], checkValue);
+      assert.match(String(call.values[0]), /^u15:family:[0-9a-f]{64}$/);
+    }
+    const sent = JSON.stringify(result.calls.map((call) => call.values));
+    assert.equal(sent.includes(TEST_KEY_HEX), false, "the key itself never reaches the database");
+  });
+});
+
+describe("a family that an earlier removal blocked (data safety U2, BR2.4)", () => {
+  it("reports it by row with the fixed Hungarian explanation and loads the rest", async () => {
+    let blocked = 0;
+    const result = await runWith({
+      respond: (name, values) => {
+        if (name === "migration_load_family" && blocked === 0) {
+          blocked += 1;
+          return answer({ state: "conflict", reference: null, code: "family_blocked" });
+        }
+        return firstLoad(name, values);
+      },
+    });
+    const line = result.lines.find((text) => text.includes("family_blocked"));
+    assert.ok(line, "a report row for the blocked family");
+    assert.match(line, /^families rows \d+(, \d+)*: family_blocked \(egy korábbi eltávolítás/);
+    assert.match(result.lines[0]!, /^families: read 5, loaded 3, .* refused 2$/);
+    assert.equal(FIXTURE_VALUES.test(result.output), false, "no name of the blocked family");
+    assert.equal(result.lines.at(-1), "run record: written");
+    assert.equal(result.code, 1);
   });
 });
 

@@ -536,3 +536,171 @@ describe("accepting an invitation (W5; BR2.4, BR2.11, NFR6.2)", () => {
     assert.equal(ACCOUNT_ID.length, 36);
   });
 });
+
+describe("accepting with a restored member's kept account (data safety U2; BR4.4, BR4.5, R6, S5)", () => {
+  const KEPT = "66666666-6666-4666-8666-666666666666";
+  const ERASURE = "77777777-7777-4777-8777-777777777777";
+  const input = { token: TOKEN, password: "password-1x", idempotencyKey: "accept-key" };
+  const reservedFor = (code: string, extra: Record<string, unknown> = {}) =>
+    envelope("success", code, INVITATION_ID, {
+      email: "member@example.test",
+      orphan_user_id: null,
+      reuse_user_id: KEPT,
+      reserved_at: code === "reserved" ? "2026-12-05T10:00:00.123456+00:00" : null,
+      ...extra,
+    });
+  const released = () => envelope("success", "released");
+
+  it("accepts first, then sets the new password and lifts the ban, and never creates or deletes a user", async () => {
+    const { deps, admin, events } = invitationDeps({
+      handlers: {
+        invitation_reserve: () => reservedFor("reserved"),
+        invitation_accept: () => envelope("success", null, KEPT),
+      },
+    });
+    const result = await acceptInvitation(input, deps);
+    assert.equal(result.state === "success" && result.data.accountId, KEPT);
+    assert.deepEqual(names(admin.calls), [
+      "invitation_reserve",
+      "invitation_accept",
+      "setPassword",
+      "setBan",
+    ]);
+    assert.deepEqual(admin.calls[1]!.args, [
+      { p_idempotency_key: "accept-key", p_invitation_id: INVITATION_ID, p_account_id: KEPT },
+    ]);
+    assert.deepEqual(admin.calls[2]!.args, [KEPT, "password-1x"]);
+    assert.deepEqual(admin.calls[3]!.args, [KEPT, false]);
+    assert.deepEqual(
+      events.events.map((entry) => entry.event),
+      ["invitation_accepted"],
+    );
+  });
+
+  for (const [step, users] of [
+    ["setPassword", { setPassword: async () => unavailable }],
+    ["setBan", { setBan: async () => unavailable }],
+  ] as const) {
+    it(`a ${step} failure after the commit keeps the ban, answers retryable and deletes nothing`, async () => {
+      const { deps, admin, events } = invitationDeps({
+        handlers: {
+          invitation_reserve: () => reservedFor("reserved"),
+          invitation_accept: () => envelope("success", null, KEPT),
+          invitation_release: released,
+        },
+        users,
+      });
+      const result = await acceptInvitation(input, deps);
+      assert.equal(result.state, "dependency-failure-retryable");
+      assert.equal(names(admin.calls).includes("deleteUser"), false);
+      assert.equal(names(admin.calls).includes("invitation_release"), false);
+      assert.equal(
+        admin.calls.some((call) => call.name === "setBan" && call.args[1] === false) &&
+          step === "setPassword",
+        false,
+        "the ban is never lifted before the password is set",
+      );
+      assert.ok(events.events.some((entry) => entry.event === "follow_up_failed"));
+    });
+  }
+
+  it("a repeat finds the acceptance committed and repeats only the two steps, with no reservation to free", async () => {
+    const { deps, admin } = invitationDeps({
+      handlers: {
+        invitation_reserve: () => reservedFor("reuse_repeat"),
+        invitation_accept: () => envelope("success", "already_accepted", KEPT),
+      },
+    });
+    const result = await acceptInvitation(input, deps);
+    assert.equal(result.state, "success");
+    assert.deepEqual(names(admin.calls), [
+      "invitation_reserve",
+      "invitation_accept",
+      "setPassword",
+      "setBan",
+    ]);
+  });
+
+  it("a refused or unanswered acceptance frees this submit's reservation and changes no sign-in user", async () => {
+    const refused = invitationDeps({
+      handlers: {
+        invitation_reserve: () => reservedFor("reserved"),
+        invitation_accept: () => envelope("conflict", "TARGET_INVALID"),
+        invitation_release: released,
+      },
+    });
+    const answer = await acceptInvitation(input, refused.deps);
+    assert.deepEqual([answer.state, answer.code], ["denied", INVITATION_NOT_VALID]);
+    assert.deepEqual(names(refused.admin.calls), [
+      "invitation_reserve",
+      "invitation_accept",
+      "invitation_release",
+    ]);
+    const lost = invitationDeps({
+      handlers: {
+        invitation_reserve: () => reservedFor("reuse_repeat"),
+        invitation_accept: () => unavailable,
+      },
+    });
+    assert.equal((await acceptInvitation(input, lost.deps)).state, "dependency-failure-retryable");
+    assert.deepEqual(names(lost.admin.calls), ["invitation_reserve", "invitation_accept"]);
+  });
+
+  it("a password the service refuses after the commit asks for another one", async () => {
+    const { deps } = invitationDeps({
+      handlers: {
+        invitation_reserve: () => reservedFor("reserved"),
+        invitation_accept: () => envelope("success", null, KEPT),
+      },
+      users: { setPassword: async () => rejected("weak_password", 422) },
+    });
+    const result = await acceptInvitation(input, deps);
+    assert.deepEqual([result.state, result.code], ["validation", PASSWORD_RULE]);
+  });
+
+  it("an acceptance at a different address runs the erasure of the old account after the commit", async () => {
+    const { deps, admin } = invitationDeps({
+      handlers: {
+        invitation_reserve: () =>
+          envelope("success", "reserved", INVITATION_ID, {
+            email: "uj@example.test",
+            orphan_user_id: null,
+            reuse_user_id: null,
+            reserved_at: "2026-12-05T10:00:00.123456+00:00",
+          }),
+        invitation_accept: () =>
+          envelope("success", null, USER_ID, {
+            erasures: [{ erasure_id: ERASURE, user_id: KEPT }],
+          }),
+      },
+      users: { createUser: async () => ok({ id: USER_ID }) },
+    });
+    const result = await acceptInvitation(input, deps);
+    assert.equal(result.state === "success" && result.data.accountId, USER_ID);
+    assert.deepEqual(names(admin.calls), [
+      "invitation_reserve",
+      "createUser",
+      "invitation_accept",
+      "deleteUser",
+      "erasure_done",
+    ]);
+    assert.deepEqual(admin.calls[3]!.args, [KEPT]);
+  });
+
+  it("the new-user path is unchanged when the answer lists no erasure", async () => {
+    const { deps, admin } = invitationDeps({
+      handlers: {
+        invitation_reserve: () =>
+          envelope("success", "reserved", INVITATION_ID, {
+            email: "uj@example.test",
+            orphan_user_id: null,
+            reserved_at: "2026-12-05T10:00:00.123456+00:00",
+          }),
+        invitation_accept: () => envelope("success", null, USER_ID),
+      },
+      users: { createUser: async () => ok({ id: USER_ID }) },
+    });
+    assert.equal((await acceptInvitation(input, deps)).state, "success");
+    assert.deepEqual(names(admin.calls), ["invitation_reserve", "createUser", "invitation_accept"]);
+  });
+});

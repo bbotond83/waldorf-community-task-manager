@@ -6,6 +6,7 @@ import { endRemovedParentSignIn } from "../../../src/identity/accounts.ts";
 import { getIdentityRuntime } from "../../../src/identity/runtime.ts";
 import type { AdminActionState } from "../actions.ts";
 import { mapApplicationResult } from "./action-state.ts";
+import { runPendingErasures, withErasureNotice } from "./erasures.ts";
 
 /**
  * What the two removal actions (a parent, a family) share. The server log holds codes and ids only, never a name or a
@@ -36,11 +37,18 @@ async function endSignIns(accountIds: readonly string[]): Promise<boolean> {
 
 /**
  * The result page's address with what only this answer knows: that the removal just happened, whether a sign-out
- * failed and which groups lost their coordinator. Flags and group ids only, never a name (NFR4.5).
+ * failed, how many sign-in addresses are not erased yet and which groups lost their coordinator. Flags, a count and
+ * group ids only, never a name or an address (NFR4.5).
  */
-function resultAddress(path: string, report: RemovalReportModel, ended: boolean): string {
+function resultAddress(
+  path: string,
+  report: RemovalReportModel,
+  ended: boolean,
+  pendingErasures: number,
+): string {
   const query = new URLSearchParams({ allapot: "eltavolitva" });
   if (!ended) query.set("kijelentkezes", "sikertelen");
+  if (pendingErasures > 0) query.set("torles", String(pendingErasures));
   for (const group of report.groupsLeftWithoutCoordinator) query.append("csoport", group.groupId);
   return `${path}?${query.toString()}`;
 }
@@ -53,11 +61,16 @@ export async function removalSucceeded(
   resultPath: string | undefined,
 ): Promise<AdminActionState> {
   const ended = await endSignIns(report.endedAccountIds);
+  // Data safety U2 (BR5.1, BR5.3): a parent removed alone loses the sign-in user too, after the sign-out.
+  const erasures = await runPendingErasures(report.erasures);
+  const done = ended ? message : `${message} ${REMOVAL_TEXTS.signOutWarning}`;
   return {
     state: "success",
-    message: ended ? message : `${message} ${REMOVAL_TEXTS.signOutWarning}`,
+    message: withErasureNotice(done, erasures),
     code: ended ? code : SIGN_OUT_PENDING,
-    ...(resultPath ? { resultPath: resultAddress(resultPath, report, ended) } : {}),
+    ...(resultPath
+      ? { resultPath: resultAddress(resultPath, report, ended, erasures.pending) }
+      : {}),
   };
 }
 

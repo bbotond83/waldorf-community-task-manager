@@ -17,6 +17,7 @@ import {
 } from "./directory-support.ts";
 import { NOTIFICATION_SCHEMAS } from "./notifications-support.ts";
 import { ensureAccount, failureOf, openDatabase, sessionIdFor } from "./stack-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 const ACCOUNT_A = "bbbbbbbb-0000-4000-8000-000000000051";
 const ACCOUNT_B = "bbbbbbbb-0000-4000-8000-000000000053";
@@ -304,8 +305,8 @@ for (const schema of NOTIFICATION_SCHEMAS) {
         const lifecycle = settle(
           as(
             SUPER_ADMIN,
-            "lifecycle_run($1, $2, $3, true)",
-            [nextKey("lc"), FAMILY_A, await familyVersion(FAMILY_A)],
+            "lifecycle_run($1, $2, $3, true, $4, $5)",
+            [nextKey("lc"), FAMILY_A, await familyVersion(FAMILY_A), ...RUN_KEY_VALUES],
             connections[0]!,
           ),
         );

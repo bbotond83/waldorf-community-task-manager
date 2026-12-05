@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type pg from "pg";
 import { ORGANIZATION, SUPER_ADMIN } from "./directory-support.ts";
+import { asFamilySourceKey, TEST_CHECK_VALUE } from "./fingerprint-support.ts";
 import { asServiceRole, callAs } from "./identity-support.ts";
 import { familyVersion, parentVersion, type Result, waitUntilBlocked } from "./removal-support.ts";
 import { asActor, failureOf } from "./stack-support.ts";
@@ -20,14 +21,38 @@ export function loadAs(
   name: LoadFunction,
   source: string | null,
   payload: unknown,
-  { actor = asServiceRole, organization = ORGANIZATION as string | null } = {},
+  {
+    actor = asServiceRole,
+    organization = ORGANIZATION as string | null,
+    checkValue = TEST_CHECK_VALUE as string | null,
+  } = {},
 ): Promise<Result> {
+  // U2: the family load takes the keyed source key and the key's check value (BR1.4, BR2.2).
+  if (name === "migration_load_family") {
+    return callAs(db, schema, actor, `${name}($1, $2, $3::jsonb, $4)`, [
+      asFamilySourceKey(source),
+      organization,
+      JSON.stringify(payload),
+      checkValue,
+    ]) as Promise<Result>;
+  }
   return callAs(db, schema, actor, `${name}($1, $2, $3::jsonb)`, [
     source,
     organization,
     JSON.stringify(payload),
   ]) as Promise<Result>;
 }
+
+/** The family load's SQL and values for a held or refused call (U2: keyed source key and check value). */
+export const familyLoadCall = (
+  source: string,
+  payload: unknown,
+  organization: string = ORGANIZATION,
+  checkValue: string = TEST_CHECK_VALUE,
+) => ({
+  sql: "migration_load_family($1, $2, $3::jsonb, $4)",
+  values: [asFamilySourceKey(source), organization, JSON.stringify(payload), checkValue],
+});
 
 /** Every signed-in account given, and an anonymous caller, are refused the call by the database's rights. */
 export async function assertServiceOnly(

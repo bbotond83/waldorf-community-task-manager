@@ -30,6 +30,7 @@ import {
   uuid,
 } from "./directory-support.ts";
 import { auditEvents, count } from "./identity-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 type Result = Awaited<ReturnType<typeof callFunction>>;
 type Candidate = {
@@ -57,9 +58,11 @@ const U3_TABLES = [
   "assignments",
   "change_requests",
   "contribution_notes",
-  // U2's table, searched on purpose: the invitations carry the parents' e-mail addresses (R-02, BR35.2). U2's
-  // accounts table is not searched: a deactivated account keeps its e-mail, a documented exception.
+  // U2's table, searched on purpose: the invitations carry the parents' e-mail addresses (R-02, BR35.2).
   "invitations",
+  // Searched too since data safety U2 (BR5.1): the run erases the parents' sign-in addresses, so an erased account
+  // keeps only a placeholder address. The sign-in user itself is deleted by the server after the commit.
+  "accounts",
 ];
 
 /** The personal values of the first family in the seeded world, and the reason text added by the test. */
@@ -121,11 +124,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
       version?: number,
       key = nextKey("lc"),
     ) =>
-      fn(account, "lifecycle_run($1, $2, $3, $4)", [
+      fn(account, "lifecycle_run($1, $2, $3, $4, $5, $6)", [
         key,
         family,
         version ?? (await versionOf(family)),
         confirmed,
+        ...RUN_KEY_VALUES,
       ]);
     const versionOf = async (family: string) =>
       (await db.query("select version from families where id = $1", [family])).rows[0]
@@ -408,49 +412,51 @@ for (const schema of DIRECTORY_SCHEMAS) {
       );
     });
 
-    it("deactivates the parents' sign-in accounts through U2's function and deletes the family's invitations, open ones included", async () => {
+    it("erases the parents' sign-in accounts and deletes the family's invitations, open ones included (data safety U2, BR5.1)", async () => {
       await leave(FAMILY_1, 40);
       await db.query(
         "insert into invitations (email, role, scope_type, scope_id, organization_id, token_hash, created_by_account_id) values ('open@example.test', 'parent', 'family', $1, $2, $3, $4)",
         [FAMILY_1, ORGANIZATION, "a".repeat(64), SUPER_ADMIN],
       );
-      assert.equal((await run(SUPER_ADMIN, FAMILY_1, true)).state, "success");
+      const ran = await run(SUPER_ADMIN, FAMILY_1, true);
+      assert.equal(ran.state, "success");
+      const ids = [PARENT_F1, CO_PARENT_F1, DEACTIVATED, SIGNED_OUT];
       const accounts = (
-        await db.query("select id, status from accounts where id in ($1, $2, $3, $4)", [
-          PARENT_F1,
-          CO_PARENT_F1,
-          DEACTIVATED,
-          SIGNED_OUT,
-        ])
+        await db.query("select id, status, email from accounts where id = any ($1::uuid[])", [ids])
       ).rows;
       assert.equal(accounts.length, 4);
-      assert.ok(
-        accounts.every((row) => row.status === "deactivated"),
-        JSON.stringify(accounts),
+      // Every account is deactivated and holds only the placeholder address; the account row stays for history.
+      for (const row of accounts) {
+        assert.equal(row.status, "deactivated", JSON.stringify(row));
+        assert.equal(row.email, `erased-${row.id}@erased.invalid`);
+      }
+      // One pending erasure per account, with the outcome as the reason, and the answer lists them by id only.
+      assert.equal(
+        await count(
+          db,
+          "sign_in_erasures",
+          `reason = 'family_anonymised' and account_id in ('${ids.join("','")}')`,
+        ),
+        4,
       );
-      // Since U14 the later run repeats the steps, and some of them write their own "removal applied" event.
+      const erasures = (ran as unknown as { erasures: { erasure_id: string; user_id: string }[] })
+        .erasures;
+      assert.deepEqual(erasures.map((entry) => entry.user_id).sort(), [...ids].sort());
+      assert.equal(
+        JSON.stringify(ran).includes("@example.test"),
+        false,
+        "no address in the answer",
+      );
+      // Since U14 the later run repeats the steps, and some of them write their own "removal applied" event. The run no
+      // longer deactivates through the account-status step, so it writes no account event of its own.
       const events = (await auditEvents(db))
         .map((event) => event.action)
         .filter((action) => !/removal.applied$/.test(action))
         .sort();
-      assert.deepEqual(
-        events,
-        ["account.deactivate", "account.deactivate", "account.deactivate", "lifecycle.anonymize"],
-        "three accounts were deactivated; the one that already was needs no event",
-      );
+      assert.deepEqual(events, ["lifecycle.anonymize"]);
       // The open invitation no longer exists, so its link cannot be used (it was only marked revoked before).
       assert.equal(await count(db, "invitations", "email = 'open@example.test'"), 0);
-      // The deactivated accounts keep their e-mail on purpose (U2 deactivates, never deletes): the one
-      // documented exception to "nothing personal remains".
-      assert.equal(
-        await count(
-          db,
-          "accounts",
-          `id = '${PARENT_F1}' and email is not null and status = 'deactivated'`,
-        ),
-        1,
-      );
-      // The deactivated parent can no longer use the session.
+      // The erased parent can no longer use the session.
       refused(await fn(PARENT_F1, "duty_list()"), "denied", "session_inactive");
     });
 
@@ -630,7 +636,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.equal(
         (
           await db.query(
-            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean)', 'execute') as a",
+            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean, text, text)', 'execute') as a",
           )
         ).rows[0].a,
         false,

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { FingerprintKey } from "../../src/data/family-fingerprint.ts";
 import {
   byCodePoint,
   bookKey,
@@ -19,6 +20,8 @@ import {
 } from "./tidy.ts";
 import type { Cell } from "./workbook-reader.ts";
 
+/** An invented fingerprint key for tests only; never a real one. */
+const TEST_KEY = new FingerprintKey(Buffer.from("0123456789abcdef".repeat(4), "hex"));
 const NBSP = String.fromCharCode(0xa0);
 const text = (value: string): Cell => ({ type: "text", value });
 const numberCell = (value: number, shown?: string): Cell => ({
@@ -85,13 +88,19 @@ describe("how values are tidied", () => {
 
 describe("source keys and duplicate rows", () => {
   it("builds each key from the comparison forms of its cells, in a fixed format", () => {
-    assert.equal(familyKey("Kitalált  Málna CSALÁD"), familyKey("kitalált málna család"));
-    assert.match(familyKey("a"), /^u15:family:[0-9a-f]{64}$/);
-    // A fixed expectation, the SHA-256 of ["a"] worked out outside this code: the format must not change after a load.
     assert.equal(
-      familyKey("A"),
-      "u15:family:0eb5b8d6f81bc677da8a08567cc4fa9a06a57e9ec8da85ed73a7f62727996002",
+      familyKey("Kitalált  Málna CSALÁD", TEST_KEY),
+      familyKey("kitalált málna család", TEST_KEY),
     );
+    assert.match(familyKey("a", TEST_KEY), /^u15:family:[0-9a-f]{64}$/);
+    // Data safety U2 (BR1.1): a fixed expectation, the HMAC-SHA256 of "a" under the invented test key, worked out
+    // outside this code. The format must not change after a load.
+    assert.equal(
+      familyKey("A", TEST_KEY),
+      "u15:family:dc5271847da18d18856264e6c2114b892c675a56215a4776d348771c6ff966a7",
+    );
+    const otherKey = new FingerprintKey(Buffer.from("fedcba9876543210".repeat(4), "hex"));
+    assert.notEqual(familyKey("a", otherKey), familyKey("a", TEST_KEY), "another key, another key");
     assert.match(todoKey("téma", "rész", 2), /^u15:todo:[0-9a-f]{64}:2$/);
     assert.match(bookKey("cím", "szerző", 1), /^u15:book:[0-9a-f]{64}:1$/);
     assert.notEqual(todoKey("ab", "c", 1), todoKey("a", "bc", 1), "the cells stay apart");

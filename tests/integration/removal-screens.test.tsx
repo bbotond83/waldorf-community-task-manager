@@ -12,6 +12,7 @@ import type {
   RemovalSubjectModel,
 } from "../../src/application/index.ts";
 import { RemovalForm } from "../../app/admin/_components/RemovalForm.tsx";
+import { RemovalConsequences } from "../../app/admin/_components/RemovalPreview.tsx";
 import { requestWorld, GROUP_DETAIL } from "../support/request-world.ts";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
@@ -148,7 +149,9 @@ describe("the removal confirmations (W1, W2, W6)", () => {
     const summary = text(page, "admin-family-remove-summary");
     for (const sentence of [
       "minden szülő bejelentkezése megszűnik",
-      "törlődnek a névjegyzékből (a lezárt bejelentkezési fiók az e-mail-címet megőrzi)",
+      // Data safety U2 (BR4.6): a member comes back only through a new invitation at their own address.
+      "csak új meghívóval, a saját e-mail-címére léphet be újra",
+      "a bejelentkezési címek a végleges törléskor vagy anonimizáláskor törlődnek",
       "a jövőbeli kézi feladathelyek felszabadulnak",
       "a beosztás és az állatgondozás helyei megmaradnak, és átosztásra várnak",
       "„korábbi család”",
@@ -364,6 +367,10 @@ describe("the family record and the archived family (W2, W5)", () => {
     ]);
     expect(summary.querySelectorAll("li")).toHaveLength(8);
     expect(summary.textContent).toContain("minden szülőnek új meghívó kell");
+    // Data safety U2 (BR4.4, BR4.6): the invitation goes to their own address and gives the same account back.
+    expect(summary.textContent?.replace(/\s+/g, " ")).toContain(
+      "akinek volt fiókja, az elfogadás után ugyanazt a fiókot kapja vissza, új jelszóval",
+    );
     expect(summary.querySelector("a")?.getAttribute("href")).toBe(
       `/admin/nyilvantartasok/${FAMILY}/eltavolitas/eredmeny`,
     );
@@ -377,5 +384,32 @@ describe("the family record and the archived family (W2, W5)", () => {
   ])("adds nothing for %s", async (_label, extra) => {
     record(familyRecord(extra as Partial<AdminItemModel>));
     expect(byId(await archivePage(), "admin-family-restore-summary")).toBeNull();
+  });
+});
+
+describe("how a removed member comes back (data safety U2, BR4.6)", () => {
+  it("the parent invitation panel says a removed member signs in again only through a new invitation at their address", async () => {
+    const { ParentInvitations } = await import("../../app/admin/_components/ParentInvitations.tsx");
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(
+      <ParentInvitations
+        familyId={FAMILY}
+        parents={[
+          { id: PARENT, version: 1, displayName: "Minta Szülő", linked: false, invitation: "none" },
+        ]}
+      />,
+    );
+    const note = host.querySelector('[data-testid="admin-parents-reinvite-note"]')!;
+    expect(note.textContent?.replace(/\s+/g, " ")).toContain(
+      "csak új meghívóval, a saját e-mail-címére léphet be újra",
+    );
+    expect(host.querySelector(".admin-parents-list")).not.toBeNull();
+  });
+
+  it("a parent's removal confirmation says the sign-in address is erased", () => {
+    const host = document.createElement("div");
+    host.innerHTML = renderToStaticMarkup(<RemovalConsequences kind="parent" />);
+    expect(host.textContent).toContain("és a bejelentkezési címe törlődik");
+    expect(host.textContent).not.toContain("megőrzi");
   });
 });

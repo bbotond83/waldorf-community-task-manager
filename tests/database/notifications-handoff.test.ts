@@ -20,6 +20,7 @@ import {
 import { count } from "./identity-support.ts";
 import { NOTIFICATION_SCHEMAS } from "./notifications-support.ts";
 import { ensureAccount, failureOf, openDatabase, sessionIdFor } from "./stack-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 /** Two extra families of the first group, each with sign-in accounts, and two extra tasks: the swap partners. */
 const ACCOUNT_A = "bbbbbbbb-0000-4000-8000-000000000051";
@@ -699,11 +700,12 @@ for (const schema of NOTIFICATION_SCHEMAS) {
       covered.add("lifecycle.run");
       const current = (await db.query("select version from families where id = $1", [FAMILY_A]))
         .rows[0].version as number;
-      const run = await as(SUPER_ADMIN, "lifecycle_run($1, $2, $3, $4)", [
+      const run = await as(SUPER_ADMIN, "lifecycle_run($1, $2, $3, $4, $5, $6)", [
         nextKey("lc"),
         FAMILY_A,
         current,
         true,
+        ...RUN_KEY_VALUES,
       ]);
       assert.deepEqual([run.state, run.outcome], ["success", "anonymized"]);
       for (const parent of [PARENT_A, PARENT_A2]) {
@@ -733,11 +735,12 @@ for (const schema of NOTIFICATION_SCHEMAS) {
       await db.query("update parents set status = 'archived' where family_id = $1", [FAMILY_C]);
       const cVersion = (await db.query("select version from families where id = $1", [FAMILY_C]))
         .rows[0].version as number;
-      const deleted = await as(SUPER_ADMIN, "lifecycle_run($1, $2, $3, $4)", [
+      const deleted = await as(SUPER_ADMIN, "lifecycle_run($1, $2, $3, $4, $5, $6)", [
         nextKey("lc"),
         FAMILY_C,
         cVersion,
         true,
+        ...RUN_KEY_VALUES,
       ]);
       assert.deepEqual([deleted.state, deleted.outcome], ["success", "deleted"]);
       assert.equal((await notices(PARENT_C)).length, 0);

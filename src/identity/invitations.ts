@@ -11,6 +11,7 @@ import type { DatabaseClient } from "../runtime/database/client.ts";
 import type { AdminAccess } from "./admin-client.ts";
 import type { TokenPair } from "./cookies.ts";
 import { generateToken, hashToken, isPlausibleEmail, normalizeEmail } from "./crypto.ts";
+import { erasureTargets, runErasures } from "./erasures.ts";
 import type { EventEmitter } from "./events.ts";
 import type { InvitationMailer } from "./mail.ts";
 import { checkPassword } from "./password.ts";
@@ -229,6 +230,26 @@ export async function acceptInvitation(
       p_reserved_at: reservedAt,
     });
 
+  // Data safety U2 (BR4.4): a restored member gets their own kept account back; no new sign-in user is made.
+  const kept =
+    typeof reservation.fields.reuse_user_id === "string"
+      ? reservation.fields.reuse_user_id
+      : undefined;
+  if (kept) {
+    return acceptWithKeptAccount(
+      {
+        input,
+        invitationId,
+        userId: kept,
+        email,
+        retry,
+        // A repeat finds the acceptance committed: there is no reservation of this submit to free.
+        release: reservation.code === "reuse_repeat" ? undefined : release,
+      },
+      deps,
+    );
+  }
+
   // The sign-in user: reuse a leftover of an earlier failed attempt, or create one tagged with the invitation.
   let userId: string;
   if (orphan) {
@@ -287,11 +308,73 @@ export async function acceptInvitation(
     }
   }
 
+  // Data safety U2 (BR4.5): accepting at a different address erased the member's old account in the same transaction;
+  // its sign-in user is deleted now. A failure leaves it pending for the data protection page, never the acceptance.
+  const replaced = accepted.ok ? erasureTargets(accepted.value.fields.erasures) : [];
+  if (replaced.length) await runErasures(replaced, { admin: deps.admin, events: deps.events });
+
+  return signInAccepted(userId, email, input.password, deps);
+}
+
+async function signInAccepted(
+  userId: string,
+  email: string,
+  password: string,
+  deps: InvitationDeps,
+): Promise<ApplicationResult<AcceptData>> {
   deps.events.emit("invitation_accepted", { account: userId });
-  const session = await deps.service.passwordSignIn(email, input.password);
+  const session = await deps.service.passwordSignIn(email, password);
   if (!session.ok) return success({ accountId: userId });
   return success({
     accountId: userId,
     tokens: { accessToken: session.value.accessToken, refreshToken: session.value.refreshToken },
   });
+}
+
+/**
+ * Accept with the member's kept account (data safety U2; BR4.4, R6, S5). The acceptance commits first; only then is the
+ * new password set and the ban lifted, so the old password never works again. A failure after the commit keeps the ban
+ * and answers retryable: the next submit finds the acceptance committed (`reuse_repeat`, `already_accepted`) and repeats
+ * only the two steps. The kept sign-in user is never deleted here.
+ */
+async function acceptWithKeptAccount(
+  step: Readonly<{
+    input: AcceptInput;
+    invitationId: string;
+    userId: string;
+    email: string;
+    retry: Readonly<{ idempotencyKey: string; action: string }>;
+    release: (() => Promise<unknown>) | undefined;
+  }>,
+  deps: InvitationDeps,
+): Promise<ApplicationResult<AcceptData>> {
+  const { input, userId, retry } = step;
+  const accepted = await deps.admin.callFunction("invitation_accept", {
+    p_idempotency_key: input.idempotencyKey,
+    p_invitation_id: step.invitationId,
+    p_account_id: userId,
+  });
+  if (!accepted.ok || accepted.value.state !== "success") {
+    // Frees this submit's reservation when the acceptance did not commit; a committed one is not affected.
+    await step.release?.();
+    if (
+      accepted.ok &&
+      (accepted.value.state === "validation" || accepted.value.state === "conflict")
+    )
+      return denied(INVITATION_NOT_VALID);
+    return retryableFailure(retry);
+  }
+  const password = await deps.admin.setPassword(userId, input.password);
+  if (!password.ok) {
+    deps.events.emit("follow_up_failed", { account: userId }, "reuse_password");
+    return password.kind === "rejected" && password.code === "weak_password"
+      ? validation({ password: "rejected" }, PASSWORD_RULE)
+      : retryableFailure(retry);
+  }
+  const unbanned = await deps.admin.setBan(userId, false);
+  if (!unbanned.ok) {
+    deps.events.emit("follow_up_failed", { account: userId }, "reuse_unban");
+    return retryableFailure(retry);
+  }
+  return signInAccepted(userId, step.email, input.password, deps);
 }

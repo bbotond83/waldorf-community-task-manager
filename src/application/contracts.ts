@@ -1300,7 +1300,31 @@ export type LifecycleOutcomeModel = Readonly<{
   auditEvidenceId: string;
   /** What the removal steps found when the later run repeated them (U14, BR206.2). */
   steps?: readonly RemovalStepModel[];
+  /** The sign-in users the server deletes after the run (data safety U2, BR5.1, BR5.3). */
+  erasures?: readonly ErasureTargetModel[];
 }>;
+
+/**
+ * One pending erasure of a removed member's sign-in user (data safety U2, BR5.3): ids only. The server deletes the
+ * sign-in user after the database answer and tells the database the outcome.
+ */
+export type ErasureTargetModel = Readonly<{ erasureId: string; userId: string }>;
+
+/** One row of the data protection page's pending erasure list (BR5.7). No address, name or family. */
+export type PendingErasureModel = Readonly<{
+  erasureId: string;
+  reason: "family_anonymised" | "family_deleted" | "parent_removed" | "account_replaced";
+  createdAt: string;
+  attempts: number;
+  lastAttemptAt: string | null;
+  lastFailure: "unavailable" | "rejected" | null;
+  lastStatus: number | null;
+}>;
+
+export type PendingErasureListModel = Readonly<{ items: readonly PendingErasureModel[] }>;
+
+/** The answer of a retry: the sign-in user to delete, or `null` when the erasure is already done (BR5.4). */
+export type ErasureRetryModel = Readonly<{ target: ErasureTargetModel | null }>;
 
 /** The removal of a parent or a family (U14). Ids, counts, codes, titles, dates and group names; no person's name. */
 export type RemovalSubjectModel = Readonly<{ kind: "parent" | "family"; id: string }>;
@@ -1340,6 +1364,8 @@ export type RemovalReportModel = Readonly<{
   steps: readonly RemovalStepModel[];
   /** The accounts whose sign-in the server ends after the commit. */
   endedAccountIds: readonly string[];
+  /** The sign-in users the server deletes after the commit (data safety U2: a parent removed alone, BR5.1). */
+  erasures?: readonly ErasureTargetModel[];
   groupsLeftWithoutCoordinator: readonly CoordinatorGroupModel[];
   auditEvidenceId: string;
 }>;

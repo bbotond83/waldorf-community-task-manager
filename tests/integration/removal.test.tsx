@@ -233,3 +233,177 @@ describe("a removal that did not happen (NFR4.5)", () => {
     expect(logged).not.toHaveBeenCalled();
   });
 });
+
+describe("erasing removed members' sign-in users after the answer (data safety U2, BR5.3, BR5.4)", () => {
+  const ERASURE_A = "eeeeeeee-0000-4000-8000-00000000000a";
+  const ERASURE_B = "eeeeeeee-0000-4000-8000-00000000000b";
+  const PENDING_ONE =
+    "1 bejelentkezési cím törlése még nem sikerült; ezek az Adatvédelem oldalon újrapróbálhatók.";
+
+  /** Deleting the listed users fails as unavailable; every other call succeeds. */
+  function installErasing(failing: readonly string[] = []) {
+    const admin: FakeAdmin = fakeAdmin(
+      { sessions_remove: () => envelope("success", "ok") },
+      { deleteUser: async (id) => (failing.includes(id) ? unavailable : ok(null)) },
+    );
+    const events = recordingEvents();
+    identity.runtime = { admin, events };
+    return { admin, events };
+  }
+  const deletedIds = (admin: FakeAdmin) =>
+    admin.calls.filter((call) => call.name === "deleteUser").map((call) => call.args[0]);
+  const answered = (admin: FakeAdmin) =>
+    admin.calls
+      .filter((call) => call.name.startsWith("erasure_"))
+      .map((call) => [call.name, (call.args[0] as { p_erasure_id: string }).p_erasure_id]);
+  const parentErasing = (erasures: readonly { erasureId: string; userId: string }[]) => {
+    const removed = removedParent(PARENT, [ACCOUNT_A]);
+    requestWorld.ports.directory.removeAnswer = {
+      state: "success",
+      data: { ...removed, removal: { ...removed.removal, erasures } },
+    };
+  };
+  const runLifecycle = async () =>
+    (await import("../../app/admin/advanced-actions.ts")).runLifecycleAction(
+      { state: "initial" },
+      form({ familyId: FAMILY, expectedVersion: "3", idempotencyKey: KEY, confirmed: "yes" }),
+    );
+  const retry = async () =>
+    (await import("../../app/admin/advanced-actions.ts")).retryErasureAction(
+      { state: "initial" },
+      form({ erasureId: ERASURE_A, idempotencyKey: `erasure-${ERASURE_A}-0` }),
+    );
+
+  it("deletes the sign-in user of a parent removed alone, after the sign-out, and says only that it succeeded", async () => {
+    const harness = installErasing();
+    parentErasing([{ erasureId: ERASURE_A, userId: ACCOUNT_A }]);
+    const result = await removeParent();
+    expect(result.message).toBe("A szülő eltávolítva.");
+    expect(result.resultPath).not.toContain("torles");
+    expect(harness.admin.calls.map((call) => call.name)).toEqual([
+      "setBan",
+      "sessions_remove",
+      "deleteUser",
+      "erasure_done",
+    ]);
+    expect(answered(harness.admin)).toEqual([["erasure_done", ERASURE_A]]);
+  });
+
+  it("says how many addresses are not erased yet and that they are on the data protection page", async () => {
+    const harness = installErasing([ACCOUNT_A]);
+    parentErasing([{ erasureId: ERASURE_A, userId: ACCOUNT_A }]);
+    const result = await removeParent();
+    expect(result).toMatchObject({
+      state: "success",
+      message: `A szülő eltávolítva. ${PENDING_ONE}`,
+    });
+    expect(result.resultPath).toContain("&torles=1");
+    expect(answered(harness.admin)).toEqual([["erasure_failed", ERASURE_A]]);
+    expect(JSON.stringify(result)).not.toContain("@");
+  });
+
+  it("keeps every erasure pending when the sign-in service cannot be set up, and logs a code and a count only", async () => {
+    installErasing();
+    identity.throwRuntime = true;
+    const removed = removedParent(PARENT, []);
+    requestWorld.ports.directory.removeAnswer = {
+      state: "success",
+      data: {
+        ...removed,
+        removal: {
+          ...removed.removal,
+          erasures: [
+            { erasureId: ERASURE_A, userId: ACCOUNT_A },
+            { erasureId: ERASURE_B, userId: ACCOUNT_B },
+          ],
+        },
+      },
+    };
+    const result = await removeParent();
+    expect(result.message).toContain("2 bejelentkezési cím törlése még nem sikerült");
+    expect(logged.mock.calls).toEqual([
+      ["erasure run failed", { code: "ERASURE_RUN_FAILED", count: 2 }],
+    ]);
+  });
+
+  it("deletes the sign-in users of a run and adds the pending count to its success message", async () => {
+    const harness = installErasing([ACCOUNT_B]);
+    vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({
+      state: "success",
+      data: {
+        familyId: FAMILY,
+        state: "anonymized",
+        auditEvidenceId: "audit-run",
+        erasures: [
+          { erasureId: ERASURE_A, userId: ACCOUNT_A },
+          { erasureId: ERASURE_B, userId: ACCOUNT_B },
+        ],
+      },
+    } as never);
+    const result = await runLifecycle();
+    expect(result).toMatchObject({
+      state: "success",
+      message: `Az adat-életciklus művelet atomikusan lezárult. ${PENDING_ONE}`,
+    });
+    expect(deletedIds(harness.admin)).toEqual([ACCOUNT_A, ACCOUNT_B]);
+  });
+
+  it("deletes nothing when the run did not happen", async () => {
+    const harness = installErasing();
+    vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({
+      state: "conflict",
+      code: "LIFECYCLE_BLOCKED",
+    } as never);
+    expect(await runLifecycle()).toMatchObject({ state: "conflict" });
+    expect(harness.admin.calls).toEqual([]);
+  });
+
+  it("a retry answers erased once the sign-in user is deleted", async () => {
+    const harness = installErasing();
+    const execute = vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({
+      state: "success",
+      data: { target: { erasureId: ERASURE_A, userId: ACCOUNT_A } },
+    } as never);
+    expect(await retry()).toEqual({
+      state: "success",
+      code: "ERASURE_DONE",
+      message: "A bejelentkezési cím törölve.",
+    });
+    expect(execute.mock.calls[0]![0]).toMatchObject({
+      operation: "lifecycle.retry",
+      payload: { id: ERASURE_A },
+    });
+    expect(answered(harness.admin)).toEqual([["erasure_done", ERASURE_A]]);
+  });
+
+  it("a retry answers still pending when the deletion fails again", async () => {
+    const harness = installErasing([ACCOUNT_A]);
+    vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({
+      state: "success",
+      data: { target: { erasureId: ERASURE_A, userId: ACCOUNT_A } },
+    } as never);
+    expect(await retry()).toEqual({
+      state: "conflict",
+      code: "ERASURE_PENDING",
+      message: "A bejelentkezési cím törlése most sem sikerült; később újrapróbálható.",
+    });
+    expect(answered(harness.admin)).toEqual([["erasure_failed", ERASURE_A]]);
+  });
+
+  it("a retry of an erasure that is already done answers erased and calls nothing", async () => {
+    const harness = installErasing();
+    vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({
+      state: "success",
+      data: { target: null },
+    } as never);
+    expect(await retry()).toMatchObject({ state: "success", code: "ERASURE_DONE" });
+    expect(harness.admin.calls).toEqual([]);
+  });
+
+  it("a refused retry deletes nothing", async () => {
+    const harness = installErasing();
+    vi.spyOn(requestWorld.ports.admin, "execute").mockResolvedValue({ state: "denied" } as never);
+    expect(await retry()).toMatchObject({ state: "denied" });
+    expect(harness.admin.calls).toEqual([]);
+  });
+});

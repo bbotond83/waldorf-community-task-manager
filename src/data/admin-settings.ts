@@ -14,6 +14,12 @@ import {
   ORGANIZATION_SCOPE_LABEL,
   RECIPIENT_OPTIONS,
 } from "./copy.ts";
+import {
+  familyFingerprint,
+  type FingerprintKeyResult,
+  keyCheckValue,
+} from "./family-fingerprint.ts";
+import { toErasureTargets } from "./erasures.ts";
 import type { DataGateway } from "./gateway.ts";
 import { payloadFlag, payloadNumber, payloadText, type Payload } from "./payload.ts";
 import { toRemovalSteps } from "./removal.ts";
@@ -171,14 +177,41 @@ export async function listLifecycle(
   );
 }
 
-/** lifecycle.run: `id` is the family, `confirmed` is the screen's "yes". */
+/**
+ * The archived family's current name, as the lifecycle list shows it to this caller. The fingerprint is made from this
+ * server-side value, never from a form field. A caller without reach is denied; a family the list no longer shows has
+ * changed since the screen was drawn.
+ */
+async function candidateName(
+  gateway: DataGateway,
+  id: string,
+): Promise<{ name: string } | DomainOutcome<LifecycleOutcomeModel>> {
+  const listed = await listLifecycle(gateway, {});
+  if (listed.state === "denied") return listed;
+  const found =
+    listed.state === "success"
+      ? listed.data.candidates.find((candidate) => candidate.id === id)
+      : undefined;
+  return found ? { name: found.label } : { state: "invalidated", code: "LIFECYCLE_STALE" };
+}
+
+/**
+ * lifecycle.run: `id` is the family, `confirmed` is the screen's "yes". Data safety U2 (BR3.1, BR3.2; W5 step 1): the
+ * server reads the fingerprint key first; without a usable key nothing is called. It sends the key's check value and the
+ * fingerprint of the family's current name, never the key or the name.
+ */
 export async function runLifecycle(
   gateway: DataGateway,
   call: SettingsCall,
+  readKey: () => FingerprintKeyResult,
 ): Promise<DomainOutcome<LifecycleOutcomeModel>> {
   const { payload } = call;
   const id = payloadText(payload, "id") ?? "";
   if (!isUuid(id)) return { state: "denied" };
+  const fingerprintKey = readKey();
+  if (!fingerprintKey.ok) return { state: "conflict", code: fingerprintKey.code };
+  const candidate = await candidateName(gateway, id);
+  if (!("name" in candidate)) return candidate;
   const key = call.idempotencyKey ?? NO_KEY;
   const envelope = await gateway.call(
     "lifecycle_run",
@@ -187,16 +220,21 @@ export async function runLifecycle(
       p_family_id: id,
       p_expected_version: payloadNumber(payload, "expectedVersion") ?? null,
       p_confirmed: payloadFlag(payload, "confirmed") ?? false,
+      p_check_value: keyCheckValue(fingerprintKey.key),
+      p_current_fingerprint: familyFingerprint(fingerprintKey.key, candidate.name),
     },
     key,
   );
   return toOutcome(envelope, (result) => {
     const state = result.outcome === "deleted" ? "deleted" : "anonymized";
+    // Data safety U2 (BR5.1, BR5.3): the sign-in users of the family's parents, deleted by the server after this answer.
+    const erasures = toErasureTargets(result.erasures);
     return Object.freeze({
       familyId: id,
       state,
       auditEvidenceId: optionalText(result, "audit_event_id") ?? "",
       steps: toRemovalSteps(result.steps),
+      ...(erasures.length ? { erasures } : {}),
     });
   });
 }

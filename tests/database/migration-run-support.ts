@@ -10,6 +10,8 @@ import {
 import { resetWorkerData } from "../../scripts/db/worker.ts";
 import { ORGANIZATION, SUPER_ADMIN, uuid, YEAR_1 } from "./directory-support.ts";
 import { bindSchema, ensureAccount } from "./stack-support.ts";
+import { TEST_FINGERPRINT_KEY } from "./fingerprint-support.ts";
+import { FINGERPRINT_KEY_SETTING, readFingerprintKey } from "../../src/data/family-fingerprint.ts";
 
 /**
  * Helpers of the tests that run the whole one-off load against the real local database (U15). They run in `worker_3`
@@ -63,6 +65,8 @@ export async function runLoad(
     args: ["--workbook", workbook, "--mapping", mapping],
     write: (line) => lines.push(line),
     settings: () => localSettings(),
+    // The invented test key (data safety U2), never the owner's own.
+    fingerprintKey: () => readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: TEST_FINGERPRINT_KEY }),
     connect: async (url) => {
       const client = new pg.Client({
         connectionString: url,

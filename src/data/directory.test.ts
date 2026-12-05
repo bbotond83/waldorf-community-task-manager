@@ -259,3 +259,16 @@ test("every refusal code of the directory commands has a Hungarian message, and 
   assert.equal(directoryRefusalMessage("SOMETHING_NEW"), DIRECTORY_REFUSAL_FALLBACK);
   assert.equal(directoryRefusalMessage(undefined), DIRECTORY_REFUSAL_FALLBACK);
 });
+
+test("the two address codes only a super admin is told have their own Hungarian messages (data safety U2, BR4.3, BR5.5)", async () => {
+  const { DIRECTORY_REFUSAL_MESSAGES, directoryRefusalMessage } = await import("./copy.ts");
+  const held = directoryRefusalMessage("EMAIL_HELD_BY_REMOVED_FAMILY");
+  const pending = directoryRefusalMessage("EMAIL_ERASURE_PENDING");
+  assert.match(held, /eltávolított család tagjáé/);
+  assert.match(held, /új meghívóval/);
+  assert.match(pending, /Adatvédelem oldalon/);
+  for (const message of [held, pending]) {
+    assert.notEqual(message, DIRECTORY_REFUSAL_MESSAGES.EMAIL_UNAVAILABLE);
+    assert.doesNotMatch(message, /@/, "no address in the message");
+  }
+});

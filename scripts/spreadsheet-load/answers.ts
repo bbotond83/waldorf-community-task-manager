@@ -33,6 +33,7 @@ function refusal({ code, field, reason }: Answer): Outcome {
     EMAIL_INVALID: "invalid",
     EMAIL_UNAVAILABLE: "email_unavailable",
     request_invalid: "request_invalid",
+    family_blocked: "family_blocked",
   };
   const mapped = code !== null && Object.hasOwn(known, code) ? known[code] : undefined;
   return { kind: "refused", ...named, reason: mapped ?? "refused" };
@@ -45,6 +46,8 @@ function refusal({ code, field, reason }: Answer): Outcome {
  */
 export function loadOutcome(answer: Answer): Outcome {
   const { state, reference, code } = answer;
+  // The key was checked before the first family, so a mismatch here means it changed under the run: stop.
+  if (code === "FINGERPRINT_KEY_MISMATCH") throw new LoaderFailure("fingerprint_key_invalid");
   if (state === "success" && reference !== null) {
     return { kind: code === "replayed" ? "already" : "loaded", reference };
   }
@@ -54,6 +57,18 @@ export function loadOutcome(answer: Answer): Outcome {
       : refusal(answer);
   }
   if (state === "validation") return refusal(answer);
+  throw new LoaderFailure("database_failed");
+}
+
+/**
+ * The database's key check (data safety U2, BR2.1): passes, or stops the run. A different key is `fingerprint_key_invalid`;
+ * any other answer means the database is not behaving as expected.
+ */
+export function keyChecked(answer: Answer): void {
+  if (answer.state === "success") return;
+  if (answer.code === "FINGERPRINT_KEY_MISMATCH") {
+    throw new LoaderFailure("fingerprint_key_invalid");
+  }
   throw new LoaderFailure("database_failed");
 }
 

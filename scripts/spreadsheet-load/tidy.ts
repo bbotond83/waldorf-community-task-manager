@@ -1,19 +1,13 @@
+import { comparisonForm, singleLine } from "../../src/data/family-fingerprint.ts";
 import type { Cell } from "./workbook-reader.ts";
 
 /** How cell and mapping values are tidied (BR180.18). */
 
 /**
- * The form two texts are compared in: Unicode NFC, every run of white space (line breaks too) as one space, trimmed,
- * lowercased with the Hungarian locale. Accents are kept. The database's `migration_comparison_name` does the same.
+ * The comparison form and the single-line rule live with the family fingerprint (data safety U2, BR1.1), so the load
+ * and the app server compare names in one form. They are re-exported here for the rest of the load.
  */
-export function comparisonForm(value: string): string {
-  return singleLine(value).toLocaleLowerCase("hu-HU");
-}
-
-/** A sent single-line value: Unicode NFC, every run of white space as one space, trimmed. */
-export function singleLine(value: string): string {
-  return value.normalize("NFC").replace(/\s+/gu, " ").trim();
-}
+export { comparisonForm, singleLine };
 
 /** A sent multi-line value: Unicode NFC, trimmed, its line breaks kept and written as a single line feed. */
 export function multiLine(value: string): string {

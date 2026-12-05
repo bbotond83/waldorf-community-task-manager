@@ -36,6 +36,7 @@ import {
 } from "./removal-support.ts";
 import { openDatabase, useSchema } from "./stack-support.ts";
 import { insertTodo } from "./todo-support.ts";
+import { RUN_KEY_VALUES } from "./fingerprint-support.ts";
 
 const FREE_BOOK = uuid(9931);
 const LENT_BOOK = uuid(9932);
@@ -479,8 +480,13 @@ for (const schema of DIRECTORY_SCHEMAS) {
       ]);
       const run: Command = {
         account: PARENT_F2,
-        sql: "lifecycle_run($1, $2, $3, true)",
-        values: async () => [nextKey("lr"), FAMILY_1, await familyVersion(db, FAMILY_1)],
+        sql: "lifecycle_run($1, $2, $3, true, $4, $5)",
+        values: async () => [
+          nextKey("lr"),
+          FAMILY_1,
+          await familyVersion(db, FAMILY_1),
+          ...RUN_KEY_VALUES,
+        ],
       };
       const result = await crossing(familyRemovalBy(SUPER_ADMIN, FAMILY_2), run);
       succeeded(result.first);

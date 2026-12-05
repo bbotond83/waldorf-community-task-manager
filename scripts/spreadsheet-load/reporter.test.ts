@@ -24,6 +24,29 @@ const clean: RunReport = {
   record: "written",
 };
 
+describe("a blocked family and a key failure (data safety U2)", () => {
+  it("names a blocked family by row with the fixed Hungarian explanation, and nothing else of it (BR2.4)", () => {
+    const report: RunReport = {
+      ...clean,
+      problems: [{ kind: "rows", tab: "families", rows: [7], reason: "family_blocked" }],
+    };
+    assert.ok(
+      formatReport(report).includes(
+        "families rows 7: family_blocked (egy korábbi eltávolítás letiltotta ennek a családnak az újbóli betöltését; ha mégis kell, vegye fel kézzel)",
+      ),
+    );
+    assert.equal(exitCode(report), 1);
+  });
+
+  it("stops with a fixed failure word for a missing or different key, and no run record (BR2.1)", () => {
+    const lines = formatReport(stoppedReport("fingerprint_key_invalid"));
+    assert.deepEqual(lines.slice(-2), [
+      "run failure: fingerprint_key_invalid",
+      "run record: not_due",
+    ]);
+  });
+});
+
 describe("the report's output", () => {
   it("gives the counts of the three tabs and the run record", () => {
     assert.deepEqual(formatReport(clean), [

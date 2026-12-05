@@ -67,6 +67,11 @@ export const DIRECTORY_REFUSAL_MESSAGES: Readonly<Record<string, string>> = Obje
     "Közben valaki módosította az adatot. Kérjük, töltse újra az oldalt, és próbálja újra.",
   EMAIL_INVALID: "Kérjük, érvényes e-mail-címet adjon meg.",
   EMAIL_UNAVAILABLE: "Ez az e-mail-cím nem használható.",
+  // Data safety U2 (BR4.3, BR5.5): only a super admin is told which of the two held the address.
+  EMAIL_HELD_BY_REMOVED_FAMILY:
+    "Ez a cím egy eltávolított család tagjáé. Csak ő kaphatja meg újra, a család visszaállítása után, új meghívóval.",
+  EMAIL_ERASURE_PENDING:
+    "Ennek a címnek a törlése még nem fejeződött be. Az Adatvédelem oldalon újrapróbálható; utána a cím újra használható.",
   EMAIL_RATE_LIMITED:
     "Túl sok levelet kértek erre a címre rövid idő alatt. Kérjük, próbálja később.",
   EMAIL_REQUEST_NOT_PENDING: "Nincs függőben lévő címváltoztatási kérés.",
@@ -97,6 +102,37 @@ export const REMOVAL_TEXTS = Object.freeze({
   toFlag: "Intézendő marad",
   groupsLeftWithoutCoordinator: "Koordinátor nélkül maradó csoportok",
   flaggedItems: "Intézendő tételek",
+});
+
+/**
+ * What a super admin reads about erasing removed members' sign-in addresses (data safety U2; BR5.3, BR5.4, BR5.7).
+ * Counts only, never an address or a name.
+ */
+export const ERASURE_TEXTS = Object.freeze({
+  pendingNotice: (count: number) =>
+    `${count} bejelentkezési cím törlése még nem sikerült; ezek az Adatvédelem oldalon újrapróbálhatók.`,
+  retryErased: "A bejelentkezési cím törölve.",
+  retryPending: "A bejelentkezési cím törlése most sem sikerült; később újrapróbálható.",
+  listTitle: "Függő címtörlések",
+  listIntro:
+    "Eltávolított tagok bejelentkezési címei, amelyeket a bejelentkezési szolgáltatás még nem törölt.",
+  empty: "Nincs függő címtörlés.",
+  retry: "Újrapróbálás",
+  reason: "Ok",
+  createdAt: "Létrejött",
+  attempts: "Próbálkozások",
+  lastFailure: "Utolsó hiba",
+  noFailure: "Még nem volt próbálkozás",
+  reasons: Object.freeze({
+    family_anonymised: "Család anonimizálva",
+    family_deleted: "Család törölve",
+    parent_removed: "Szülő eltávolítva",
+    account_replaced: "Fiók lecserélve",
+  }),
+  failures: Object.freeze({
+    unavailable: "A szolgáltatás nem volt elérhető",
+    rejected: "A szolgáltatás elutasította",
+  }),
 });
 
 export const REMOVAL_BLOCK_LABELS: Readonly<Record<RemovalBlock, string>> = Object.freeze({

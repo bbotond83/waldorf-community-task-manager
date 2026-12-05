@@ -18,6 +18,9 @@ function stackFile(path: string): Record<string, string> {
 const stack = { ...stackFile(PUBLIC_ENV_FILE), ...stackFile(SERVICE_ENV_FILE) };
 // One generated secret for every server of this run: never a fixed value, never written anywhere.
 const sessionSecret = process.env.APP_SESSION_SECRET ?? randomBytes(32).toString("hex");
+// An invented family fingerprint key for this run's test servers (data safety U2): generated, never the owner's own key,
+// never written anywhere. The test servers use worker schemas only, so the owner's data never meets it.
+const testFingerprintKey = randomBytes(32).toString("hex");
 
 const serverEnvironment = (port: number, schema: string) => ({
   ...process.env,
@@ -30,6 +33,7 @@ const serverEnvironment = (port: number, schema: string) => ({
     process.env.SUPABASE_SERVICE_ROLE_KEY ?? stack.SUPABASE_SERVICE_ROLE_KEY ?? "",
   DATABASE_SCHEMA: schema,
   APP_SESSION_SECRET: sessionSecret,
+  FAMILY_FINGERPRINT_KEY: testFingerprintKey,
   APP_PUBLIC_URL: `http://127.0.0.1:${port}`,
   SMTP_HOST: process.env.SMTP_HOST ?? stack.SMTP_HOST ?? "127.0.0.1",
   SMTP_PORT: process.env.SMTP_PORT ?? stack.SMTP_PORT ?? "54325",

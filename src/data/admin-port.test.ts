@@ -10,6 +10,13 @@ import {
   type QueryCall,
 } from "../../tests/support/data-fakes.ts";
 import {
+  familyFingerprint,
+  FINGERPRINT_KEY_SETTING,
+  type FingerprintKeyResult,
+  keyCheckValue,
+  readFingerprintKey,
+} from "./family-fingerprint.ts";
+import {
   ADMIN_NOTIFICATION_USE_CASES,
   createAdminPort,
   DATABASE_ADMIN_OPERATIONS,
@@ -51,9 +58,13 @@ function tables(data: Record<string, Row[]>): NonNullable<FakeHandlers["table"]>
   };
 }
 
-function admin(handlers: FakeHandlers) {
+/** An invented fingerprint key for tests only; never a real one. */
+const TEST_KEY_HEX = "0123456789abcdef".repeat(4);
+const testKey = () => readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: TEST_KEY_HEX });
+
+function admin(handlers: FakeHandlers, readKey: () => FingerprintKeyResult = testKey) {
   const fake = fakeData(handlers);
-  const port = createAdminPort(fake.database);
+  const port = createAdminPort(fake.database, readKey);
   const run = (operation: AdminOperation, payload: Record<string, unknown> = {}, key?: string) =>
     port.execute<unknown>({
       actorId: "ignored",
@@ -1209,12 +1220,36 @@ test("lifecycle candidates carry their eligibility and a Hungarian blocker line"
   assert.deepEqual(none.fake.rpcCalls[0]?.args, { p_state: null });
 });
 
+/** The lifecycle list answer the run reads the family's current name from (data safety U2). */
+const LISTED_FAMILY_NAME = "Kitalált Régi család";
+const listedCandidates = () =>
+  envelope("success", null, {
+    items: [
+      {
+        family_id: id(1),
+        version: 2,
+        display_name: LISTED_FAMILY_NAME,
+        archived_at: "x",
+        state: "eligible-anonymize",
+        blockers: [],
+      },
+    ],
+  });
+/** Answers the list call with the candidate and the run call with `ran`. */
+const lifecycleRpc =
+  (ran: () => ReturnType<typeof envelope>) =>
+  (name: string): ReturnType<typeof envelope> =>
+    name === "lifecycle_list" ? listedCandidates() : ran();
+const runCalls = (fake: { rpcCalls: { name: string; args: Record<string, unknown> }[] }) =>
+  fake.rpcCalls.filter((call) => call.name === "lifecycle_run");
+
 test("running the lifecycle needs the confirmation word and reports what happened", async () => {
   const steps = [{ block: "todo", to_clear: 0, to_flag: 1 }];
   const mapped = [{ block: "todo", toClear: 0, toFlag: 1 }];
   const { fake, run } = admin({
-    rpc: () =>
+    rpc: lifecycleRpc(() =>
       envelope("success", null, { outcome: "anonymized", audit_event_id: id(70), steps }, id(1)),
+    ),
   });
   assert.deepEqual(
     await run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY),
@@ -1223,11 +1258,11 @@ test("running the lifecycle needs the confirmation word and reports what happene
       data: { familyId: id(1), state: "anonymized", auditEvidenceId: id(70), steps: mapped },
     },
   );
-  assert.equal(fake.rpcCalls[0]?.args.p_confirmed, true);
+  assert.equal(runCalls(fake)[0]?.args.p_confirmed, true);
   await run("lifecycle.run", { id: id(1), expectedVersion: 2 }, KEY);
-  assert.equal(fake.rpcCalls[1]?.args.p_confirmed, false);
+  assert.equal(runCalls(fake)[1]?.args.p_confirmed, false);
   const deleted = admin({
-    rpc: () => envelope("success", null, { outcome: "deleted", steps: [] }, id(1)),
+    rpc: lifecycleRpc(() => envelope("success", null, { outcome: "deleted", steps: [] }, id(1))),
   });
   const result = await deleted.run(
     "lifecycle.run",
@@ -1249,12 +1284,66 @@ test("lifecycle refusals keep their codes", async () => {
     ["conflict", "LIFECYCLE_BLOCKED"],
     ["conflict", "LIFECYCLE_CONFIRMATION_REQUIRED"],
   ] as const) {
-    const { run } = admin({ rpc: () => envelope(state, code) });
+    const { run } = admin({ rpc: lifecycleRpc(() => envelope(state, code)) });
     assert.deepEqual(
       await run("lifecycle.run", { id: id(1), expectedVersion: 1, confirmed: "yes" }, KEY),
       { state, code },
     );
   }
+});
+
+test("the lifecycle run sends the key's check value and the current name's fingerprint, never the key (data safety U2, BR3.1)", async () => {
+  const { fake, run } = admin({
+    rpc: lifecycleRpc(() => envelope("success", null, { outcome: "deleted", steps: [] }, id(1))),
+  });
+  await run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY);
+  const key = testKey();
+  assert.ok(key.ok);
+  const args = runCalls(fake)[0]?.args;
+  assert.equal(args?.p_check_value, keyCheckValue(key.key));
+  assert.equal(args?.p_current_fingerprint, familyFingerprint(key.key, LISTED_FAMILY_NAME));
+  const sent = JSON.stringify(fake.rpcCalls);
+  assert.equal(sent.includes(TEST_KEY_HEX), false, "the key never reaches the database");
+  assert.equal(JSON.stringify(args).includes(LISTED_FAMILY_NAME), false, "nor the name");
+});
+
+test("without a usable fingerprint key the lifecycle run calls nothing and answers FINGERPRINT_KEY_MISSING (BR3.2)", async () => {
+  for (const value of [undefined, "", "abc", `${TEST_KEY_HEX}0`, TEST_KEY_HEX.slice(1)]) {
+    const { fake, run } = admin(
+      { rpc: lifecycleRpc(() => envelope("success", null, { outcome: "deleted", steps: [] })) },
+      () => readFingerprintKey({ [FINGERPRINT_KEY_SETTING]: value }),
+    );
+    const outcome = await run(
+      "lifecycle.run",
+      { id: id(1), expectedVersion: 2, confirmed: "yes" },
+      KEY,
+    );
+    assert.deepEqual(outcome, { state: "conflict", code: "FINGERPRINT_KEY_MISSING" });
+    assert.equal(fake.rpcCalls.length, 0, "nothing is called");
+  }
+});
+
+test("the lifecycle run keeps the database's key mismatch and refuses a family the list no longer shows", async () => {
+  const mismatch = admin({
+    rpc: lifecycleRpc(() => envelope("conflict", "FINGERPRINT_KEY_MISMATCH")),
+  });
+  assert.deepEqual(
+    await mismatch.run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY),
+    { state: "conflict", code: "FINGERPRINT_KEY_MISMATCH" },
+  );
+  const gone = admin({ rpc: lifecycleRpc(() => envelope("success")) });
+  assert.deepEqual(
+    await gone.run("lifecycle.run", { id: id(9), expectedVersion: 2, confirmed: "yes" }, KEY),
+    { state: "invalidated", code: "LIFECYCLE_STALE" },
+  );
+  assert.equal(runCalls(gone.fake).length, 0);
+  const denied = admin({ rpc: () => envelope("denied", "AUTHORIZATION_DENIED") });
+  assert.equal(
+    (await denied.run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY))
+      .state,
+    "denied",
+  );
+  assert.equal(runCalls(denied.fake).length, 0);
 });
 
 test("an operation the adapter does not know is answered with denied and no call", async () => {

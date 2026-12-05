@@ -1,3 +1,4 @@
+import type { FingerprintKey } from "../../src/data/family-fingerprint.ts";
 import type { TableRow, Tables } from "./layout-check.ts";
 import type { Mapping } from "./mapping-reader.ts";
 import type { FieldName, MappingProblem, RowProblem, RowReason } from "./report.ts";
@@ -233,7 +234,11 @@ const byEmailThenName = (a: ParentPayload, b: ParentPayload) =>
   byCodePoint(comparisonForm(a.display_name), comparisonForm(b.display_name));
 
 /** One family, whole or not at all (BR180.6): any bad parent refuses it, with all its rows. */
-function planFamily(key: string, mapped: readonly MappedRow[]): FamilyPlan {
+function planFamily(
+  key: string,
+  mapped: readonly MappedRow[],
+  fingerprintKey: FingerprintKey,
+): FamilyPlan {
   const rows = mapped.map(({ row }) => row.row);
   const name = firstSpelling(mapped.map(({ family }) => singleLine(family)));
   const people = [...groupBy(mapped, personKey).values()].map((own) =>
@@ -259,7 +264,7 @@ function planFamily(key: string, mapped: readonly MappedRow[]): FamilyPlan {
     key,
     rows,
     kind: "load",
-    sourceKey: familyKey(name),
+    sourceKey: familyKey(name, fingerprintKey),
     payload: {
       display_name: name,
       parents: people.map((one) => one.payload).sort(byEmailThenName),
@@ -268,7 +273,11 @@ function planFamily(key: string, mapped: readonly MappedRow[]): FamilyPlan {
   };
 }
 
-export function planFamilies(tables: Tables, mapping: Mapping): FamiliesResult {
+export function planFamilies(
+  tables: Tables,
+  mapping: Mapping,
+  fingerprintKey: FingerprintKey,
+): FamiliesResult {
   const stop = (problems: readonly (RowProblem | MappingProblem)[]): FamiliesResult => ({
     ok: false,
     failure: "mapping_incomplete",
@@ -282,5 +291,8 @@ export function planFamilies(tables: Tables, mapping: Mapping): FamiliesResult {
   const families = groupBy(mapped, ({ family }) => comparisonForm(family));
   const counts = countProblems(families, mapping);
   if (counts.length > 0) return stop(counts);
-  return { ok: true, families: [...families].map(([key, rows]) => planFamily(key, rows)) };
+  return {
+    ok: true,
+    families: [...families].map(([key, rows]) => planFamily(key, rows, fingerprintKey)),
+  };
 }
