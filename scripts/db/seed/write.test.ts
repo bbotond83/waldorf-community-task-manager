@@ -249,6 +249,31 @@ describe("seed writer", () => {
     assert.equal(familyRows(small.calls), 6);
     assert.equal(familyRows(large.calls), 30);
   });
+
+  it("inserts each checklist claim only when its id is new, so a second seed fires no helper-limit guard (U4 NFR6.7)", async () => {
+    const large = buildSeedPlan("worker_2", "large");
+    const { client, calls } = recorder();
+    await writeSeedPlan(client, large);
+    const claims = calls.filter((call) => call.sql.startsWith('insert into "checklist_claims"'));
+    assert.equal(claims.length, large.eventChecklists.length);
+    assert.ok(claims.length > 0);
+    for (const [index, call] of claims.entries()) {
+      assert.doesNotMatch(call.sql, /on conflict/, "the guard runs before on conflict is judged");
+      assert.match(
+        call.sql,
+        /where not exists \(select 1 from "checklist_claims" where "id" = \$1::uuid\)/,
+      );
+      const row = large.eventChecklists[index]!;
+      assert.deepEqual(call.values, [
+        row.claimId,
+        large.organization.id,
+        row.eventId,
+        row.taskId,
+        row.parentId,
+        row.familyId,
+      ]);
+    }
+  });
 });
 
 describe("insertRows", () => {
