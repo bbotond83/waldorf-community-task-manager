@@ -74,6 +74,47 @@ async function seedDayOf(db: pg.Client, schema: string): Promise<string> {
   return String(rows[0].day);
 }
 
+/**
+ * U4 NFR6.7: the checklist claims table has a before-insert guard for the helper limit, which runs before "on conflict"
+ * is judged. A second seed of the large set (the only set with checklist claims) must still succeed and leave the claims
+ * as they were. Kept in its own block on worker_3, so it runs under the unit's worker_3 filter and touches no other
+ * schema.
+ */
+describe("seed twice with the helper-limit guard in worker_3", () => {
+  const SCHEMA = "worker_3";
+  let db: pg.Client;
+
+  before(async () => {
+    db = await openDatabase();
+    await lockSchemas(db, [SCHEMA]);
+    await prepareSchema(db, SCHEMA);
+    await bindSchema(db, SCHEMA);
+    await resetWorkerData(db, SCHEMA);
+  });
+  after(async () => {
+    await resetSchema(realSeedDeps().deps, { schema: SCHEMA });
+    await db.end();
+  });
+
+  it("a second seed of the large set succeeds and leaves the checklist claims unchanged", async () => {
+    const { deps, lines } = realSeedDeps();
+    assert.equal(await seedMain(["--schema", SCHEMA, "--large"], deps), 0, lines.join("\n"));
+    const claims = await rowCount(db, SCHEMA, "checklist_claims");
+    assert.ok(claims > 0, "the large set holds checklist claims");
+    const firstDump = await dumpSchema(db, SCHEMA);
+    const again = realSeedDeps();
+    assert.equal(
+      await seedMain(["--schema", SCHEMA, "--large"], again.deps),
+      0,
+      again.lines.join("\n"),
+    );
+    assert.equal(await rowCount(db, SCHEMA, "checklist_claims"), claims);
+    const secondDump = await dumpSchema(db, SCHEMA);
+    assert.deepEqual(secondDump["checklist_claims"], firstDump["checklist_claims"]);
+    assert.deepEqual(secondDump["event_checklist_tasks"], firstDump["event_checklist_tasks"]);
+  });
+});
+
 describe("seed on the real stack", () => {
   let db: pg.Client;
 

@@ -433,6 +433,10 @@ export const ELEVATED: Record<
   checklist_unclaimed_check: INTERNAL,
   checklists_removal_preview: INTERNAL,
   checklists_removal_apply: INTERNAL,
+  // U4 (data-safety hardening): the two helper-limit guards are trigger functions, out of reach of every role, like
+  // assignments_check_capacity (BR3.1 to BR3.3).
+  checklist_claims_check_limit: INTERNAL,
+  checklist_tasks_check_limit: INTERNAL,
   // The starting templates ship with the database and are installed by the seed and, later, by the hosting setup (BR162.1).
   checklist_starting_templates_install: "service_role",
   // U12 (to-do list and My tasks): the commands and reads check their caller; the helpers, the facts function, the daily

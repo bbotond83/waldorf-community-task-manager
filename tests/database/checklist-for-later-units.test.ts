@@ -125,6 +125,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
         const a = await add(COMMUNITY_EVENT, T, "1");
         const b = await add(COMMUNITY_EVENT, { ...T, title: "B" }, "2");
         await claimDirect(db, a, PARENT_ROW_F1, await familyOf(PARENT_ROW_F1));
+        // Task B gets three claims, so its helper limit is raised first (the database holds the limit, U4 BR3.1).
+        await db.query("update event_checklist_tasks set helpers_needed = 3 where id = $1", [b]);
         await claimDirect(db, b, PARENT_ROW_F1, await familyOf(PARENT_ROW_F1));
         await claimDirect(db, b, null, null, "Vendég");
         await claimDirect(db, b, PARENT_ROW_F2, await familyOf(PARENT_ROW_F2));

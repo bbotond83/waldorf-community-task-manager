@@ -317,7 +317,7 @@ describe("the event page", () => {
 
   it("tells on both sign-up forms who can read the note", async () => {
     const hint =
-      "Például mikor érkezel, vagy miben segítenél. A megjegyzést a neveddel együtt minden bejelentkezett felhasználó látja, a pedagógusok is.";
+      "Például mikor érkezel, vagy miben segítenél. A megjegyzést csak a családod, az esemény szervezői és az adminisztrátor látja; a neved mindenki látja.";
     world.detail = success(
       detailOf(
         {},

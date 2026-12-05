@@ -27,7 +27,14 @@ const grant = (role: string, scopeType: string, scopeId: string, extra: Row = {}
 });
 const TEACHER_GRANTS = [grant("kindergarten_teacher", "organization", ORG)];
 
-type State = { active: boolean; version: number | null; grants: Row[]; parent?: boolean };
+/** `parent`: an active Parent is linked to the account; `familyActive: false`: that parent's family is not active. */
+type State = {
+  active: boolean;
+  version: number | null;
+  grants: Row[];
+  parent?: boolean;
+  familyActive?: boolean;
+};
 function world(state: State): FakeHandlers {
   return {
     rpc: () => ok(state.active),
@@ -39,7 +46,9 @@ function world(state: State): FakeHandlers {
         return ok(
           state.parent ? [{ id: "p1", family_id: "family-boroka", organization_id: ORG }] : [],
         );
-      if (query.table === "families") return ok([{ id: "family-boroka" }]);
+      // The read asks for an active family only, so a family that is not active comes back as no row.
+      if (query.table === "families")
+        return ok(state.familyActive === false ? [] : [{ id: "family-boroka" }]);
       return ok([]);
     },
   };
@@ -189,5 +198,52 @@ describe("current role session", () => {
     );
     expect(result.state).toBe("invalidated");
     expect((await resolveAdminAccess(database, ACCOUNT, NOW)).state).toBe("denied");
+  });
+
+  // U4 FR8.1 and FR8.2 (BR1.1, BR1.2): the coordinator rule on the pages, the same as in the database
+  // (tests/database/coordinator-rule.test.ts). The account holds only the group-admin grant, no parent grant.
+  describe("coordinator reach without a parent grant", () => {
+    const COORDINATOR_ONLY = [grant("group_admin", "group", "group-boroka")];
+    const adminAccess = (state: Partial<State>) =>
+      resolveAdminAccess(
+        fakeData(world({ active: true, version: 1, grants: COORDINATOR_ONLY, ...state })).database,
+        ACCOUNT,
+        NOW,
+      );
+
+    it("allowed: linked to an active parent in an active family, the account reaches the coordinator pages of its own group only", async () => {
+      const access = await adminAccess({ parent: true });
+      if (access.state !== "success") throw new Error("expected a coordinator session");
+      expect(access.data.groupIds).toEqual(["group-boroka"]);
+      expect(access.data.profile.label).toBe("Koordinátor");
+      expect(access.data.profile.homePath).toBe("/admin");
+      expect(access.data.applicationSession.roles).toEqual(["group_admin"]);
+      // No parent grant: no parent pages and no switch to them, but the coordinator reach stands.
+      expect(access.data.profile.switchLink).toBeUndefined();
+      const parentPages = await resolveParentAccess(
+        fakeData(world({ active: true, version: 1, grants: COORDINATOR_ONLY, parent: true }))
+          .database,
+        ACCOUNT,
+        NOW,
+      );
+      expect(parentPages).toEqual({ state: "denied", homePath: "/admin" });
+    });
+
+    it.each([
+      ["the parent is not active, or no parent is linked", { parent: false }],
+      ["the family is not active", { parent: true, familyActive: false }],
+    ] as const)(
+      "refused: when %s, the session gives no coordinator reach",
+      async (_name, state) => {
+        const access = await adminAccess(state);
+        expect(access.state).toBe("denied");
+        expect("data" in access).toBe(false);
+      },
+    );
+
+    it("repeated: the same state gives the same answer twice", async () => {
+      expect(await adminAccess({ parent: true })).toEqual(await adminAccess({ parent: true }));
+      expect(await adminAccess({ parent: false })).toEqual(await adminAccess({ parent: false }));
+    });
   });
 });
