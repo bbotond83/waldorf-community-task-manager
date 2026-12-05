@@ -192,9 +192,28 @@ layout is shown only by a trial run by hand on the anonymised workbook, and that
 anonymiser has been fixed, run again and its output checked. Never put the real workbook, your mapping file, or any real
 name or contact in this repository.
 
+### The family fingerprint key
+
+When a family is permanently deleted or anonymised, the database keeps a keyed fingerprint of its name, so a later load
+cannot create that family again. The fingerprint is made with a secret key that only your computer holds; without the
+same key, neither a load nor an anonymise-or-delete run works.
+
+1. Create the key once, after the first `npm run db:start`: `npm run fingerprint-key:create`. It writes
+   `FAMILY_FINGERPRINT_KEY` into the git-ignored `.env.database.local` and never prints it. It refuses to overwrite a
+   key that is already there. `db:start` keeps the key when it rewrites that file.
+2. Keep a private copy: open `.env.database.local`, copy the `FAMILY_FINGERPRINT_KEY=` line into your password manager,
+   and never commit, paste or send it anywhere else. If the file is lost, put that line back into it.
+3. The app server reads the same setting: load `.env.database.local` before starting it (see "Run the application
+   locally").
+4. Only if the key is truly lost: create a new one, then run `npm run fingerprint-key:replace`. The earlier blocks were
+   made with the old key and stop working, so while any block exists the command is refused unless you add
+   `-- --confirm-blocks-lost`.
+
+The automatic checks never use your key: the database tests use an invented key, and each browser run generates its own.
+
 ### Before the run
 
-1. Start and migrate the local stack (`npm run db:start`, `npm run db:migrate`).
+1. Start and migrate the local stack (`npm run db:start`, `npm run db:migrate`), and have the fingerprint key (above).
 2. The database must hold exactly one community and every working group your mapping file names. Today only
    `npm run db:seed` creates a community locally, so a trial run sits beside its invented sample families. A super admin
    can add a missing group in the app.
@@ -286,6 +305,8 @@ refused or failed and the run record was written.
 | `invalid`, `empty`, `required`, `too_many`, `request_invalid`, `refused`                        | Correct the named field on the listed rows.                                                                                                 |
 | `phone_leading_digit_lost`                                                                      | The phone cell is a number that lost its leading zero or plus. Make it a text cell.                                                         |
 | `email_unavailable`                                                                             | The address is used twice, or by an existing parent or account.                                                                             |
+| `family_blocked`                                                                                | The family was permanently deleted or anonymised earlier, so it is not loaded again. If it should come back, add it by hand in the app.     |
+| `fingerprint_key_invalid`                                                                       | Nothing was written. The fingerprint key is missing, malformed, or not the one this database knows. See "The family fingerprint key".       |
 | `owner_not_mapped`, `owner_not_found`                                                           | Add the owner to the mapping file, or check that the group or family exists and was loaded. A book needs exactly one parent with that name. |
 | `duplicate_key_rows`                                                                            | Rows with the same key cells (to-do: Téma and Részfeladat; book: title and authors) differ elsewhere. Make the key cells different.         |
 | `usage_invalid`, `…_inside_repository`, `…_unreadable`, `…_too_large`                           | Check the command and the two files.                                                                                                        |
@@ -301,9 +322,9 @@ refused or failed and the run record was written.
 Fix what is reported and run again until nothing is refused. Records already loaded are left alone, so change a loaded
 record in the app. A to-do or book row whose key cells you edit counts as a new one.
 
-**After permanently deleting a family in the app**, its load record is deleted too, so a later run would create the
-family again with its contact details. Before any later run, remove its rows from the sheet and its parent count from
-the mapping file, or do not run the command again.
+**After a family is permanently deleted or anonymised in the app**, a later run does not create it again: its rows are
+refused as `family_blocked`, under its loaded name and under the name it had at the end. If the family really should
+come back, add it by hand in the app.
 
 ### Starting over
 

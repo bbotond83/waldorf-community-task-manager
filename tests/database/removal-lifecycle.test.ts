@@ -306,10 +306,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
       );
       // Data safety U2 (BR5.1): no exception any more; the erased accounts hold only a placeholder address.
       const left = Object.entries(await snapshot(db, schema)).flatMap(([table, rows]) =>
-          [...stored, "saját"]
-            .filter((value) => rows.includes(value))
-            .map((value) => `${table}: ${value}`),
-        );
+        [...stored, "saját"]
+          .filter((value) => rows.includes(value))
+          .map((value) => `${table}: ${value}`),
+      );
       assert.deepEqual(left, []);
       const event = (await auditEvents(db)).find(
         (entry) => entry.action === "lifecycle.anonymize",

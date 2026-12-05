@@ -113,19 +113,18 @@ for (const schema of DIRECTORY_SCHEMAS) {
         email: string;
       };
     const erasureOf = async (account: string) =>
-      (await db.query("select * from sign_in_erasures where account_id = $1", [account])).rows[0] as
-        | { id: string; reason: string; attempts: number; last_failure: string | null }
-        | undefined;
+      (await db.query("select * from sign_in_erasures where account_id = $1", [account]))
+        .rows[0] as
+        { id: string; reason: string; attempts: number; last_failure: string | null } | undefined;
     const placeholder = (id: string) => `erased-${id}@erased.invalid`;
     const familyName = async (family: string) =>
       (await db.query("select display_name from families where id = $1", [family])).rows[0]
         .display_name as string;
     /** The anonymise-or-delete run with the invented test key, after the 30 days. */
     async function runOn(family: string): Promise<Result> {
-      await db.query(
-        "update families set archived_at = now() - interval '40 days' where id = $1",
-        [family],
-      );
+      await db.query("update families set archived_at = now() - interval '40 days' where id = $1", [
+        family,
+      ]);
       return fn(SUPER_ADMIN, "lifecycle_run($1, $2, $3, true, $4, $5)", [
         nextKey("er-run"),
         family,
@@ -164,7 +163,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
         )
       ).rows.map((row) => row.account_id as string);
       assert.deepEqual(kept, [...FAMILY_1_ACCOUNTS, member].sort());
-      assert.equal(await count("removed_member_accounts where parent_id = $1", [withoutAccount]), 0);
+      assert.equal(
+        await count("removed_member_accounts where parent_id = $1", [withoutAccount]),
+        0,
+      );
       // The accounts are deactivated and keep their address until the run; nothing is erased yet.
       assert.deepEqual(await accountRow(member), { status: "deactivated", email: MEMBER_EMAIL });
       assert.equal(await count("sign_in_erasures"), 0);
@@ -236,7 +238,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
         [MEMBER_EMAIL, FAMILY_1, ORGANIZATION, parent, "c".repeat(64), SUPER_ADMIN],
       );
       const removed = succeeded(await removeParent(db, schema, parent));
-      assert.deepEqual(await accountRow(member), { status: "deactivated", email: placeholder(member) });
+      assert.deepEqual(await accountRow(member), {
+        status: "deactivated",
+        email: placeholder(member),
+      });
       assert.equal((await erasureOf(member))?.reason, "parent_removed");
       assert.equal(await count("invitations where target_id = $1", [parent]), 0);
       assert.equal(await count("removed_member_accounts"), 0);
@@ -323,10 +328,13 @@ for (const schema of DIRECTORY_SCHEMAS) {
         succeeded(await removeParent(db, schema, await parentOf(member)));
         const erasure = (await erasureOf(member))!.id;
         if (order === "retry first") {
-          const held = await callAndHold(first, schema, SUPER_ADMIN, "erasure_retry_start($1, $2)", [
-            nextKey("er-hold"),
-            erasure,
-          ]);
+          const held = await callAndHold(
+            first,
+            schema,
+            SUPER_ADMIN,
+            "erasure_retry_start($1, $2)",
+            [nextKey("er-hold"), erasure],
+          );
           assert.equal(held.user_id, member);
           const waiting = callAs(second, schema, asServiceRole, "erasure_done($1)", [erasure]);
           await waitUntilBlocked(db, second);

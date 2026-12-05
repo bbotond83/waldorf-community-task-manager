@@ -442,7 +442,11 @@ for (const schema of DIRECTORY_SCHEMAS) {
       const erasures = (ran as unknown as { erasures: { erasure_id: string; user_id: string }[] })
         .erasures;
       assert.deepEqual(erasures.map((entry) => entry.user_id).sort(), [...ids].sort());
-      assert.equal(JSON.stringify(ran).includes("@example.test"), false, "no address in the answer");
+      assert.equal(
+        JSON.stringify(ran).includes("@example.test"),
+        false,
+        "no address in the answer",
+      );
       // Since U14 the later run repeats the steps, and some of them write their own "removal applied" event. The run no
       // longer deactivates through the account-status step, so it writes no account event of its own.
       const events = (await auditEvents(db))
