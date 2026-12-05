@@ -415,19 +415,17 @@ async function writeEventChecklists(client: SqlClient, plan: SeedPlan): Promise<
       [row.taskId, organization, row.eventId, row.sectionId, row.taskTitle],
     );
   }
-  await insertRows(
-    client,
-    "checklist_claims",
-    ["id", "organization_id", "event_id", "task_id", "parent_id", "family_id"],
-    lists.map((row) => [
-      row.claimId,
-      organization,
-      row.eventId,
-      row.taskId,
-      row.parentId,
-      row.familyId,
-    ]),
-  );
+  // The claims table has a before-insert guard for the helper limit (20261080), and a before-insert trigger runs before
+  // "on conflict" is judged, so a second seed would be refused TASK_TAKEN. Each claim is inserted only when its id is
+  // not there yet, so a second seed fires no trigger and changes nothing (NFR3.18, U4 NFR6.7).
+  for (const row of lists) {
+    await client.query(
+      `insert into "checklist_claims" ("id", "organization_id", "event_id", "task_id", "parent_id", "family_id")
+       select $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid
+        where not exists (select 1 from "checklist_claims" where "id" = $1::uuid)`,
+      [row.claimId, organization, row.eventId, row.taskId, row.parentId, row.familyId],
+    );
+  }
 }
 
 /** The invented library: books, their loans (closed and open) and the watches on borrowed books (U13). */

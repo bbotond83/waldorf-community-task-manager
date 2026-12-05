@@ -1,0 +1,22 @@
+{
+  "stage": "code-generation",
+  "unit": "u4-access-and-limits",
+  "version": 1,
+  "writes": [
+    { "path": "supabase/migrations/20261080_access_and_limits.sql" },
+    { "path": "scripts/db/seed/write.ts" },
+    { "path": "scripts/db/seed/write.test.ts" },
+    { "path": "scripts/db/shuffled-tests.ts" },
+    { "path": "app/_events/EventForms.tsx" },
+    { "path": "package.json" },
+    { "path": "tests/database/notes-privacy.test.ts" },
+    { "path": "tests/database/checklist-limit-guard.test.ts" },
+    { "path": "tests/database/coordinator-rule.test.ts" },
+    { "path": "tests/database/seed.test.ts" },
+    { "path": "tests/database/checklist-for-later-units.test.ts" },
+    { "path": "tests/database/identity-catalogue.test.ts" },
+    { "path": "tests/unit/current-role-session.test.ts" },
+    { "path": "tests/integration/event-screens.test.tsx" },
+    { "path": "tests/browser/notes-privacy-screenshots.spec.ts" }
+  ]
+}

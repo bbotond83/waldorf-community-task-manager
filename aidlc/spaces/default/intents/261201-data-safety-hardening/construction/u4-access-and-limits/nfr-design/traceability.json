@@ -1,0 +1,30 @@
+{
+  "stage": "nfr-design",
+  "unit": "u4-access-and-limits",
+  "upstream_ids": ["NFR1.1", "NFR2.1", "NFR3.1", "NFR4.1", "NFR5.1", "NFR5.2", "NFR5.3", "NFR5.4", "NFR5.5", "NFR5.6", "NFR5.7", "NFR5.8", "NFR6.1", "NFR6.2", "NFR6.3", "NFR6.4", "NFR6.5", "NFR6.6", "NFR6.7", "NFR6.8", "NFR6.9", "NFR6.10", "NFR6.11"],
+  "coverage": [
+    { "id": "NFR1.1", "status": "OK", "target": "reliability-design R6 with the functional design test table" },
+    { "id": "NFR2.1", "status": "OK", "target": "reliability-design R4 forced orders" },
+    { "id": "NFR3.1", "status": "OK", "target": "reliability-design R6 checks" },
+    { "id": "NFR4.1", "status": "OK", "target": "reliability-design R6 moved clock" },
+    { "id": "NFR5.1", "status": "OK", "target": "security-design S1 note rule" },
+    { "id": "NFR5.2", "status": "OK", "target": "security-design S1 missing family never matches" },
+    { "id": "NFR5.3", "status": "OK", "target": "security-design S3 field-by-field test; version accepted" },
+    { "id": "NFR5.4", "status": "OK", "target": "security-design S2 direct reads and S4 reader/writer list" },
+    { "id": "NFR5.5", "status": "OK", "target": "security-design S7" },
+    { "id": "NFR5.6", "status": "OK", "target": "security-design S5 INTERNAL guard functions" },
+    { "id": "NFR5.7", "status": "OK", "target": "security-design S6 exact refusals" },
+    { "id": "NFR5.8", "status": "OK", "target": "observability-design hidden notes" },
+    { "id": "NFR6.1", "status": "OK", "target": "performance-design P1" },
+    { "id": "NFR6.2", "status": "OK", "target": "performance-design P2 re-lock" },
+    { "id": "NFR6.3", "status": "OK", "target": "performance-design P2 one lock and one count" },
+    { "id": "NFR6.4", "status": "OK", "target": "performance-design P1 no lock on reads" },
+    { "id": "NFR6.5", "status": "OK", "target": "reliability-design R1 trigger skips unchanged task_id" },
+    { "id": "NFR6.6", "status": "OK", "target": "reliability-design R1 write-path table" },
+    { "id": "NFR6.7", "status": "OK", "target": "reliability-design R3 seed-side fix" },
+    { "id": "NFR6.8", "status": "OK", "target": "reliability-design R5" },
+    { "id": "NFR6.9", "status": "OK", "target": "scalability-design reads" },
+    { "id": "NFR6.10", "status": "OK", "target": "scalability-design guard" },
+    { "id": "NFR6.11", "status": "OK", "target": "observability-design refusals" }
+  ]
+}

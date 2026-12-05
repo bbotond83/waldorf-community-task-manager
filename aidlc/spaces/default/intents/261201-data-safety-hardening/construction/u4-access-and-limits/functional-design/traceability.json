@@ -1,0 +1,16 @@
+{
+  "stage": "functional-design",
+  "unit": "u4-access-and-limits",
+  "upstream_ids": ["FR8.1", "FR8.2", "FR9.1", "FR9.2", "FR9.3", "FR9.4", "FR10.1", "FR10.2"],
+  "coverage": [
+    { "id": "FR8.1", "status": "OK", "target": "BR1.1, BR1.2" },
+    { "id": "FR8.2", "status": "OK", "target": "BR1.1, BR1.2" },
+    { "id": "FR9.1", "status": "OK", "target": "BR2.1, BR2.2" },
+    { "id": "FR9.2", "status": "OK", "target": "BR2.3" },
+    { "id": "FR9.3", "status": "OK", "target": "BR2.2, BR2.4" },
+    { "id": "FR9.4", "status": "OK", "target": "BR2.5" },
+    { "id": "FR10.1", "status": "OK", "target": "BR3.1, BR3.2, BR3.4" },
+    { "id": "FR10.2", "status": "OK", "target": "BR3.3, BR3.4" }
+  ],
+  "reverse": []
+}

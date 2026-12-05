@@ -201,7 +201,7 @@ function CheckBox({
 
 /** Shown with the note on both sign-up forms: who gets to read what a parent writes there. */
 const SIGNUP_NOTE_HINT =
-  "Például mikor érkezel, vagy miben segítenél. A megjegyzést a neveddel együtt minden bejelentkezett felhasználó látja, a pedagógusok is.";
+  "Például mikor érkezel, vagy miben segítenél. A megjegyzést csak a családod, az esemény szervezői és az adminisztrátor látja; a neved mindenki látja.";
 
 /** The time a sign-up may name lies inside the event (BR108.2); the field limits are the event's own hours. */
 function chosenAtLimits(event: Pick<EventModel, "startsAt" | "endsAt">) {
