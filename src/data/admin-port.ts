@@ -22,6 +22,7 @@ import {
   removeAssignment,
   saveTask,
 } from "./admin-tasks.ts";
+import { listErasures, retryErasure } from "./erasures.ts";
 import { type FingerprintKeyResult, readFingerprintKey } from "./family-fingerprint.ts";
 import { DataGateway } from "./gateway.ts";
 import { listDeliveryProblems, retryDeliveries } from "./notifications.ts";
@@ -71,6 +72,8 @@ export const DATABASE_ADMIN_OPERATIONS: readonly AdminOperation[] = Object.freez
   "governance.update",
   "lifecycle.list",
   "lifecycle.run",
+  "lifecycle.erasures",
+  "lifecycle.retry",
   "settings.get",
   "settings.save",
   "reminders.list",
@@ -150,6 +153,10 @@ export class DatabaseAdminPort implements AdminApplicationPort {
         return listLifecycle(this.gateway, input.payload);
       case "lifecycle.run":
         return runLifecycle(this.gateway, call, this.readFingerprintKey);
+      case "lifecycle.erasures":
+        return listErasures(this.gateway);
+      case "lifecycle.retry":
+        return retryErasure(this.gateway, call);
       case "settings.get":
         return getSettings(this.gateway);
       case "settings.save":

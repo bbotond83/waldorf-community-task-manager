@@ -206,6 +206,9 @@ const REMOVED_BY_THE_RUN = [
   "parent_profiles.parent_id",
   "parents.family_id",
   "reminder_recipients.family_id",
+  // Data safety U2 (BR5.1): the kept links go on both outcomes.
+  "removed_member_accounts.family_id",
+  "removed_member_accounts.parent_id",
   "return_watches.parent_id",
 ];
 
@@ -284,6 +287,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.deepEqual(Object.keys(result).sort(), [
         "audit_event_id",
         "code",
+        // Data safety U2 (BR5.1): the erasure list, ids only.
+        "erasures",
         "outcome",
         "reference",
         "state",
@@ -299,10 +304,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
         [],
         "the removal had finished every step",
       );
-      const left = Object.entries(await snapshot(db, schema))
-        // A deactivated account keeps its e-mail: the one documented exception (BR35.2).
-        .filter(([table]) => table !== "accounts")
-        .flatMap(([table, rows]) =>
+      // Data safety U2 (BR5.1): no exception any more; the erased accounts hold only a placeholder address.
+      const left = Object.entries(await snapshot(db, schema)).flatMap(([table, rows]) =>
           [...stored, "saját"]
             .filter((value) => rows.includes(value))
             .map((value) => `${table}: ${value}`),

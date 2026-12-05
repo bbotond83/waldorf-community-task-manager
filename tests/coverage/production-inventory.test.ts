@@ -156,8 +156,10 @@ describe("honest executable denominator", () => {
     // runner, source-keys, test-workbook and workbook-reader): 400 + 13.
     // The date-independent tests add the by-hand moved-clock command and its preload (scripts/db): 413 + 2.
     // Data safety U2 adds the family fingerprint module (src/data/family-fingerprint.ts) and the two key commands
-    // (scripts/fingerprint-key: create and replace): 415 + 3.
-    expect(inventory.length).toBe(418);
+    // (scripts/fingerprint-key: create and replace): 415 + 3. Its sign-in erasure adds the erasure runner
+    // (src/identity/erasures.ts), its data adapter (src/data/erasures.ts) and what the three actions share
+    // (app/admin/_lib/erasures.ts): 418 + 3.
+    expect(inventory.length).toBe(421);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "src/runtime/StatusBadge.tsx",

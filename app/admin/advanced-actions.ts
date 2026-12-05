@@ -6,6 +6,8 @@ import type { AdminActionState } from "./actions.ts";
 import { mapApplicationResult } from "./_lib/action-state.ts";
 import { resolveAdminFacade } from "./_lib/facade.ts";
 import { resolveAdminSession } from "./_lib/session.ts";
+import { runPendingErasures, withErasureNotice } from "./_lib/erasures.ts";
+import { ERASURE_TEXTS } from "../../src/data/copy.ts";
 
 export async function retryReminderAction(
   _: AdminActionState,
@@ -76,8 +78,40 @@ export async function runLifecycleAction(
     idempotencyKey: text(formData, "idempotencyKey"),
     payload: { confirmed: text(formData, "confirmed") },
   });
+  // Data safety U2 (BR5.1, BR5.3): the parents' sign-in users are deleted after the database answer.
+  const erasures = await runPendingErasures(
+    result.state === "success" ? result.data.erasures : undefined,
+  );
   revalidatePath("/admin/adatvedelem");
-  return mapAdvancedResult(result, "Az adat-életciklus művelet atomikusan lezárult.");
+  const mapped = mapAdvancedResult(result, "Az adat-életciklus művelet atomikusan lezárult.");
+  return mapped.state === "success" && mapped.message
+    ? { ...mapped, message: withErasureNotice(mapped.message, erasures) }
+    : mapped;
+}
+
+/**
+ * Retries one pending erasure (data safety U2, BR5.4): the database answers the sign-in user while the erasure is
+ * pending, the server deletes it and tells the database. The answer says erased or still pending.
+ */
+export async function retryErasureAction(
+  _: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const boundary = await resolveBoundary();
+  if (!boundary.ok) return boundary.state;
+  const result = await boundary.facade.lifecycle.retryErasure(boundary.session.applicationSession, {
+    scope: boundary.session.scope,
+    id: text(formData, "erasureId"),
+    expectedVersion: 1,
+    idempotencyKey: text(formData, "idempotencyKey"),
+  });
+  if (result.state !== "success") return mapAdvancedResult(result, ERASURE_TEXTS.retryErased);
+  const target = result.data.target;
+  const summary = target ? await runPendingErasures([target]) : { erased: 0, pending: 0 };
+  revalidatePath("/admin/adatvedelem");
+  return summary.pending
+    ? { state: "conflict", code: "ERASURE_PENDING", message: ERASURE_TEXTS.retryPending }
+    : { state: "success", code: "ERASURE_DONE", message: ERASURE_TEXTS.retryErased };
 }
 
 export async function saveAdvancedSettingsAction(

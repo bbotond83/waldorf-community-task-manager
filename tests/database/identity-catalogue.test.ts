@@ -526,6 +526,17 @@ export const ELEVATED: Record<
   migration_load_key_check: "service_role",
   platform_fingerprint_key_ensure: INTERNAL,
   platform_fingerprint_lock: INTERNAL,
+  // Data safety U2, FR5 (the address erasure): the pending list and the retry check their caller (a super admin of the
+  // community); the two answers about the sign-in user's deletion are the server's admin access only; erasing an
+  // account, the erasure list of an answer and the address check's two helpers are internal.
+  erasure_list: "authenticated",
+  erasure_retry_start: "authenticated",
+  erasure_done: "service_role",
+  erasure_failed: "service_role",
+  identity_erase_account: INTERNAL,
+  identity_erasure_list: INTERNAL,
+  directory_address_refusal: INTERNAL,
+  directory_address_answer: INTERNAL,
 };
 
 /** Tables with row-level security and the test that covers each (NFR1.2): fails when one has no entry. */
@@ -602,6 +613,9 @@ const POLICY_TEST_COVERAGE: Record<string, string> = {
     "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
   blocked_family_names:
     "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
+  removed_member_accounts:
+    "sign-in-erasure.test.ts (no policy: no direct access for any role)",
+  sign_in_erasures: "sign-in-erasure.test.ts (no policy: no direct access for any role)",
 };
 
 /**
@@ -687,6 +701,8 @@ const PROBE_DECISION: Record<string, string> = {
   timed_check_runs: "none: U5 table, never a detail screen",
   fingerprint_key_check: "none: no application access",
   blocked_family_names: "none: no application access",
+  removed_member_accounts: "none: no application access",
+  sign_in_erasures: "none: no application access",
 };
 
 for (const schema of IDENTITY_SCHEMAS) {

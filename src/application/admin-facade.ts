@@ -12,6 +12,8 @@ import type {
   FamilyNameListModel,
   LifecycleOutcomeModel,
   LifecycleListModel,
+  ErasureRetryModel,
+  PendingErasureListModel,
   DeliveryProblemsModel,
   DeliveryRetryOutcome,
   AdvancedSettingsModel,
@@ -44,6 +46,8 @@ export type AdminOperation =
   | "governance.list"
   | "lifecycle.list"
   | "lifecycle.run"
+  | "lifecycle.erasures"
+  | "lifecycle.retry"
   | "settings.get"
   | "settings.save";
 
@@ -357,6 +361,35 @@ export class AdminLifecycleApplication {
       session,
       "lifecycle",
       "lifecycle.run",
+      input,
+    );
+  }
+
+  /** The pending erasures of removed members' sign-in users (data safety U2, BR5.7); a super admin's alone. */
+  erasures(
+    session: SessionContext,
+    scope: Scope,
+  ): Promise<ApplicationResult<PendingErasureListModel>> {
+    return invokeAdmin(this.pipeline, this.domain, session, {
+      scope,
+      resource: "lifecycle",
+      action: "read",
+      operation: "lifecycle.erasures",
+      payload: {},
+    });
+  }
+
+  /** Starts a retry of one pending erasure (BR5.4): `id` is the erasure. */
+  retryErasure(
+    session: SessionContext,
+    input: AdminCommandInput,
+  ): Promise<ApplicationResult<ErasureRetryModel>> {
+    return invokeAdminCommand(
+      this.pipeline,
+      this.domain,
+      session,
+      "lifecycle",
+      "lifecycle.retry",
       input,
     );
   }

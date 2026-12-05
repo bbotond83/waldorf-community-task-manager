@@ -9,6 +9,7 @@ import type {
 } from "../application/index.ts";
 import type { DatabaseClient } from "../runtime/database/client.ts";
 import { malformedResponse } from "./errors.ts";
+import { toErasureTargets } from "./erasures.ts";
 import { DataGateway, type Envelope } from "./gateway.ts";
 import { refused, toOutcome } from "./results.ts";
 import { asRow, asRows, integer, isUuid, oneOf, optionalText, text, type Row } from "./values.ts";
@@ -80,10 +81,13 @@ function toAccountIds(value: unknown): readonly string[] {
 
 /** What a removal command did. A repeated click returns the stored result, so it reads the same. */
 function toReport(envelope: Envelope, subject: RemovalSubjectModel): RemovalReportModel {
+  // Data safety U2 (BR5.1): a parent removed alone answers the sign-in user to delete; a family removal answers none.
+  const erasures = toErasureTargets(envelope.erasures);
   return Object.freeze({
     subject,
     steps: toRemovalSteps(envelope.steps),
     endedAccountIds: toAccountIds(envelope.ended_account_ids),
+    ...(erasures.length ? { erasures } : {}),
     groupsLeftWithoutCoordinator: toGroups(envelope.groups_left_without_coordinator),
     auditEvidenceId: text(envelope, "audit_event_id"),
   });

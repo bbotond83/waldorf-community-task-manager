@@ -548,3 +548,44 @@ test("the U8 functions are defined, slot_give_up plans reminders again and sends
     assert.match(functions.get(name)!.body, /notice_send\(/, name);
   }
 });
+
+/**
+ * Data safety U2 (the fingerprint block of Part A, the sign-in erasure of Part B) adds the key check, the fingerprint
+ * lock, the erasure tables' functions and the address check's new steps. None changes a place and none tells anyone,
+ * so none is a wrapped use case. The family removal and the later run keep their own hooks: the run stays on the extra
+ * list and parent_remove stays decided without a wrapper.
+ */
+test("the data safety U2 functions change no assignment, send no notice and are not part of the hand-off list", () => {
+  const functions = definitions();
+  const changing = writers(functions);
+  const callable = callableBySignedInAccounts();
+  const u2 = [
+    "platform_fingerprint_key_ensure",
+    "platform_fingerprint_lock",
+    "migration_load_key_check",
+    "identity_erase_account",
+    "identity_erasure_list",
+    "erasure_list",
+    "erasure_retry_start",
+    "erasure_done",
+    "erasure_failed",
+    "directory_address_refusal",
+    "directory_address_answer",
+  ];
+  for (const name of u2) {
+    assert.ok(functions.has(name), `${name} is defined by the migrations`);
+    assert.equal(changing.has(name), false, `${name} writes no assignment`);
+    assert.doesNotMatch(functions.get(name)!.body, /notice_send\(/, `${name} tells nobody`);
+    assert.equal(
+      NOTIFICATION_USE_CASES.some((useCase) => useCase.replaceAll(".", "_") === name),
+      false,
+      `${name} is not a wrapped use case`,
+    );
+  }
+  // Only the load's key check and the super admin's list and retry are callable by signed-in accounts; the rest are
+  // internal or admin access.
+  assert.deepEqual(
+    u2.filter((name) => callable.has(name)),
+    ["migration_load_key_check", "erasure_list", "erasure_retry_start"],
+  );
+});

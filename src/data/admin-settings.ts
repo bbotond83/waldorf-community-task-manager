@@ -19,6 +19,7 @@ import {
   type FingerprintKeyResult,
   keyCheckValue,
 } from "./family-fingerprint.ts";
+import { toErasureTargets } from "./erasures.ts";
 import type { DataGateway } from "./gateway.ts";
 import { payloadFlag, payloadNumber, payloadText, type Payload } from "./payload.ts";
 import { toRemovalSteps } from "./removal.ts";
@@ -226,11 +227,14 @@ export async function runLifecycle(
   );
   return toOutcome(envelope, (result) => {
     const state = result.outcome === "deleted" ? "deleted" : "anonymized";
+    // Data safety U2 (BR5.1, BR5.3): the sign-in users of the family's parents, deleted by the server after this answer.
+    const erasures = toErasureTargets(result.erasures);
     return Object.freeze({
       familyId: id,
       state,
       auditEvidenceId: optionalText(result, "audit_event_id") ?? "",
       steps: toRemovalSteps(result.steps),
+      ...(erasures.length ? { erasures } : {}),
     });
   });
 }

@@ -579,7 +579,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
 
     // Current behaviour that the removal and restore screens' wording rests on: the directory loses the address, the
     // closed sign-in account keeps it. Changing either side means changing those screens' sentences.
-    it("restore: the directory has no address, the closed account keeps it, and it cannot be entered again", async () => {
+    // Data safety U2 (BR4.3): the kept account's address is free again for its own restored parent only.
+    it("restore: the directory has no address, the closed account keeps it, and only its own parent can enter it again", async () => {
       const address = (await db.query("select email from accounts where id = $1", [PARENT_F1]))
         .rows[0].email as string;
       succeeded(await removeFamily(db, schema));
@@ -605,7 +606,16 @@ for (const schema of DIRECTORY_SCHEMAS) {
         await parentVersion(db, PARENT_ROW_F1),
         JSON.stringify({ email: address }),
       ]);
-      assert.equal(edited.code, "EMAIL_UNAVAILABLE", JSON.stringify(edited));
+      assert.equal(edited.state, "success", JSON.stringify(edited));
+      // Anyone else is still refused; the super admin is told why.
+      const other = await fn(SUPER_ADMIN, "family_add($1, $2)", [
+        nextKey("fa"),
+        JSON.stringify({
+          display_name: "Kitalált másik család",
+          parents: [{ display_name: "Kitalált Másik Szülő", email: address }],
+        }),
+      ]);
+      assert.equal(other.code, "EMAIL_HELD_BY_REMOVED_FAMILY", JSON.stringify(other));
     });
 
     it("restore: a parent who had been removed on their own does not come back with the family (BR207.1)", async () => {

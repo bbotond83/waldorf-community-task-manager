@@ -99,6 +99,37 @@ export const REMOVAL_TEXTS = Object.freeze({
   flaggedItems: "Intézendő tételek",
 });
 
+/**
+ * What a super admin reads about erasing removed members' sign-in addresses (data safety U2; BR5.3, BR5.4, BR5.7).
+ * Counts only, never an address or a name.
+ */
+export const ERASURE_TEXTS = Object.freeze({
+  pendingNotice: (count: number) =>
+    `${count} bejelentkezési cím törlése még nem sikerült; ezek az Adatvédelem oldalon újrapróbálhatók.`,
+  retryErased: "A bejelentkezési cím törölve.",
+  retryPending: "A bejelentkezési cím törlése most sem sikerült; később újrapróbálható.",
+  listTitle: "Függő címtörlések",
+  listIntro:
+    "Eltávolított tagok bejelentkezési címei, amelyeket a bejelentkezési szolgáltatás még nem törölt.",
+  empty: "Nincs függő címtörlés.",
+  retry: "Újrapróbálás",
+  reason: "Ok",
+  createdAt: "Létrejött",
+  attempts: "Próbálkozások",
+  lastFailure: "Utolsó hiba",
+  noFailure: "Még nem volt próbálkozás",
+  reasons: Object.freeze({
+    family_anonymised: "Család anonimizálva",
+    family_deleted: "Család törölve",
+    parent_removed: "Szülő eltávolítva",
+    account_replaced: "Fiók lecserélve",
+  }),
+  failures: Object.freeze({
+    unavailable: "A szolgáltatás nem volt elérhető",
+    rejected: "A szolgáltatás elutasította",
+  }),
+});
+
 export const REMOVAL_BLOCK_LABELS: Readonly<Record<RemovalBlock, string>> = Object.freeze({
   rota_planning: "Tanévi beosztás",
   dutychanges: "Cserék és lemondások",

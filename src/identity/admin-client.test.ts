@@ -115,6 +115,28 @@ describe("the server-only admin access (BR2.16, BR2.23)", () => {
     );
   });
 
+  it("allows the two erasure answers and sends them to the configured schema (data safety U2, BR5.3)", async () => {
+    const { admin, seen } = adminWith(() => json(200, { state: "success", code: "done" }));
+    assert.ok(ADMIN_FUNCTIONS.includes("erasure_done"));
+    assert.ok(ADMIN_FUNCTIONS.includes("erasure_failed"));
+    const done = await admin.callFunction("erasure_done", { p_erasure_id: "e-1" });
+    const failed = await admin.callFunction("erasure_failed", {
+      p_erasure_id: "e-1",
+      p_kind: "unavailable",
+      p_status: null,
+    });
+    assert.equal(done.ok && done.value.code, "done");
+    assert.equal(failed.ok && failed.value.code, "done");
+    assert.deepEqual(
+      seen.map((entry) => entry.url),
+      [
+        "http://127.0.0.1:54321/rest/v1/rpc/erasure_done",
+        "http://127.0.0.1:54321/rest/v1/rpc/erasure_failed",
+      ],
+    );
+    assert.equal((seen[1]!.init.headers as Record<string, string>)["Content-Profile"], "worker_2");
+  });
+
   it("maps database errors and outages of a function call to rejected and unavailable, and a body without a state to unavailable", async () => {
     const failing = adminWith(() => json(400, { code: "P0001", message: "boom" }));
     assert.deepEqual(await failing.admin.callFunction("identity_housekeeping", {}), {

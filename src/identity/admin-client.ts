@@ -56,6 +56,9 @@ export const ADMIN_FUNCTIONS = [
   "notice_email_claim",
   "notice_email_sweep",
   "notice_email_record",
+  // Data safety U2 (BR5.3, BR5.4): the answers about a sign-in user's deletion.
+  "erasure_done",
+  "erasure_failed",
 ] as const;
 export type AdminFunctionName = (typeof ADMIN_FUNCTIONS)[number];
 

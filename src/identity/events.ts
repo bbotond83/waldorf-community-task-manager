@@ -28,7 +28,10 @@ export type SecurityEventCode =
   | "password_change_audit_failed"
   | "sessions_end_failed"
   | "email_change_mail_failed"
-  | "email_rate_limited";
+  | "email_rate_limited"
+  // Data safety U2 (BR5.3, BR5.4): a removed member's sign-in user was deleted, or its deletion failed.
+  | "erasure_done"
+  | "erasure_failed";
 
 export type EventSubject = { account: string } | { address: string } | Record<string, never>;
 
