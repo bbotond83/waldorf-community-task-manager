@@ -3,78 +3,85 @@
 ## Run Record
 
 - Date: 2026-12-01
-- Commit: 7a55e5dd28bae579cb83196bb20e0f812e1ca4ad
-- Breadth requested: full rescan at Minimal depth, then a revision that re-checked the test folders and a few screens, then one that traced the remaining fixed dates of 2027 or later (see `code-quality-assessment.md`), then one that recorded an npm audit result supplied by the coordinator (see `dependencies.md`). The scope is `partial` because other areas were only skimmed.
-- Depth of the test folders: `tests/database/`, `tests/browser/`, `tests/coverage/`, `tests/integration/`, `tests/unit/` and `tests/support/` were verified per file for purpose and date handling (file headers or test names, date and clock signals, representative date lines, and the shared date helpers). Test bodies were mostly not read line by line, so this does not vouch for each assertion.
+- Commit: 1e04093b95636dac2ba8552f4b4f2d35f3e2a9ce
+- Repository: waldorf-community-task-manager
+- Run type: a full rescan with a deep focus on the data safety items, followed by a revision that merged a full reading of the data safety database tests into it. The result is a partial analysis because most of the repository was skimmed.
+- Revision: 20 test files and 2 test helpers in `tests/database/` were read in full. Nothing else was scanned again.
+- Method: reading and text search only. No tests, builds or programs were run, and the database was not touched.
+- Depth note: the migrations numbered 20261073, 20261074, 20261075 and 20261078 were read in full. The migrations numbered 20261047, 20261049, 20261051, 20261056, 20261058, 20261059, 20261062, 20261065, 20261067 and 20261071 were read only in the sections the data safety items depend on, so they are not listed as analyzed paths. The other test support files that the analyzed tests import are not listed either.
+- Path note: the family removal result page (`app/admin/nyilvantartasok/[id]/eltavolitas/eredmeny/page.tsx`) was also read. It is left out of the scope block because its path contains bracket characters, and its parent folders were not analyzed.
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: ovis-quick-fixes
-fingerprint: ccaae904109018b2974d667190ebfdebd5afb784
+intent: data-safety-hardening
+fingerprint: 60d30aaf4aa978f9c8a2c4405d0fb0a230480f80
 analyzed:
   paths:
+    - supabase/migrations/20261073_removal_and_anonymisation.sql
+    - supabase/migrations/20261074_spreadsheet_load.sql
+    - supabase/migrations/20261075_swap_pick_race_fixes.sql
+    - supabase/migrations/20261078_weekend_pick_assign_family.sql
+    - src/data/session.ts
+    - src/runtime/production/access.ts
+    - scripts/spreadsheet-load/loader.ts
+    - scripts/spreadsheet-load/source-keys.ts
+    - app/admin/_lib/removal.ts
+    - app/admin/_components/AdminMutationForm.tsx
+    - app/admin/_components/RemovalResult.tsx
+    - app/admin/adatvedelem/page.tsx
+    - .github/workflows/ci.yml
     - package.json
-    - tsconfig.json
+    - proxy.ts
+    - next.config.ts
     - vitest.config.ts
     - eslint.config.mjs
-    - stylelint.config.mjs
-    - next.config.ts
-    - proxy.ts
-    - README.md
-    - .github/workflows/ci.yml
-    - scripts/db/runner.ts
-    - scripts/db/shuffled-tests.ts
-    - scripts/verification/run-local-verification.ts
-    - scripts/verification/parts.ts
-    - scripts/verification/scan-core.ts
-    - scripts/verification/scan-artifacts.ts
-    - src/access/role-policy.ts
-    - src/application/facade-pipeline.ts
-    - src/data/gateway.ts
-    - src/runtime/production/composition.ts
-    - src/runtime/production/services.ts
-    - app/_checklists/ChecklistScreens.tsx
-    - app/admin/_components/UnpickedList.tsx
-    - app/api/readiness/route.ts
-    - app/munkatars/beosztas/route.ts
-    - supabase/migrations/20261075_swap_pick_race_fixes.sql
+    - .gitignore
+    - SECURITY.md
+    - tests/database/animal-slot-races.test.ts
+    - tests/database/checklist-claims-races.test.ts
+    - tests/database/checklist-removal.test.ts
+    - tests/database/events-removal.test.ts
+    - tests/database/events-signups-races.test.ts
+    - tests/database/kernel-race.test.ts
+    - tests/database/library-races.test.ts
+    - tests/database/lifecycle.test.ts
+    - tests/database/relative-dates.ts
+    - tests/database/removal-commands.test.ts
+    - tests/database/removal-duties.test.ts
+    - tests/database/removal-lifecycle.test.ts
+    - tests/database/removal-races.test.ts
+    - tests/database/removal-reads.test.ts
+    - tests/database/removal-same-moment.test.ts
+    - tests/database/removal-support.ts
+    - tests/database/removal-texts.test.ts
+    - tests/database/swaps-races.test.ts
+    - tests/database/todo-races.test.ts
+    - tests/database/todo-removal.test.ts
     - tests/database/weekend-picks-races.test.ts
-    - tests/database/weekend-picks-support.ts
-    - tests/unit/eslint-glob-compatibility.test.ts
-    - playwright.config.ts
-    - scripts/db/seed/write.ts
-    - tests/database/
-    - tests/browser/
-    - tests/coverage/
-    - tests/integration/
-    - tests/unit/
-    - tests/support/
-    - tests/setup.ts
-    - tests/fixtures/fictitious/README.md
-    - tests/fixtures/fictitious/mapping.json
-    - tests/fixtures/fictitious/workbook-source.json
-    - scripts/spreadsheet-load/test-workbook.ts
-    - src/runtime/RotaOverview.tsx
-    - app/admin/feladatok/[id]/page.tsx
-    - app/szulo/cserek/page.tsx
-    - app/admin/_components/RemovalResult.tsx
-    - app/admin/emlekeztetok/page.tsx
-    - src/application/delivery-labels.ts
-    - scripts/db/moved-clock.ts
-    - scripts/db/moved-clock-preload.ts
+    - tests/database/working-groups-races.test.ts
   components:
-    - Request Proxy
-    - CI Workflow
+    - Production Access Resolution
+    - Removal Database Transaction
+    - Spreadsheet Load Database Interface
+    - Data Safety Database Tests
 shallow:
   paths:
     - app/
     - src/
     - scripts/
     - supabase/
+    - tests/
     - verification/
-    - package-lock.json
-    - tests/fixtures/fictitious/workbook.xlsx
+    - public/
+    - README.md
+    - DESIGN.md
+    - HASZNALATI_UTMUTATO_HU.md
+    - LICENSE
+    - playwright.config.ts
+    - stylelint.config.mjs
+    - tsconfig.json
+    - .env.example
 ```

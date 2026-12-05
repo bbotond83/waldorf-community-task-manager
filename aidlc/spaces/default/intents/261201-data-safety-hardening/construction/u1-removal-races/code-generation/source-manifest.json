@@ -1,0 +1,17 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-removal-races",
+  "version": 1,
+  "writes": [
+    { "path": "supabase/migrations/20261079_removal_races_lock_order.sql" },
+    { "path": "tests/database/removal-lock-support.ts" },
+    { "path": "tests/database/removal-named-locks.test.ts" },
+    { "path": "tests/database/removal-complete-sets.test.ts" },
+    { "path": "tests/database/removal-lock-order.test.ts" },
+    { "path": "tests/database/identity-catalogue.test.ts" },
+    { "path": "package.json" },
+    { "path": "scripts/db/shuffled-tests.ts" },
+    { "path": "src/runtime/database/client.ts" },
+    { "path": "src/runtime/database/client.test.ts" }
+  ]
+}

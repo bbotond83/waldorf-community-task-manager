@@ -85,7 +85,9 @@ const NETWORK_MESSAGE = /fetch failed|network|timed? ?out|econn|enotfound|socket
 function isRetryable(error: PostgrestLikeError): boolean {
   const code = error.code ?? "";
   if (code.startsWith("08") || code.startsWith("53") || code.startsWith("57P")) return true;
-  if (code === "40001" || code === "40P01" || /^PGRST00[0-3]$/.test(code)) return true;
+  // 55P03: a wait for a lock passed the function's 5 second limit (U1); like a deadlock, the caller may try again.
+  if (code === "40001" || code === "40P01" || code === "55P03" || /^PGRST00[0-3]$/.test(code))
+    return true;
   if (error.status !== undefined && RETRYABLE_STATUS.has(error.status)) return true;
   return code === "" && NETWORK_MESSAGE.test(error.message ?? "");
 }

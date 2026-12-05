@@ -1,94 +1,56 @@
 # Component Inventory
 
+## Coverage Note
+
+"Deep" means every file named for the component was read and understood. All other components were skimmed. Dependencies marked as seen come from an import search or the files read.
+
 ## Application Components
 
-### Role Area Screens
-- **Location**: `app/szulo/`, `app/teacher/`, `app/admin/`, `app/informacio/`
-- **Responsibility**: route pages and role-specific actions, including the admin "Ki nem választott?" list, task detail, delivery failures, removal results and the parent's swap requests.
-- **Depends on**: Feature Screen Modules, Application Facades.
-
-### Feature Screen Modules
-- **Location**: `app/_animal/`, `_checklists/`, `_events/`, `_info/`, `_library/`, `_recurring/`, `_todo/`, `_lib/`
-- **Responsibility**: screens, forms, actions and result texts shared across role areas.
-- **Depends on**: Application Facades, Runtime Composition.
-
-### Identity Screens
-- **Location**: `app/_identity/`, sign-in, password reset, invitation, email confirmation and no-access pages
-- **Responsibility**: account flows.
-- **Depends on**: Identity Library.
-
-### Request Proxy
-- **Location**: `proxy.ts`, `next.config.ts`
-- **Responsibility**: session cookie renewal, content security policy, security headers.
-- **Depends on**: Identity Library.
-
-### Runtime Composition
-- **Location**: `src/runtime/`
-- **Responsibility**: configuration, database client, per-request facades, navigation, shared UI including the rota overview and duty card.
-- **Depends on**: Application Facades, Data Adapters.
+### Web Delivery
+app/. Screens, server actions, route handlers, Hungarian copy. Uses facades, data ports, identity and runtime. Skimmed.
 
 ### Application Facades
-- **Location**: `src/application/`
-- **Responsibility**: one facade per feature, shared pipeline, authorization, contracts, formatting and labels.
-- **Depends on**: Access Policy.
+src/application/. Authorization, input checks, result translation and formatting. Imports Access Policy. Skimmed.
+
+### Data Ports
+src/data/. Calls to database functions and reads, error mapping, shared texts. Imports application types, access types and the runtime database client. Skimmed except `session.ts`.
 
 ### Access Policy
-- **Location**: `src/access/`
-- **Responsibility**: four roles, scope rules and what each grant allows.
-- **Depends on**: nothing.
+src/access/. Role policy and adapters. The import search found no import into another src module. Skimmed.
 
-### Data Adapters
-- **Location**: `src/data/`
-- **Responsibility**: ports over database functions, envelope reading, error typing.
-- **Depends on**: Database Kernel, Runtime Composition (client).
+### Identity
+src/identity/. Sign-in, invitations, accounts, password and e-mail change, session cookies, mail. Imports application and runtime. Skimmed.
 
-### Identity Library
-- **Location**: `src/identity/`
-- **Responsibility**: sign-in with lockout, sessions, invitations, reset, email change, mail.
-- **Depends on**: sign-in service, Database Kernel, nodemailer.
+### Runtime Composition
+src/runtime/ outside the next component: configuration, database client, composition, shared UI. Skimmed.
 
-## Database and Tooling Components
+### Production Access Resolution
+src/data/session.ts and src/runtime/production/access.ts. Reads the caller's grants and parent link and decides which area opens. Used by app/admin/_lib/session.ts. Deep.
 
-### Database Kernel
-- **Location**: `supabase/`
-- **Responsibility**: tables, row-level security and functions for identity, directory, duties and rotas, swaps, notices, events, checklists, to-do, recurring duties, animal care, library, removal and audit.
-- **Depends on**: Postgres and the sign-in service.
+## Database Components
+
+### Database Domain Functions
+supabase/migrations/ apart from the two components below. Tables, row-level security, commands and reads for every business area. Skimmed; some sections were read for specific findings.
+
+### Removal Database Transaction
+M073. Family standing lock, per-domain removal steps, parent and family removal, restore, lifecycle list and run. Calls steps owned by other areas. Deep. Its screens (app/admin/) and facade were only partly read or not read.
+
+### Spreadsheet Load Database Interface
+M074, scripts/spreadsheet-load/loader.ts and source-keys.ts. Service-only load functions, source keys and the database call layer. Deep.
+
+## Tooling Components
+
+### Spreadsheet Load Script
+scripts/spreadsheet-load/ apart from the files above: workbook reading, file gate, layout check, planners, runner, report. Skimmed.
 
 ### Database Tooling
-- **Location**: `scripts/db/`
-- **Responsibility**: local stack control, migration runner, worker schemas, seed, reset, shuffled and moved-clock test runs.
-- **Depends on**: Database Kernel.
+scripts/db/: stack start and stop, migrate, seed, reset, worker schemas, shuffled and moved-clock runs. Skimmed.
 
-### Spreadsheet Load
-- **Location**: `scripts/spreadsheet-load/`
-- **Responsibility**: one-off, local-only load of parents, to-do tasks and books; a separate builder makes the invented test workbook.
-- **Depends on**: Database Kernel, SheetJS.
+### Verification Pipeline
+scripts/verification/ and .github/workflows/ci.yml. The workflow was read; the scripts were skimmed.
 
-### Timed Run
-- **Location**: `scripts/timed-run.ts`
-- **Responsibility**: daily and Friday-noon checks and email delivery, run by hand.
-- **Depends on**: Database Kernel, SMTP.
-
-### Verification Tooling
-- **Location**: `scripts/verification/`, `verification/`, `scripts/start-smoke.mjs`
-- **Responsibility**: local acceptance run, evidence reports, privacy, secret, SAST and no-deploy scans.
-- **Depends on**: Test Suites.
+### Data Safety Database Tests
+Deep. These files in tests/database/: animal-slot-races, checklist-claims-races, checklist-removal, events-removal, events-signups-races, kernel-race, library-races, lifecycle, removal-commands, removal-duties, removal-lifecycle, removal-races, removal-reads, removal-same-moment, removal-texts, swaps-races, todo-races, todo-removal, weekend-picks-races and working-groups-races (each `.test.ts`), with the helpers relative-dates.ts and removal-support.ts. They cover removal, lifecycle, two-at-once cases and the clock-change helper. The other support files they import were not read in full.
 
 ### Test Suites
-- **Location**: `tests/`, `src/**/*.test.ts`, `scripts/**/*.test.ts`, `playwright.config.ts`
-- **Responsibility**: domain, delivery, database and browser tests (folder map in `code-structure.md`).
-- **Depends on**: all application components; database and browser tests need the local stack.
-
-### CI Workflow
-- **Location**: `.github/workflows/ci.yml`
-- **Responsibility**: five parallel verification parts behind the `Validate` check; build evidence on `main`.
-- **Depends on**: Verification Tooling.
-
-## Components Touched by the Current Intent
-
-| Fix | Components |
-|---|---|
-| Admin weekend pick | Database Kernel, Test Suites; possibly Data Adapters and Role Area Screens if the contract changes |
-| All done wording | Feature Screen Modules, Test Suites |
-| Sign-up note hint | Feature Screen Modules, Test Suites |
-| Dependency findings | Development dependencies of Verification Tooling (lint chain) |
+tests/ apart from the component above, and colocated tests. Skimmed; some cases were read in excerpt.

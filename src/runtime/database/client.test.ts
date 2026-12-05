@@ -109,6 +109,7 @@ describe("database client wrapper", () => {
     const replies: Reply[] = [
       { data: null, error: { code: "08006", message: "connection failure" } },
       { data: null, error: { code: "40001", message: "serialization failure" } },
+      { data: null, error: { code: "55P03", message: "lock not available" } },
       { data: null, error: { message: "boom" }, status: 503 },
       { data: null, error: { code: "PGRST002", message: "schema cache" } },
     ];
@@ -138,6 +139,8 @@ describe("database client wrapper", () => {
   it("maps any other unexpected error, and an empty response, to terminal", async () => {
     const replies: Reply[] = [
       { data: null, error: { code: "XX000", message: "internal error" } },
+      // A neighbouring code of 55P03 is not retried: only "lock not available" is.
+      { data: null, error: { code: "55006", message: "object in use" } },
       { data: null, error: null },
       () => {
         throw new Error("something unrelated");
