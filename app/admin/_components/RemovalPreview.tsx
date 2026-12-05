@@ -7,19 +7,20 @@ import { REMOVAL_BLOCK_LABELS, REMOVAL_TEXTS } from "../../../src/data/copy.ts";
 
 /**
  * What the two removal confirmations share (U14): what happens, the counts per area and the groups that will be left
- * without a coordinator. Each sentence states what the removal does; the directory loses the address, while the closed
- * sign-in account keeps it, and the words say so.
+ * without a coordinator. Each sentence states what the removal does. Data safety U2 (BR4.6, BR5.1): a parent removed
+ * alone loses the sign-in address at once; a removed family's sign-in addresses stay locked until the final delete or
+ * anonymisation, and a member signs in again only through a new invitation at their own address.
  */
 const CONSEQUENCES: Readonly<Record<RemovalSubjectModel["kind"], readonly string[]>> = {
   parent: [
-    "a szülő bejelentkezése megszűnik, és minden munkamenete véget ér;",
-    "a telefonszáma, az e-mail-címe és a megosztott adatai törlődnek a névjegyzékből (a lezárt bejelentkezési fiók az e-mail-címet megőrzi);",
+    "a szülő bejelentkezése megszűnik, minden munkamenete véget ér, és a bejelentkezési címe törlődik;",
+    "a telefonszáma, az e-mail-címe és a megosztott adatai törlődnek a névjegyzékből;",
     "a nyitott meghívója érvénytelenné válik;",
     "a szülő eltűnik a névsorból, a korábbi bejegyzéseknél „korábbi tag” néven szerepel.",
   ],
   family: [
-    "minden szülő bejelentkezése megszűnik;",
-    "a telefonszámok, e-mail-címek és megosztott adatok törlődnek a névjegyzékből (a lezárt bejelentkezési fiók az e-mail-címet megőrzi);",
+    "minden szülő bejelentkezése megszűnik; visszaállítás után is csak új meghívóval, a saját e-mail-címére léphet be újra;",
+    "a telefonszámok, e-mail-címek és megosztott adatok törlődnek a névjegyzékből; a bejelentkezési címek a végleges törléskor vagy anonimizáláskor törlődnek;",
     "a jövőbeli kézi feladathelyek felszabadulnak;",
     "a beosztás és az állatgondozás helyei megmaradnak, és átosztásra várnak;",
     "a korábbi bejegyzéseknél „korábbi család” néven szerepel;",

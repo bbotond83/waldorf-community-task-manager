@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { recordingEvents } from "../../tests/support/identity-fakes.ts";
 import { createAdminAccess } from "./admin-client.ts";
-import { ERASURE_BUDGET_MS, runErasures, type ErasureTarget } from "./erasures.ts";
+import { ERASURE_BUDGET_MS, erasureTargets, runErasures, type ErasureTarget } from "./erasures.ts";
 import type { FetchLike } from "./service.ts";
 
 /**
@@ -178,5 +178,22 @@ describe("the time budget and the counts (P4, NFR: 20 seconds)", () => {
     const { admin, events, seen } = network(() => json(200, {}));
     assert.deepEqual(await runErasures([], { admin, events }), { erased: 0, pending: 0 });
     assert.equal(seen.length, 0);
+  });
+});
+
+describe("reading the erasure list of an admin-access answer", () => {
+  it("keeps well-formed ids and leaves out anything else", () => {
+    assert.deepEqual(
+      erasureTargets([
+        { erasure_id: ERASURE(1), user_id: USER(1) },
+        { erasure_id: "not-an-id", user_id: USER(2) },
+        { erasure_id: ERASURE(3) },
+        null,
+        "text",
+      ]),
+      [target(1)],
+    );
+    assert.deepEqual(erasureTargets(undefined), []);
+    assert.deepEqual(erasureTargets({ erasure_id: ERASURE(1) }), []);
   });
 });

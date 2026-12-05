@@ -67,6 +67,11 @@ export const DIRECTORY_REFUSAL_MESSAGES: Readonly<Record<string, string>> = Obje
     "Közben valaki módosította az adatot. Kérjük, töltse újra az oldalt, és próbálja újra.",
   EMAIL_INVALID: "Kérjük, érvényes e-mail-címet adjon meg.",
   EMAIL_UNAVAILABLE: "Ez az e-mail-cím nem használható.",
+  // Data safety U2 (BR4.3, BR5.5): only a super admin is told which of the two held the address.
+  EMAIL_HELD_BY_REMOVED_FAMILY:
+    "Ez a cím egy eltávolított család tagjáé. Csak ő kaphatja meg újra, a család visszaállítása után, új meghívóval.",
+  EMAIL_ERASURE_PENDING:
+    "Ennek a címnek a törlése még nem fejeződött be. Az Adatvédelem oldalon újrapróbálható; utána a cím újra használható.",
   EMAIL_RATE_LIMITED:
     "Túl sok levelet kértek erre a címre rövid idő alatt. Kérjük, próbálja később.",
   EMAIL_REQUEST_NOT_PENDING: "Nincs függőben lévő címváltoztatási kérés.",

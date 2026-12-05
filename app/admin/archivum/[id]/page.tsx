@@ -29,8 +29,8 @@ function FamilyRestoreSummary({ familyId }: Readonly<{ familyId: string }>) {
       <h3>Ami nem áll vissza:</h3>
       <ul>
         <li>
-          a bejelentkezések – minden szülőnek új meghívó kell (akinek volt fiókja, annak a korábbi
-          e-mail-címe jelenleg nem adható meg újra);
+          a bejelentkezések – minden szülőnek új meghívó kell a saját e-mail-címére; akinek volt
+          fiókja, az elfogadás után ugyanazt a fiókot kapja vissza, új jelszóval;
         </li>
         <li>a csoporttagságok és koordinátori szerepek;</li>
         <li>a vállalások, cserék, értesítések és a felszabadított helyek;</li>

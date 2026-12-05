@@ -23,6 +23,26 @@ export interface ErasureDependencies {
   readonly budgetMs?: number;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Reads the erasure list of an admin-access answer (`[{erasure_id, user_id}]`, the acceptance at a different address).
+ * An entry of another shape is left out: it stays pending in the database and the data protection page lists it.
+ */
+export function erasureTargets(value: unknown): ErasureTarget[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry: unknown) => {
+    if (!entry || typeof entry !== "object") return [];
+    const { erasure_id: erasureId, user_id: userId } = entry as Record<string, unknown>;
+    return typeof erasureId === "string" &&
+      UUID.test(erasureId) &&
+      typeof userId === "string" &&
+      UUID.test(userId)
+      ? [{ erasureId, userId }]
+      : [];
+  });
+}
+
 /** How one deletion answer is recorded: done, or failed with its kind and the service's status. */
 type Recorded =
   { done: true } | { done: false; kind: "unavailable" | "rejected"; status: number | null };

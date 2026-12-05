@@ -537,6 +537,8 @@ export const ELEVATED: Record<
   identity_erasure_list: INTERNAL,
   directory_address_refusal: INTERNAL,
   directory_address_answer: INTERNAL,
+  // Data safety U2, FR4 (restore and re-invitation): whether a reuse acceptance may still be repeated is internal.
+  invitation_reuse_repeatable: INTERNAL,
 };
 
 /** Tables with row-level security and the test that covers each (NFR1.2): fails when one has no entry. */
@@ -613,8 +615,7 @@ const POLICY_TEST_COVERAGE: Record<string, string> = {
     "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
   blocked_family_names:
     "family-fingerprint-block.test.ts (no policy: no direct access for any role)",
-  removed_member_accounts:
-    "sign-in-erasure.test.ts (no policy: no direct access for any role)",
+  removed_member_accounts: "sign-in-erasure.test.ts (no policy: no direct access for any role)",
   sign_in_erasures: "sign-in-erasure.test.ts (no policy: no direct access for any role)",
 };
 

@@ -32,6 +32,11 @@ export function ParentInvitations({
       data-testid="admin-parents-panel"
     >
       <h2 id="admin-parents-heading">Szülők és meghívók</h2>
+      {/* Data safety U2 (BR4.6): how a removed member comes back. */}
+      <p data-testid="admin-parents-reinvite-note">
+        Az eltávolított tag bejelentkezése megszűnik. Visszaállítás után csak új meghívóval, a saját
+        e-mail-címére léphet be újra; akinek volt fiókja, ugyanazt kapja vissza.
+      </p>
       <ul className="admin-parents-list">
         {parents.map((parent) => {
           const state = accountState(parent);
