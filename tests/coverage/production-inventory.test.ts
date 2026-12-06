@@ -158,8 +158,9 @@ describe("honest executable denominator", () => {
     // Data safety U2 adds the family fingerprint module (src/data/family-fingerprint.ts) and the two key commands
     // (scripts/fingerprint-key: create and replace): 415 + 3. Its sign-in erasure adds the erasure runner
     // (src/identity/erasures.ts), its data adapter (src/data/erasures.ts) and what the three actions share
-    // (app/admin/_lib/erasures.ts): 418 + 3.
-    expect(inventory.length).toBe(421);
+    // (app/admin/_lib/erasures.ts): 418 + 3. Data safety U3 adds the removal-state helper the result pages and the
+    // data protection page share (app/admin/_lib/removal-state.ts): 421 + 1.
+    expect(inventory.length).toBe(422);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "src/runtime/StatusBadge.tsx",

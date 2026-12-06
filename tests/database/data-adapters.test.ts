@@ -1529,6 +1529,25 @@ for (const schema of DIRECTORY_SCHEMAS) {
           "conflict",
           "LIFECYCLE_CONFIRMATION_REQUIRED",
         );
+        // Data safety U3 (BR5.3): a run that expects the other outcome is refused, nothing changes, and the code names
+        // what the run would have done. The family is read in its own list first, so the wrong word is the opposite one.
+        const outcomeList = await admin("super", "lifecycle.list", {});
+        const shown = must(
+          outcomeList.data.candidates.find((candidate) => candidate.id === FAMILY_NO_GROUP),
+          "the archived family is listed",
+        );
+        const actualWord = shown.eligibility === "eligible-delete" ? "deleted" : "anonymized";
+        const wrongWord = actualWord === "deleted" ? "anonymized" : "deleted";
+        check(
+          await admin("super", "lifecycle.run", {
+            id: FAMILY_NO_GROUP,
+            expectedVersion: await version("families", FAMILY_NO_GROUP),
+            confirmed: "yes",
+            expectedOutcome: wrongWord,
+          }),
+          "conflict",
+          `LIFECYCLE_OUTCOME_CHANGED_${actualWord.toUpperCase()}`,
+        );
 
         // Grants
         const grants = await admin("super", "governance.list");
@@ -1559,7 +1578,10 @@ for (const schema of DIRECTORY_SCHEMAS) {
         // proven by the mapping table in src/data/results.test.ts instead.
         // The U7 codes that only the swap and duty-change commands return are proven, with their states, by
         // tests/database/swaps-*.test.ts.
+        // LIFECYCLE_OUTCOME_CHANGED reaches the port as one of two longer codes that name the actual outcome (checked
+        // above); the database's own code is proven in tests/database/lifecycle-outcome.test.ts.
         const unreachable = new Set([
+          "LIFECYCLE_OUTCOME_CHANGED",
           "GRANT_LAST_SUPER_ADMIN",
           "SWAP_CANNOT_BE_APPLIED",
           "SWAP_SLOT_FOLLOWS_WEEK",

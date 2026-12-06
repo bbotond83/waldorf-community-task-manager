@@ -29,6 +29,7 @@ function form(values: Record<string, string> = {}) {
     result.set(key, value);
   return result;
 }
+import { LIFECYCLE_TEXTS } from "../../src/data/copy.ts";
 import * as core from "../../app/admin/actions.ts";
 import * as advanced from "../../app/admin/advanced-actions.ts";
 const initial = { state: "initial" } as const;
@@ -238,6 +239,65 @@ it.each(["FINGERPRINT_KEY_MISSING", "FINGERPRINT_KEY_MISMATCH"])(
       "A titkos kulcs hiányzik, vagy nem egyezik a korábban rögzítettel, ezért nem történt semmi.",
     );
     expect(result.message).not.toMatch(/[0-9a-f]{64}/);
+  },
+);
+const lifecycleForm = (values: Record<string, string> = {}) =>
+  form({
+    familyId: "family-departed",
+    expectedVersion: "1",
+    confirmed: "yes",
+    idempotencyKey: "coverage:lifecycle:0001",
+    ...values,
+  });
+it("the lifecycle run says what it did in the words of its outcome (data safety U3, FR7)", async () => {
+  signIn();
+  const result = await advanced.runLifecycleAction(
+    initial,
+    lifecycleForm({ expectedOutcome: "anonymized" }),
+  );
+  expect(result).toMatchObject({ state: "success", message: LIFECYCLE_TEXTS.success.anonymized });
+});
+it("the lifecycle run refuses an outcome that differs from the screen's and says what it would have been (BR5.3)", async () => {
+  signIn();
+  const result = await advanced.runLifecycleAction(
+    initial,
+    lifecycleForm({ expectedOutcome: "deleted" }),
+  );
+  expect(result).toMatchObject({
+    state: "conflict",
+    code: "LIFECYCLE_OUTCOME_CHANGED_ANONYMIZED",
+    message: LIFECYCLE_TEXTS.outcomeChangedTo.anonymized,
+  });
+  expect(result.message).toMatch(/Semmi sem történt/);
+  // Nothing ran, so the same family is still there: the right outcome now works.
+  // The reloaded screen carries the real outcome, and its request key names it, so it is a new request.
+  const again = await advanced.runLifecycleAction(
+    initial,
+    lifecycleForm({
+      expectedOutcome: "anonymized",
+      idempotencyKey: "coverage:lifecycle:0002",
+    }),
+  );
+  expect(again.state).toBe("success");
+});
+it.each(["retryable", "terminal"])(
+  "an unexpected failure (%s) of the lifecycle run says the outcome is unknown and logs the operation, the code and the key only (BR8.1)",
+  async (scenario) => {
+    signIn();
+    force(scenario);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const result = await advanced.runLifecycleAction(
+      initial,
+      lifecycleForm({ expectedOutcome: "anonymized" }),
+    );
+    expect(result.message).toBe(LIFECYCLE_TEXTS.unknown);
+    expect(result.message).not.toMatch(/semmi sem változott/i);
+    expect(logged).toHaveBeenCalledTimes(1);
+    const [label, fields] = logged.mock.calls[0]!;
+    expect(label).toBe("lifecycle run failed");
+    expect(Object.keys(fields as object).sort()).toEqual(["code", "operation", "requestId"]);
+    expect((fields as { requestId: string }).requestId).toBe("coverage:lifecycle:0001");
+    logged.mockRestore();
   },
 );
 it("runs advanced mutation outcomes with real invalid identities", async () => {

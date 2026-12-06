@@ -148,6 +148,13 @@ const U14_DECIDED_ITSELF = ["parent_remove"];
  */
 const U14_ON_THE_EXTRA_LIST = ["lifecycle_run"];
 
+/**
+ * Data safety U3 (BR5.1, BR5.2): the data protection list tries the run's steps for a family inside a block that always
+ * ends in a deliberate exception, so a signed-in read now reaches the writers of the steps without keeping any change.
+ * It writes no assignment itself and sends no notice; the next test pins that the only way in is the rolled-back trial.
+ */
+const U3_ROLLED_BACK_TRIAL = ["lifecycle_list"];
+
 test("the use cases U4 must connect to notifications are exactly the callable functions that change assignments", () => {
   const functions = definitions();
   assert.ok(functions.size > 80, "the migrations were read");
@@ -161,7 +168,8 @@ test("the use cases U4 must connect to notifications are exactly the callable fu
         !U7_DECIDED_ITSELF.includes(name) &&
         !U8_DECIDED_ITSELF.includes(name) &&
         !U14_DECIDED_ITSELF.includes(name) &&
-        !U14_ON_THE_EXTRA_LIST.includes(name),
+        !U14_ON_THE_EXTRA_LIST.includes(name) &&
+        !U3_ROLLED_BACK_TRIAL.includes(name),
     )
     .sort();
   const listed = NOTIFICATION_USE_CASES.map((name) => name.replaceAll(".", "_")).sort();
@@ -189,6 +197,7 @@ test("the internal helpers that change assignments are reached only through list
     ...U8_DECIDED_ITSELF,
     ...U14_DECIDED_ITSELF,
     ...U14_ON_THE_EXTRA_LIST,
+    ...U3_ROLLED_BACK_TRIAL,
   ]);
   for (const helper of internal) {
     const callers = [...functions.values()].filter(
@@ -526,10 +535,36 @@ test("the U14 duties step changes places only for a family, and parent removal h
     );
     assert.match(functions.get(name)!.body, /notification_after_lifecycle\(/, name);
   }
-  for (const read of ["removal_preview", "removal_flagged_items", "lifecycle_list"]) {
+  for (const read of ["removal_preview", "removal_flagged_items"]) {
     assert.ok(functions.has(read), `${read} exists`);
     assert.equal(writers(functions).has(read), false, `${read} writes no assignment`);
   }
+});
+
+test("the list reaches the removal steps only through the trial, which always ends in an exception and sends no notice (U3 BR5.2)", () => {
+  const functions = definitions();
+  for (const name of U3_ROLLED_BACK_TRIAL) {
+    const body = functions.get(name)!.body;
+    assert.equal(WRITES_ASSIGNMENTS.test(body), false, `${name} writes no assignment itself`);
+    assert.doesNotMatch(
+      body,
+      /lifecycle_removal_apply\(|notification_after_|reminder_plan\(/,
+      name,
+    );
+    assert.match(body, /lifecycle_outcome_trial\(/, `${name} calls the trial`);
+  }
+  const trial = functions.get("lifecycle_outcome_trial")!.body;
+  assert.match(trial, /lifecycle_removal_apply\('family', p_family_id, true\)/);
+  assert.match(trial, /raise exception using errcode = 'u3t01', message = v_outcome/);
+  assert.doesNotMatch(trial, /notification_after_|reminder_plan\(|return v_outcome;\s*end;/);
+  // The only function that calls the trial is the list.
+  const callers = [...functions.values()]
+    .filter(
+      (fn) =>
+        /\blifecycle_outcome_trial\s*\(/.test(fn.body) && fn.name !== "lifecycle_outcome_trial",
+    )
+    .map((fn) => fn.name);
+  assert.deepEqual(callers, U3_ROLLED_BACK_TRIAL);
 });
 
 test("the U8 functions are defined, slot_give_up plans reminders again and sends no wrapped notice", () => {

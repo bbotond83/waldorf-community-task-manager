@@ -4,8 +4,9 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import type { RemovalReportModel } from "../../src/application/index.ts";
+import { LIFECYCLE_TEXTS, REMOVAL_TEXTS } from "../../src/data/copy.ts";
 import { requestWorld } from "../support/request-world.ts";
-import { removedParent } from "../support/port-doubles.ts";
+import { removedParent, RetryableDoubleFailure } from "../support/port-doubles.ts";
 import {
   envelope,
   fakeAdmin,
@@ -38,7 +39,7 @@ const KEY = "attempt:0123456789abcdef";
 const GROUP = "cccccccc-0000-4000-8000-000000000001";
 const WARNING =
   "Egy kijelentkeztetés nem sikerült; a fiók a következő kérésnél úgyis le lesz tiltva.";
-const NOTHING_CHANGED = "Az eltávolítás nem sikerült, semmi sem változott.";
+const UNKNOWN_OUTCOME = REMOVAL_TEXTS.failed;
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -157,15 +158,45 @@ describe("ending the sign-ins after a removal (NFR3.2)", () => {
   });
 });
 
+describe("sending a removal again after an unknown outcome (data safety U3, BR8.2)", () => {
+  it("sends the same key both times, and the repeated send ends the sign-ins and leads to the result page", async () => {
+    const harness = installIdentity();
+    const answer = vi
+      .spyOn(requestWorld.ports.admin, "execute")
+      .mockRejectedValueOnce(new RetryableDoubleFailure("connection lost"))
+      .mockResolvedValue(removedFamily([ACCOUNT_A]) as never);
+    const first = await archive();
+    expect(first.message).toBe(UNKNOWN_OUTCOME);
+    expect(first.message).not.toMatch(/semmi sem változott/);
+    expect(bannedIds(harness.admin)).toEqual([]);
+    const second = await archive();
+    expect(second).toMatchObject({ state: "success", message: "A család eltávolítva." });
+    expect(second.resultPath).toContain("allapot=eltavolitva");
+    expect(bannedIds(harness.admin)).toEqual([ACCOUNT_A]);
+    // The form sends the same content both times, so the database sees one request (the key is the form's field).
+    expect(answer.mock.calls).toHaveLength(2);
+    expect(answer.mock.calls[1]?.[0]).toEqual(answer.mock.calls[0]?.[0]);
+  });
+
+  it("repeating a removal that already finished replays the stored answer, with the same follow-up", async () => {
+    const harness = installIdentity();
+    familyAnswer(removedFamily([ACCOUNT_A]));
+    const first = await archive();
+    const second = await archive();
+    expect(second).toEqual(first);
+    expect(bannedIds(harness.admin)).toEqual([ACCOUNT_A, ACCOUNT_A]);
+  });
+});
+
 describe("a removal that did not happen (NFR4.5)", () => {
-  it("says nothing changed after an unexpected error on a family, and logs no database text", async () => {
+  it("says the outcome is unknown after an unexpected error on a family, and logs no database text", async () => {
     const harness = installIdentity();
     vi.spyOn(requestWorld.ports.admin, "execute").mockRejectedValue(
       new Error("relation todo_tasks does not exist"),
     );
     const result = await archive();
     expect(["retryable", "terminal"]).toContain(result.state);
-    expect(result.message).toBe(NOTHING_CHANGED);
+    expect(result.message).toBe(UNKNOWN_OUTCOME);
     expect(JSON.stringify(logged.mock.calls)).not.toContain("todo_tasks");
     expect(result.resultPath).toBeUndefined();
     expect(logged.mock.calls).toEqual([
@@ -174,13 +205,13 @@ describe("a removal that did not happen (NFR4.5)", () => {
     expect(harness.admin.calls).toEqual([]);
   });
 
-  it("says nothing changed after an unexpected error on a parent", async () => {
+  it("says the outcome is unknown after an unexpected error on a parent", async () => {
     const harness = installIdentity();
     vi.spyOn(requestWorld.ports.directory, "removeParent").mockRejectedValue(
       new Error("relation todo_tasks does not exist"),
     );
     const result = await removeParent();
-    expect(result.message).toBe(NOTHING_CHANGED);
+    expect(result.message).toBe(UNKNOWN_OUTCOME);
     expect(logged.mock.calls).toEqual([
       ["removal failed", { operation: "parent_remove", code: result.code, requestId: KEY }],
     ]);
@@ -228,7 +259,7 @@ describe("a removal that did not happen (NFR4.5)", () => {
     });
     answer.mockRejectedValue(new Error("down"));
     const failed = await archive(familyForm("group"));
-    expect(failed.message).not.toBe(NOTHING_CHANGED);
+    expect(failed.message).not.toBe(UNKNOWN_OUTCOME);
     expect(harness.admin.calls).toEqual([]);
     expect(logged).not.toHaveBeenCalled();
   });
@@ -343,7 +374,7 @@ describe("erasing removed members' sign-in users after the answer (data safety U
     const result = await runLifecycle();
     expect(result).toMatchObject({
       state: "success",
-      message: `Az adat-életciklus művelet atomikusan lezárult. ${PENDING_ONE}`,
+      message: `${LIFECYCLE_TEXTS.success.anonymized} ${PENDING_ONE}`,
     });
     expect(deletedIds(harness.admin)).toEqual([ACCOUNT_A, ACCOUNT_B]);
   });

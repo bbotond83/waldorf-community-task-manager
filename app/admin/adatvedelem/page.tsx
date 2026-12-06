@@ -2,11 +2,18 @@ import { AdminAccessState } from "../_components/AdminAccessState.tsx";
 import { AdminMutationForm } from "../_components/AdminMutationForm.tsx";
 import { retryErasureAction, runLifecycleAction } from "../advanced-actions.ts";
 import { resolveAdminFacade } from "../_lib/facade.ts";
+import { lifecycleRequestKey } from "../_lib/removal-state.ts";
 import { resolveAdminSession } from "../_lib/session.ts";
-import type { ApplicationResult, PendingErasureListModel } from "../../../src/application/index.ts";
+import { LIFECYCLE_EXPECTED_OUTCOMES } from "../../../src/application/contracts.ts";
+import type {
+  ApplicationResult,
+  LifecycleCandidateModel,
+  LifecycleExpectedOutcome,
+  PendingErasureListModel,
+} from "../../../src/application/index.ts";
 import { formatMoment } from "../../../src/application/delivery-labels.ts";
 import { statusDisplay } from "../../../src/application/status-labels.ts";
-import { ERASURE_TEXTS } from "../../../src/data/copy.ts";
+import { ERASURE_TEXTS, LIFECYCLE_TEXTS } from "../../../src/data/copy.ts";
 import { StatusBadge } from "../../../src/runtime/StatusBadge.tsx";
 
 export default async function PrivacyLifecyclePage({
@@ -51,27 +58,10 @@ export default async function PrivacyLifecyclePage({
                 <p className="blocked-panel">Blokkoló: {candidate.blockerSummary}</p>
               )}
               {candidate.eligibility !== "blocked" && (
-                <AdminMutationForm
-                  action={runLifecycleAction}
-                  submitLabel={
-                    candidate.eligibility === "eligible-delete"
-                      ? "Törlés végrehajtása"
-                      : "Anonimizálás végrehajtása"
-                  }
-                  testId={`admin-lifecycle-run-${candidate.id}`}
-                >
-                  <label>
-                    <input type="checkbox" name="confirmed" value="yes" /> Megerősítem a
-                    visszafordíthatatlan következményt
-                  </label>
-                  <input type="hidden" name="familyId" value={candidate.id} />
-                  <input type="hidden" name="expectedVersion" value={candidate.version} />
-                  <input
-                    type="hidden"
-                    name="idempotencyKey"
-                    value={`lifecycle-${candidate.id}-v${candidate.version}`}
-                  />
-                </AdminMutationForm>
+                <LifecycleRunForm
+                  candidate={candidate}
+                  outcome={LIFECYCLE_EXPECTED_OUTCOMES[candidate.eligibility]}
+                />
               )}
             </li>
           ))}
@@ -83,6 +73,45 @@ export default async function PrivacyLifecyclePage({
       )}
       <PendingErasures result={erasures} />
     </section>
+  );
+}
+
+/**
+ * The run form of one family (data safety U3, BR5.3, BR8.2): the button and the confirmation name the outcome the run
+ * will really have, the screen's outcome travels with the request so a different one is refused, and the request key is
+ * built from the family, its version and that outcome, so a repeated send is a repeat.
+ */
+function LifecycleRunForm({
+  candidate,
+  outcome,
+}: Readonly<{
+  candidate: LifecycleCandidateModel;
+  outcome: LifecycleExpectedOutcome;
+}>) {
+  return (
+    <AdminMutationForm
+      action={runLifecycleAction}
+      submitLabel={LIFECYCLE_TEXTS.button[outcome]}
+      testId={`admin-lifecycle-run-${candidate.id}`}
+    >
+      <label>
+        <input
+          type="checkbox"
+          name="confirmed"
+          value="yes"
+          data-testid={`admin-lifecycle-confirm-${candidate.id}`}
+        />{" "}
+        {LIFECYCLE_TEXTS.confirmation[outcome]}
+      </label>
+      <input type="hidden" name="familyId" value={candidate.id} />
+      <input type="hidden" name="expectedVersion" value={candidate.version} />
+      <input type="hidden" name="expectedOutcome" value={outcome} />
+      <input
+        type="hidden"
+        name="idempotencyKey"
+        value={lifecycleRequestKey(candidate.id, candidate.version, outcome)}
+      />
+    </AdminMutationForm>
   );
 }
 

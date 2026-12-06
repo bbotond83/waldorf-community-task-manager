@@ -1292,6 +1292,18 @@ export type LifecycleCandidateModel = Readonly<{
   version: number;
 }>;
 
+/**
+ * The one place that turns what the data protection list shows into the word the run is told to expect (data safety
+ * U3, BR5.3). A blocked family has no outcome. The database uses the same two words (`lifecycle_run`).
+ */
+export const LIFECYCLE_EXPECTED_OUTCOMES = Object.freeze({
+  "eligible-delete": "deleted",
+  "eligible-anonymize": "anonymized",
+} as const);
+
+export type LifecycleExpectedOutcome =
+  (typeof LIFECYCLE_EXPECTED_OUTCOMES)[keyof typeof LIFECYCLE_EXPECTED_OUTCOMES];
+
 export type LifecycleListModel = Readonly<{ candidates: readonly LifecycleCandidateModel[] }>;
 
 export type LifecycleOutcomeModel = Readonly<{

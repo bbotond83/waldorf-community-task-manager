@@ -9,6 +9,7 @@ import {
   readFlaggedItems,
   readGroupsWithoutCoordinator,
 } from "../../../../../../_lib/removal-reads.ts";
+import { parentRemovalState } from "../../../../../../_lib/removal-state.ts";
 import { resolveAdminSession } from "../../../../../../_lib/session.ts";
 
 /** What a parent's removal left to handle (U14, W7). The parent is gone once the family record no longer lists them. */
@@ -27,10 +28,10 @@ export default async function ParentRemovalResultPage({
     session.state === "success" && facade
       ? await facade.getRecord(session.data.applicationSession, session.data.scope, "record", id)
       : undefined;
-  const parents = record?.state === "success" ? record.data.details?.parents : undefined;
-  const removed = parents !== undefined && !parents.some((parent) => parent.id === parentId);
+  const removed = parentRemovalState(record, parentId);
   const flagged = await readFlaggedItems({ kind: "parent", id: parentId });
-  const groups = removed ? await readGroupsWithoutCoordinator(namedGroups(query)) : [];
+  const groups =
+    removed === "not-removed" ? [] : await readGroupsWithoutCoordinator(namedGroups(query));
   return (
     <section className="admin-page" data-testid="admin-parent-removal-result-page">
       <header>

@@ -137,7 +137,10 @@ test("every refusal, step, flagged kind and warning has its Hungarian words", ()
   );
   assert.equal(Object.keys(REMOVAL_BLOCK_LABELS).length, 11);
   assert.equal(Object.keys(REMOVAL_FLAGGED_KIND_LABELS).length, 5);
-  assert.equal(REMOVAL_TEXTS.failed, "Az eltávolítás nem sikerült, semmi sem változott.");
+  // Data safety U3 (BR8.1): an unexpected failure says the outcome is unknown, never that nothing changed.
+  assert.match(REMOVAL_TEXTS.failed, /^Nem tudjuk, hogy az eltávolítás lefutott-e\./);
+  assert.doesNotMatch(REMOVAL_TEXTS.failed, /semmi sem változott/);
+  assert.match(REMOVAL_TEXTS.failed, /biztonságos/);
   assert.equal(
     REMOVAL_TEXTS.signOutWarning,
     "Egy kijelentkeztetés nem sikerült; a fiók a következő kérésnél úgyis le lesz tiltva.",

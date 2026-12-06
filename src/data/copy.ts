@@ -95,13 +95,51 @@ export const DIRECTORY_REFUSAL_FALLBACK = "A művelet most nem hajtható végre.
 export const REMOVAL_TEXTS = Object.freeze({
   parentRemoved: "A szülő eltávolítva.",
   familyRemoved: "A család eltávolítva.",
-  failed: "Az eltávolítás nem sikerült, semmi sem változott.",
+  /** An unexpected failure: the database may or may not have finished, so this never says nothing changed (data safety U3, BR8.1). */
+  failed:
+    "Nem tudjuk, hogy az eltávolítás lefutott-e. Nézze meg a névjegyzékben, hogy a rekord még szerepel-e; az újbóli próbálkozás biztonságos, a művelet nem hajtódik végre kétszer.",
+  /** The result page could not read the record, so it cannot say whether the removal happened. */
+  recordUnknown:
+    "Most nem sikerült ellenőrizni, hogy a rekord eltávolítása megtörtént-e. Töltse be újra az oldalt, vagy nézze meg a névjegyzékben.",
   signOutWarning:
     "Egy kijelentkeztetés nem sikerült; a fiók a következő kérésnél úgyis le lesz tiltva.",
   toClear: "Törlődik vagy megszűnik",
   toFlag: "Intézendő marad",
   groupsLeftWithoutCoordinator: "Koordinátor nélkül maradó csoportok",
   flaggedItems: "Intézendő tételek",
+});
+
+/**
+ * What a super admin reads on the data protection page about deleting or anonymising a family (data safety U3; FR7,
+ * BR5.3, BR8.1). The page names the outcome the run will really have, so the button and the confirmation say it; no
+ * family name or address appears in any text.
+ */
+export const LIFECYCLE_TEXTS = Object.freeze({
+  button: Object.freeze({
+    deleted: "Törlés végrehajtása",
+    anonymized: "Anonimizálás végrehajtása",
+  }),
+  confirmation: Object.freeze({
+    deleted: "Megerősítem: a család adatai véglegesen törlődnek, ez nem vonható vissza.",
+    anonymized:
+      "Megerősítem: a család neve és elérhetőségei anonimizálódnak, ez nem vonható vissza.",
+  }),
+  success: Object.freeze({
+    deleted: "A család törölve.",
+    anonymized: "A család anonimizálva.",
+  }),
+  /** The outcome differs from the one the screen showed: nothing happened (BR5.3). */
+  outcomeChanged:
+    "A család helyzete közben megváltozott, ezért semmi sem történt. Töltse be újra az oldalt: a gomb az új eredményt mutatja.",
+  outcomeChangedTo: Object.freeze({
+    deleted:
+      "A család helyzete közben megváltozott: most törlés történne, nem anonimizálás. Semmi sem történt; töltse be újra az oldalt.",
+    anonymized:
+      "A család helyzete közben megváltozott: most anonimizálás történne, nem törlés. Semmi sem történt; töltse be újra az oldalt.",
+  }),
+  /** An unexpected failure: the run may or may not have finished (BR8.1). */
+  unknown:
+    "Nem tudjuk, hogy a művelet lefutott-e. Nézze meg ezen az oldalon, hogy a család még szerepel-e a listán; az újbóli próbálkozás biztonságos, a művelet nem hajtódik végre kétszer.",
 });
 
 /**
