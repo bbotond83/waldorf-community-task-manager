@@ -1,0 +1,27 @@
+{
+  "stage": "nfr-design",
+  "unit": "u5-missing-tests",
+  "upstream_ids": ["NFR1.2", "NFR1.3", "NFR2.2", "NFR2.3", "NFR2.4", "NFR3.1", "NFR3.2", "NFR3.3", "NFR3.4", "NFR4.2", "NFR4.3", "NFR5.9", "NFR5.10", "NFR5.11", "NFR5.12", "NFR6.12", "NFR6.13", "NFR6.14", "NFR6.15", "NFR6.16"],
+  "coverage": [
+    { "id": "NFR1.2", "status": "OK", "target": "reliability-design R1 with the rules test cases" },
+    { "id": "NFR1.3", "status": "OK", "target": "observability-design assertion messages" },
+    { "id": "NFR2.2", "status": "OK", "target": "scalability-design two sessions" },
+    { "id": "NFR2.3", "status": "OK", "target": "reliability-design R1" },
+    { "id": "NFR2.4", "status": "OK", "target": "reliability-design R1 invariants" },
+    { "id": "NFR3.1", "status": "OK", "target": "reliability-design R3" },
+    { "id": "NFR3.2", "status": "OK", "target": "performance-design P1" },
+    { "id": "NFR3.3", "status": "OK", "target": "performance-design P2" },
+    { "id": "NFR3.4", "status": "OK", "target": "scalability-design lists" },
+    { "id": "NFR4.2", "status": "OK", "target": "reliability-design R2" },
+    { "id": "NFR4.3", "status": "OK", "target": "reliability-design R2 give-up moments" },
+    { "id": "NFR5.9", "status": "OK", "target": "security-design S1" },
+    { "id": "NFR5.10", "status": "OK", "target": "security-design S2" },
+    { "id": "NFR5.11", "status": "OK", "target": "security-design S3" },
+    { "id": "NFR5.12", "status": "OK", "target": "security-design S4" },
+    { "id": "NFR6.12", "status": "OK", "target": "performance-design P3" },
+    { "id": "NFR6.13", "status": "OK", "target": "reliability-design R4" },
+    { "id": "NFR6.14", "status": "OK", "target": "reliability-design R5" },
+    { "id": "NFR6.15", "status": "OK", "target": "observability-design notice checks" },
+    { "id": "NFR6.16", "status": "OK", "target": "observability-design no new log kind" }
+  ]
+}

@@ -1,0 +1,8 @@
+manifest	15dd41265a4faac04a2f42cc020bb91ea7e93dc1fe7fc8bc488fb80a0b13a732	-
+	package.json	100644	cea179a09a398ea2ab9727a3bf68a950e97b5382706519ba1b4b16276282a777
+	scripts/db/shuffled-tests.ts	100644	200f39a8e5e4de86dabc8e4140a932dc13497f072a07f5f95507780019de0f48
+	tests/database/animal-care-clock-change.test.ts	100644	ea45ce1642f32fbebe470350ce08f9909338f7b28ac369a9f327da12360bf81e
+	tests/database/checklist-clock-change.test.ts	100644	d5af3b4c9cc62ae1006368ee5da0f37a4d7499a2af2e1ccb748075ae46652e39
+	tests/database/checklist-event-races.test.ts	100644	00610a10a87f0e2044475162cde11de00cc973433baba3375967afe5478a23c7
+	tests/database/two-at-once-support.ts	100644	e8b6a787039356036df2efc354269434a674c7051bd638b6ae1dbe6b22d373e3
+	tests/database/weekend-pick-first-races.test.ts	100644	d25d7aae89b97e5b993205ee98de4ef0e973edf389b09f5d10bbf6a453220aaf

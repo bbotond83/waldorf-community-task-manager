@@ -1,0 +1,17 @@
+{
+  "stage": "functional-design",
+  "unit": "u5-missing-tests",
+  "upstream_ids": ["FR12.1", "FR12.2", "FR12.3", "FR12.4", "FR12.5", "FR13.1", "FR13.2"],
+  "coverage": [
+    { "id": "FR12.1", "status": "OK", "target": "BR1.1" },
+    { "id": "FR12.2", "status": "OK", "target": "BR2.1, BR2.2" },
+    { "id": "FR12.3", "status": "OK", "target": "BR3.1, BR3.2" },
+    { "id": "FR12.4", "status": "OK", "target": "BR4.1, BR4.2, BR4.3, BR4.4, BR4.5, BR4.6, BR4.7" },
+    { "id": "FR12.5", "status": "OK", "target": "BR4.3, BR4.4" },
+    { "id": "FR13.1", "status": "OK", "target": "BR5.1, BR5.2, BR5.3" },
+    { "id": "FR13.2", "status": "OK", "target": "BR6.1, BR6.2, BR6.3" }
+  ],
+  "reverse": [
+    { "id": "BR7.1", "status": "N/A", "target": "the closing rule of FR12 and FR13 in requirements.md: a defect found is fixed in this work with its regression test" }
+  ]
+}

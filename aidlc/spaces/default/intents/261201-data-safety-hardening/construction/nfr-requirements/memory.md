@@ -8,6 +8,8 @@
 
 - 2026-12-05T10:15:00Z — [unit u4-access-and-limits] Asked no questions; NFR1 to NFR6 carry the targets and the owner settled the visible choices in Functional Design. Turned the design review's points (seed re-run, over-filled test setups, empty family, guard rights) into NFR5.2, NFR5.6, NFR6.6 to NFR6.8.
 
+- 2026-12-05T11:20:00Z — [unit u2-load-and-sign-in] Asked no questions; NFR1 to NFR6 carry the targets and the owner settled Q1 to Q4 in Functional Design. Set two defaults from Q4 A myself: a 10-second limit per sign-in deletion call and retry by the super admin only, since no job runner exists locally.
+
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-12-05T10:15:00Z — [unit u4-access-and-limits] Left the seed re-run fix (guard skips duplicate ids, or seed skips existing claims) to code generation, which can see the seed code.
