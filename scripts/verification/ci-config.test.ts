@@ -252,8 +252,15 @@ describe("CI workflow configuration (BR10.2, FR10.3)", () => {
     assert.match(triggers, /types: \[opened, synchronize, reopened, ready_for_review\]/);
     assert.match(triggers, /schedule:\n {4}- cron: "0 3 \* \* 1"/);
     assert.match(triggers, /workflow_dispatch:/);
-    // Only the AI-DLC records, which no check reads, are skipped; docs/ stays covered by the privacy scan.
-    assert.equal([...triggers.matchAll(/paths-ignore:\n {6}- "aidlc\/\*\*"\n/g)].length, 2);
+    // Only pushes to main skip the AI-DLC records, which no check reads; docs/ stays covered by the privacy scan.
+    // Pull requests never skip them: the required Validate check must run on every pull request, or one that only
+    // changes aidlc/ files could not meet the branch rule.
+    assert.equal([...triggers.matchAll(/paths-ignore:\n {6}- "aidlc\/\*\*"\n/g)].length, 1);
+    const pullRequest = triggers.slice(
+      triggers.indexOf("  pull_request:"),
+      triggers.indexOf("  push:"),
+    );
+    assert.doesNotMatch(pullRequest, /^ {4}paths-ignore:/m);
     assert.match(
       workflow,
       /group: ci-\$\{\{ github\.workflow \}\}-\$\{\{ github\.event_name \}\}-/,
