@@ -9,8 +9,8 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore:
-      - "aidlc/**"
+    # No paths-ignore here: the required Validate check must run on every pull request, otherwise a pull request that
+    # only changes aidlc/ files can never meet the branch rule and needs an admin bypass to merge.
   push:
     branches: [main]
     paths-ignore:
