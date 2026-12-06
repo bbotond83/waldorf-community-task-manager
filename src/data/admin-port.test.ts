@@ -1220,26 +1220,17 @@ test("lifecycle candidates carry their eligibility and a Hungarian blocker line"
   assert.deepEqual(none.fake.rpcCalls[0]?.args, { p_state: null });
 });
 
-/** The lifecycle list answer the run reads the family's current name from (data safety U2). */
+/** The one-family read the run takes the family's current name from (data safety U2, U3). */
 const LISTED_FAMILY_NAME = "Kitalált Régi család";
-const listedCandidates = () =>
+const listedCandidate = () =>
   envelope("success", null, {
-    items: [
-      {
-        family_id: id(1),
-        version: 2,
-        display_name: LISTED_FAMILY_NAME,
-        archived_at: "x",
-        state: "eligible-anonymize",
-        blockers: [],
-      },
-    ],
+    item: { family_id: id(1), version: 2, display_name: LISTED_FAMILY_NAME },
   });
-/** Answers the list call with the candidate and the run call with `ran`. */
+/** Answers the name read with the candidate and the run call with `ran`. */
 const lifecycleRpc =
   (ran: () => ReturnType<typeof envelope>) =>
   (name: string): ReturnType<typeof envelope> =>
-    name === "lifecycle_list" ? listedCandidates() : ran();
+    name === "lifecycle_candidate" ? listedCandidate() : ran();
 const runCalls = (fake: { rpcCalls: { name: string; args: Record<string, unknown> }[] }) =>
   fake.rpcCalls.filter((call) => call.name === "lifecycle_run");
 
@@ -1307,6 +1298,69 @@ test("the lifecycle run sends the key's check value and the current name's finge
   assert.equal(JSON.stringify(args).includes(LISTED_FAMILY_NAME), false, "nor the name");
 });
 
+test("the lifecycle run sends the outcome the screen showed, and none when the caller names none (data safety U3, BR5.3)", async () => {
+  const { fake, run } = admin({
+    rpc: lifecycleRpc(() => envelope("success", null, { outcome: "deleted", steps: [] }, id(1))),
+  });
+  await run(
+    "lifecycle.run",
+    { id: id(1), expectedVersion: 2, confirmed: "yes", expectedOutcome: "deleted" },
+    KEY,
+  );
+  await run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY);
+  assert.equal(runCalls(fake)[0]?.args.p_expected_outcome, "deleted");
+  assert.equal(runCalls(fake)[1]?.args.p_expected_outcome, null);
+});
+
+test("an outcome word the database does not know is refused before anything is called", async () => {
+  const { fake, run } = admin({ rpc: lifecycleRpc(() => envelope("success")) });
+  const outcome = await run(
+    "lifecycle.run",
+    { id: id(1), expectedVersion: 2, confirmed: "yes", expectedOutcome: "eligible-delete" },
+    KEY,
+  );
+  assert.equal(outcome.state, "validation");
+  assert.equal(fake.rpcCalls.length, 0);
+});
+
+test("a changed outcome is refused with a code that names what the run would have done", async () => {
+  for (const actual of ["deleted", "anonymized"] as const) {
+    const { run } = admin({
+      rpc: lifecycleRpc(() =>
+        envelope("conflict", "LIFECYCLE_OUTCOME_CHANGED", {
+          expected_outcome: actual === "deleted" ? "anonymized" : "deleted",
+          actual_outcome: actual,
+        }),
+      ),
+    });
+    assert.deepEqual(
+      await run(
+        "lifecycle.run",
+        { id: id(1), expectedVersion: 2, confirmed: "yes", expectedOutcome: "deleted" },
+        KEY,
+      ),
+      { state: "conflict", code: `LIFECYCLE_OUTCOME_CHANGED_${actual.toUpperCase()}` },
+    );
+  }
+  const unnamed = admin({
+    rpc: lifecycleRpc(() => envelope("conflict", "LIFECYCLE_OUTCOME_CHANGED")),
+  });
+  assert.deepEqual(
+    await unnamed.run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY),
+    { state: "conflict", code: "LIFECYCLE_OUTCOME_CHANGED" },
+  );
+});
+
+test("the run reads the family's name with the one-family read, never the whole list (data safety U3, NFR6.2)", async () => {
+  const { fake, run } = admin({
+    rpc: lifecycleRpc(() => envelope("success", null, { outcome: "deleted", steps: [] }, id(1))),
+  });
+  await run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY);
+  const names = fake.rpcCalls.map((call) => call.name);
+  assert.deepEqual(names, ["lifecycle_candidate", "lifecycle_run"]);
+  assert.deepEqual(fake.rpcCalls[0]?.args, { p_family_id: id(1) });
+});
+
 test("without a usable fingerprint key the lifecycle run calls nothing and answers FINGERPRINT_KEY_MISSING (BR3.2)", async () => {
   for (const value of [undefined, "", "abc", `${TEST_KEY_HEX}0`, TEST_KEY_HEX.slice(1)]) {
     const { fake, run } = admin(
@@ -1331,7 +1385,12 @@ test("the lifecycle run keeps the database's key mismatch and refuses a family t
     await mismatch.run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY),
     { state: "conflict", code: "FINGERPRINT_KEY_MISMATCH" },
   );
-  const gone = admin({ rpc: lifecycleRpc(() => envelope("success")) });
+  const gone = admin({
+    rpc: (name: string) =>
+      name === "lifecycle_candidate"
+        ? envelope("success", null, { item: null })
+        : envelope("success"),
+  });
   assert.deepEqual(
     await gone.run("lifecycle.run", { id: id(9), expectedVersion: 2, confirmed: "yes" }, KEY),
     { state: "invalidated", code: "LIFECYCLE_STALE" },

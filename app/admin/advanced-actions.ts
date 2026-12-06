@@ -7,7 +7,7 @@ import { mapApplicationResult } from "./_lib/action-state.ts";
 import { resolveAdminFacade } from "./_lib/facade.ts";
 import { resolveAdminSession } from "./_lib/session.ts";
 import { runPendingErasures, withErasureNotice } from "./_lib/erasures.ts";
-import { ERASURE_TEXTS } from "../../src/data/copy.ts";
+import { ERASURE_TEXTS, LIFECYCLE_TEXTS } from "../../src/data/copy.ts";
 
 export async function retryReminderAction(
   _: AdminActionState,
@@ -76,14 +76,32 @@ export async function runLifecycleAction(
     id: text(formData, "familyId"),
     expectedVersion: number(formData, "expectedVersion"),
     idempotencyKey: text(formData, "idempotencyKey"),
-    payload: { confirmed: text(formData, "confirmed") },
+    payload: {
+      confirmed: text(formData, "confirmed"),
+      expectedOutcome: text(formData, "expectedOutcome"),
+    },
   });
   // Data safety U2 (BR5.1, BR5.3): the parents' sign-in users are deleted after the database answer.
   const erasures = await runPendingErasures(
     result.state === "success" ? result.data.erasures : undefined,
   );
   revalidatePath("/admin/adatvedelem");
-  const mapped = mapAdvancedResult(result, "Az adat-életciklus művelet atomikusan lezárult.");
+  const mapped = mapAdvancedResult(
+    result,
+    result.state === "success" && result.data.state === "deleted"
+      ? LIFECYCLE_TEXTS.success.deleted
+      : LIFECYCLE_TEXTS.success.anonymized,
+  );
+  if (mapped.state === "retryable" || mapped.state === "terminal") {
+    // Data safety U3 (BR8.1): the run may or may not have finished, so this never says that nothing changed. The log
+    // holds the operation, the code and the request key only.
+    console.error("lifecycle run failed", {
+      operation: "lifecycle.run",
+      code: result.code,
+      requestId: text(formData, "idempotencyKey"),
+    });
+    return { ...mapped, message: LIFECYCLE_TEXTS.unknown };
+  }
   return mapped.state === "success" && mapped.message
     ? { ...mapped, message: withErasureNotice(mapped.message, erasures) }
     : mapped;
@@ -151,6 +169,10 @@ function mapAdvancedResult<T>(
     GRANT_STALE: "A jogosultság verziója megváltozott.",
     LIFECYCLE_BLOCKED: "A jelöltet megőrzési szabály blokkolja.",
     LIFECYCLE_STALE: "A jelölt állapota megváltozott.",
+    // Data safety U3 (BR5.3): the outcome differs from the one the screen showed, so nothing happened.
+    LIFECYCLE_OUTCOME_CHANGED: LIFECYCLE_TEXTS.outcomeChanged,
+    LIFECYCLE_OUTCOME_CHANGED_DELETED: LIFECYCLE_TEXTS.outcomeChangedTo.deleted,
+    LIFECYCLE_OUTCOME_CHANGED_ANONYMIZED: LIFECYCLE_TEXTS.outcomeChangedTo.anonymized,
     // Data safety U2 (BR3.2): no usable fingerprint key, so nothing happened.
     FINGERPRINT_KEY_MISSING: FINGERPRINT_KEY_REFUSAL,
     FINGERPRINT_KEY_MISMATCH: FINGERPRINT_KEY_REFUSAL,

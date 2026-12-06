@@ -299,10 +299,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
         stepsOf(result).map((step) => step.block),
         STEP_ORDER,
       );
+      // Data safety U3 (BR7.2): the final run also clears the person and account on the rows the family's parents
+      // skipped, so the recurring step has work of its own; every other step had finished at the removal.
       assert.deepEqual(
         stepsOf(result).filter((step) => step.to_clear !== 0),
-        [],
-        "the removal had finished every step",
+        [{ block: "recurring_duties", to_clear: 2, to_flag: 1 }],
+        "the removal had finished every step but the final clean-up of skipped rows",
       );
       // Data safety U2 (BR5.1): no exception any more; the erased accounts hold only a placeholder address.
       const left = Object.entries(await snapshot(db, schema)).flatMap(([table, rows]) =>

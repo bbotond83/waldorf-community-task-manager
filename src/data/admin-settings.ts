@@ -1,3 +1,7 @@
+import {
+  LIFECYCLE_EXPECTED_OUTCOMES,
+  type LifecycleExpectedOutcome,
+} from "../application/contracts.ts";
 import type {
   AdvancedSettingsModel,
   AdvancedSettingsOutcome,
@@ -20,11 +24,21 @@ import {
   keyCheckValue,
 } from "./family-fingerprint.ts";
 import { toErasureTargets } from "./erasures.ts";
-import type { DataGateway } from "./gateway.ts";
+import type { DataGateway, Envelope } from "./gateway.ts";
 import { payloadFlag, payloadNumber, payloadText, type Payload } from "./payload.ts";
 import { toRemovalSteps } from "./removal.ts";
 import { toItemsOutcome, toOutcome } from "./results.ts";
-import { asRows, flag, integer, isUuid, oneOf, optionalText, text, type Row } from "./values.ts";
+import {
+  asRow,
+  asRows,
+  flag,
+  integer,
+  isUuid,
+  oneOf,
+  optionalText,
+  text,
+  type Row,
+} from "./values.ts";
 
 /**
  * The admin operations on the reminder setting, the role grants and the family lifecycle (W13 to W16, BR30.10,
@@ -178,21 +192,36 @@ export async function listLifecycle(
 }
 
 /**
- * The archived family's current name, as the lifecycle list shows it to this caller. The fingerprint is made from this
- * server-side value, never from a form field. A caller without reach is denied; a family the list no longer shows has
- * changed since the screen was drawn.
+ * The archived family's current name, as the lifecycle list shows it to this caller, read for this one family without
+ * the list's outcome trial (data safety U3, NFR6.2). The fingerprint is made from this server-side value, never from a
+ * form field. A caller without reach is denied; a family the list no longer shows has changed since the screen was
+ * drawn.
  */
 async function candidateName(
   gateway: DataGateway,
   id: string,
 ): Promise<{ name: string } | DomainOutcome<LifecycleOutcomeModel>> {
-  const listed = await listLifecycle(gateway, {});
-  if (listed.state === "denied") return listed;
-  const found =
-    listed.state === "success"
-      ? listed.data.candidates.find((candidate) => candidate.id === id)
-      : undefined;
-  return found ? { name: found.label } : { state: "invalidated", code: "LIFECYCLE_STALE" };
+  const envelope = await gateway.call("lifecycle_candidate", { p_family_id: id });
+  const read = toOutcome(envelope, (current) =>
+    current.item === null || current.item === undefined
+      ? undefined
+      : optionalText(asRow(current.item), "display_name"),
+  );
+  if (read.state === "denied") return read;
+  if (read.state === "success" && read.data !== undefined) return { name: read.data };
+  return { state: "invalidated", code: "LIFECYCLE_STALE" };
+}
+
+/**
+ * The outcome the screen showed, as the database's word (data safety U3, BR5.3). Absent means a caller that does not
+ * pin an outcome; a word the database does not know is refused before anything is called.
+ */
+function expectedOutcomeOf(payload: Payload): LifecycleExpectedOutcome | null | "invalid" {
+  const word = payloadText(payload, "expectedOutcome");
+  if (word === undefined || word === "") return null;
+  return (Object.values(LIFECYCLE_EXPECTED_OUTCOMES) as readonly string[]).includes(word)
+    ? (word as LifecycleExpectedOutcome)
+    : "invalid";
 }
 
 /**
@@ -210,6 +239,14 @@ export async function runLifecycle(
   if (!isUuid(id)) return { state: "denied" };
   const fingerprintKey = readKey();
   if (!fingerprintKey.ok) return { state: "conflict", code: fingerprintKey.code };
+  const expectedOutcome = expectedOutcomeOf(payload);
+  if (expectedOutcome === "invalid") {
+    return {
+      state: "validation",
+      fieldErrors: { request: "VAL-INVALID" },
+      code: "request_invalid",
+    };
+  }
   const candidate = await candidateName(gateway, id);
   if (!("name" in candidate)) return candidate;
   const key = call.idempotencyKey ?? NO_KEY;
@@ -222,10 +259,11 @@ export async function runLifecycle(
       p_confirmed: payloadFlag(payload, "confirmed") ?? false,
       p_check_value: keyCheckValue(fingerprintKey.key),
       p_current_fingerprint: familyFingerprint(fingerprintKey.key, candidate.name),
+      p_expected_outcome: expectedOutcome,
     },
     key,
   );
-  return toOutcome(envelope, (result) => {
+  const outcome = toOutcome(envelope, (result) => {
     const state = result.outcome === "deleted" ? "deleted" : "anonymized";
     // Data safety U2 (BR5.1, BR5.3): the sign-in users of the family's parents, deleted by the server after this answer.
     const erasures = toErasureTargets(result.erasures);
@@ -237,4 +275,20 @@ export async function runLifecycle(
       ...(erasures.length ? { erasures } : {}),
     });
   });
+  return withActualOutcome(outcome, envelope);
+}
+
+/**
+ * The refusal for a changed outcome names what the run would have done (data safety U3, BR5.3), so the screen can say
+ * it without a second read. Both words are in the database answer; the code carries the actual one.
+ */
+function withActualOutcome(
+  outcome: DomainOutcome<LifecycleOutcomeModel>,
+  envelope: Envelope,
+): DomainOutcome<LifecycleOutcomeModel> {
+  if (outcome.state !== "conflict" || outcome.code !== "LIFECYCLE_OUTCOME_CHANGED") return outcome;
+  const actual = envelope.actual_outcome;
+  return actual === "deleted" || actual === "anonymized"
+    ? { state: "conflict", code: `LIFECYCLE_OUTCOME_CHANGED_${actual.toUpperCase()}` }
+    : outcome;
 }

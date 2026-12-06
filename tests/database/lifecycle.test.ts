@@ -636,7 +636,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
       assert.equal(
         (
           await db.query(
-            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean, text, text)', 'execute') as a",
+            "select has_function_privilege('anon', 'lifecycle_run(text, uuid, integer, boolean, text, text, text)', 'execute') as a",
           )
         ).rows[0].a,
         false,

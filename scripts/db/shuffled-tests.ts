@@ -146,6 +146,8 @@ export const DATABASE_TEST_FILES = [
   "tests/database/sign-in-erasure.test.ts",
   "tests/database/restore-reinvite.test.ts",
   "tests/database/load-and-sign-in-flows.test.ts",
+  "tests/database/lifecycle-outcome.test.ts",
+  "tests/database/lifecycle-small-leaks.test.ts",
   "tests/database/notifications-schema.test.ts",
   "tests/database/notifications-functions.test.ts",
   "tests/database/notifications-handoff.test.ts",

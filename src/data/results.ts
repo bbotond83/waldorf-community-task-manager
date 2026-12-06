@@ -46,6 +46,7 @@ export const BUSINESS_CODE_STATES = Object.freeze({
   LIFECYCLE_STALE: "invalidated",
   LIFECYCLE_BLOCKED: "conflict",
   LIFECYCLE_CONFIRMATION_REQUIRED: "conflict",
+  LIFECYCLE_OUTCOME_CHANGED: "conflict",
   // Grants
   GRANT_STALE: "invalidated",
   GRANT_LAST_SUPER_ADMIN: "conflict",
