@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { terminalFailure } from "../../../../../../../src/application/results.ts";
 import { DIRECTORY_REFUSAL_MESSAGES } from "../../../../../../../src/data/copy.ts";
@@ -11,6 +10,7 @@ import {
 } from "../../../../../_components/RemovalPreview.tsx";
 import { resolveAdminFacade } from "../../../../../_lib/facade.ts";
 import { readRemovalPreview } from "../../../../../_lib/removal-reads.ts";
+import { removalRequestKey } from "../../../../../_lib/removal-state.ts";
 import { resolveAdminSession } from "../../../../../_lib/session.ts";
 import { removeParentAction } from "../../../../../parent-actions.ts";
 
@@ -113,7 +113,7 @@ export default async function RemoveParentPage({
                       <input
                         type="hidden"
                         name="idempotencyKey"
-                        value={`remove:${parent.id.slice(0, 8)}:${randomUUID()}`}
+                        value={removalRequestKey("parent", parent.id, data.version)}
                       />
                     </RemovalForm>
                   )}

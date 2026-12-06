@@ -186,18 +186,9 @@ test("a parent removal carries its erasure list; a removal without one reads as 
 test("a lifecycle run carries the erasure list of its answer (BR5.1)", async () => {
   const { run } = admin({
     rpc: (name: string) =>
-      name === "lifecycle_list"
+      name === "lifecycle_candidate"
         ? envelope("success", null, {
-            items: [
-              {
-                family_id: id(1),
-                version: 2,
-                display_name: "Kitalált család",
-                archived_at: "x",
-                state: "eligible-anonymize",
-                blockers: [],
-              },
-            ],
+            item: { family_id: id(1), version: 2, display_name: "Kitalált család" },
           })
         : envelope(
             "success",

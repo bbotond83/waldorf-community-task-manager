@@ -45,6 +45,9 @@ export const ELEVATED: Record<
   platform_named_family_of_parent: INTERNAL,
   lifecycle_removal_lock_set: INTERNAL,
   lifecycle_lock_duties_and_places: INTERNAL,
+  // Data safety U3: the people lock shared by the run and the trial, and the rolled-back trial of the list.
+  lifecycle_lock_people: INTERNAL,
+  lifecycle_outcome_trial: INTERNAL,
   lifecycle_hold_place: "authenticated",
   lifecycle_hold_release: "authenticated",
   // U2: the session check and the policy helpers
@@ -177,7 +180,7 @@ export const ELEVATED: Record<
   //  governance_revoke: U2's grant functions plus the self-lockout check;
   //  schedule_get: the teacher schedule shows several families' display names to a teacher, who reads
   //    none of the tables;
-  //  lifecycle_list, lifecycle_run: delete or anonymize a family across both blocks.
+  //  lifecycle_list, lifecycle_candidate, lifecycle_run: delete or anonymize a family across both blocks.
   coordination_reach_groups: "authenticated",
   coordination_reach_task_ids: "authenticated",
   coordination_my_family: "authenticated",
@@ -204,6 +207,7 @@ export const ELEVATED: Record<
   governance_list: "authenticated",
   lifecycle_blockers: INTERNAL,
   lifecycle_list: "authenticated",
+  lifecycle_candidate: "authenticated",
   lifecycle_run: "authenticated",
   schedule_get: "authenticated",
   // U4 Notifications (BR42.4). Why each is elevated:

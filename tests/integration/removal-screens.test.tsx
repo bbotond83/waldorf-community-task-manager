@@ -13,6 +13,8 @@ import type {
 } from "../../src/application/index.ts";
 import { RemovalForm } from "../../app/admin/_components/RemovalForm.tsx";
 import { RemovalConsequences } from "../../app/admin/_components/RemovalPreview.tsx";
+import { LIFECYCLE_TEXTS, REMOVAL_TEXTS } from "../../src/data/copy.ts";
+import { TerminalDoubleFailure } from "../support/port-doubles.ts";
 import { requestWorld, GROUP_DETAIL } from "../support/request-world.ts";
 
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
@@ -334,6 +336,130 @@ describe("the removal result (W7)", () => {
     requestWorld.signIn("teacher");
     const other = await parentResult({ allapot: "eltavolitva" });
     expect(other.textContent).not.toContain("Mesekönyv");
+  });
+});
+
+describe("each part of the removal result stands on its own read (data safety U3, BR8.1)", () => {
+  const failRecordRead = () => {
+    const admin = requestWorld.ports.admin;
+    const usual = admin.execute.bind(admin);
+    vi.spyOn(admin, "execute").mockImplementation((async (input: Parameters<typeof usual>[0]) => {
+      if (input.operation === "records.get") throw new TerminalDoubleFailure("records.get");
+      return usual(input);
+    }) as never);
+  };
+  const answerItems = () => {
+    requestWorld.ports.removal.flaggedItems = async (subject) => ({
+      state: "success",
+      data: {
+        subject,
+        items: [
+          {
+            kind: "held_book" as const,
+            itemId: "b1",
+            label: "Mesekönyv",
+            link: "/admin/konyvtar/b1",
+          },
+        ],
+      },
+    });
+  };
+
+  it("a record read that failed says it could not check, never that the removal did not happen, and still shows the success and the items", async () => {
+    failRecordRead();
+    answerItems();
+    for (const page of [
+      await familyResult({ allapot: "eltavolitva" }),
+      await parentResult({ allapot: "eltavolitva" }),
+    ]) {
+      expect(text(page, "admin-removal-unknown")).toBe(REMOVAL_TEXTS.recordUnknown);
+      expect(byId(page, "admin-removal-not-removed")).toBeNull();
+      expect(byId(page, "admin-removal-success")).not.toBeNull();
+      expect(text(page, "admin-removal-flagged")).toContain("Mesekönyv");
+    }
+  });
+
+  it("a failed read of the flagged items does not hide that the family was removed", async () => {
+    record(familyRecord({ state: "archived" }));
+    requestWorld.ports.removal.flaggedItems = async () => {
+      throw new TerminalDoubleFailure("flagged");
+    };
+    const page = await familyResult({ allapot: "eltavolitva" });
+    expect(text(page, "admin-removal-success")).toBe("A család eltávolítva.");
+    expect(byId(page, "admin-removal-flagged")).toBeNull();
+    expect(byId(page, "admin-removal-not-removed")).toBeNull();
+  });
+
+  it("without the address flag a failed record read claims no success", async () => {
+    failRecordRead();
+    answerItems();
+    const page = await familyResult();
+    expect(byId(page, "admin-removal-success")).toBeNull();
+    expect(byId(page, "admin-removal-unknown")).not.toBeNull();
+  });
+});
+
+describe("the request key of a removal form (data safety U3, BR8.2)", () => {
+  const keyOf = (page: HTMLElement) =>
+    page.querySelector<HTMLInputElement>('input[name="idempotencyKey"]')?.getAttribute("value");
+
+  it("is the same when the page is drawn again and changes with the version", async () => {
+    record(familyRecord());
+    answerPreview();
+    const first = keyOf(await familyPage());
+    expect(first).toBe(`remove:family:${FAMILY}:v4`);
+    expect(keyOf(await familyPage())).toBe(first);
+    answerPreview({ version: 5 });
+    expect(keyOf(await familyPage())).toBe(`remove:family:${FAMILY}:v5`);
+  });
+
+  it("is built the same way for a parent, from the parent's id", async () => {
+    record(familyRecord());
+    answerPreview();
+    const first = keyOf(await parentPage());
+    expect(first).toBe(`remove:parent:${PARENT}:v4`);
+    expect(keyOf(await parentPage())).toBe(first);
+  });
+});
+
+describe("the data protection page names the outcome of each run (data safety U3, FR7, BR5.3)", () => {
+  const lifecyclePage = () => renderPage("../../app/admin/adatvedelem/page.tsx", params({}));
+  const field = (root: HTMLElement, id: string, name: string) =>
+    root
+      .querySelector(`[data-testid="admin-lifecycle-run-${id}"]`)
+      ?.querySelector(`input[name="${name}"]`)
+      ?.getAttribute("value");
+
+  it("names a deletion and an anonymisation in the button and the confirmation, and sends the expected outcome with a stable key", async () => {
+    const page = await lifecyclePage();
+    const deleting = page.querySelector('[data-testid="admin-lifecycle-run-family-delete"]')!;
+    const anonymising = page.querySelector('[data-testid="admin-lifecycle-run-family-departed"]')!;
+    expect(deleting.querySelector("button")?.textContent).toBe(LIFECYCLE_TEXTS.button.deleted);
+    expect(anonymising.querySelector("button")?.textContent).toBe(
+      LIFECYCLE_TEXTS.button.anonymized,
+    );
+    expect(deleting.querySelector("label")?.textContent).toContain(
+      LIFECYCLE_TEXTS.confirmation.deleted,
+    );
+    expect(anonymising.querySelector("label")?.textContent).toContain(
+      LIFECYCLE_TEXTS.confirmation.anonymized,
+    );
+    expect(field(page, "family-delete", "expectedOutcome")).toBe("deleted");
+    expect(field(page, "family-departed", "expectedOutcome")).toBe("anonymized");
+    expect(field(page, "family-delete", "idempotencyKey")).toBe(
+      "lifecycle-family-delete-v1-deleted",
+    );
+    const again = await lifecyclePage();
+    expect(field(again, "family-departed", "idempotencyKey")).toBe(
+      field(page, "family-departed", "idempotencyKey"),
+    );
+  });
+
+  it("gives the confirmation a test id and offers no form for a blocked family", async () => {
+    const page = await lifecyclePage();
+    expect(byId(page, "admin-lifecycle-confirm-family-departed")).not.toBeNull();
+    expect(byId(page, "admin-lifecycle-run-family-retained")).toBeNull();
+    expect(page.textContent).not.toContain("visszafordíthatatlan következményt");
   });
 });
 

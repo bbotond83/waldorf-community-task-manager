@@ -952,12 +952,16 @@ export class AdminPortDouble implements AdminApplicationPort {
       return { state: "conflict", code: "LIFECYCLE_BLOCKED" };
     if (payload.confirmed !== "yes")
       return { state: "conflict", code: "LIFECYCLE_CONFIRMATION_REQUIRED" };
+    const actual = candidate.eligibility === "eligible-delete" ? "deleted" : "anonymized";
+    // Data safety U3 (BR5.3): the outcome the screen showed differs from the real one, so nothing happens.
+    if (payload.expectedOutcome && payload.expectedOutcome !== actual)
+      return { state: "conflict", code: `LIFECYCLE_OUTCOME_CHANGED_${actual.toUpperCase()}` };
     this.lifecycle = this.lifecycle.filter((item) => item.id !== candidate.id);
     return {
       state: "success",
       data: {
         familyId: candidate.id,
-        state: candidate.eligibility === "eligible-delete" ? "deleted" : "anonymized",
+        state: actual,
         auditEvidenceId: `audit-lifecycle-${candidate.id}`,
       },
     };
