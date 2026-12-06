@@ -1,0 +1,14 @@
+{
+  "stage": "code-generation",
+  "unit": "u5-missing-tests",
+  "version": 1,
+  "writes": [
+    { "path": "package.json" },
+    { "path": "scripts/db/shuffled-tests.ts" },
+    { "path": "tests/database/two-at-once-support.ts" },
+    { "path": "tests/database/checklist-event-races.test.ts" },
+    { "path": "tests/database/weekend-pick-first-races.test.ts" },
+    { "path": "tests/database/checklist-clock-change.test.ts" },
+    { "path": "tests/database/animal-care-clock-change.test.ts" }
+  ]
+}

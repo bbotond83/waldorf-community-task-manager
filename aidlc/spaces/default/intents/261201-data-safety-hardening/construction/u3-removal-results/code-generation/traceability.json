@@ -1,0 +1,332 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-removal-results",
+  "upstream_ids": [
+    "FR6.1",
+    "FR6.2",
+    "FR6.3",
+    "FR6.4",
+    "FR7.1",
+    "FR7.2",
+    "FR7.3",
+    "FR11.1",
+    "FR11.2",
+    "FR11.3",
+    "BR1.1",
+    "BR1.2",
+    "BR2.1",
+    "BR2.2",
+    "BR3.1",
+    "BR4.1",
+    "BR5.1",
+    "BR5.2",
+    "BR5.3",
+    "BR5.4",
+    "BR5.5",
+    "BR6.1",
+    "BR7.1",
+    "BR7.2",
+    "BR7.3",
+    "BR8.1",
+    "NFR1.1",
+    "NFR2.1",
+    "NFR3.1",
+    "NFR4.1",
+    "NFR5.1",
+    "NFR5.2",
+    "NFR5.3",
+    "NFR5.4",
+    "NFR5.5",
+    "NFR5.6",
+    "NFR5.7",
+    "NFR5.8",
+    "NFR5.9",
+    "NFR6.1",
+    "NFR6.2",
+    "NFR6.3",
+    "NFR6.4",
+    "NFR6.5",
+    "NFR6.6",
+    "NFR6.7",
+    "NFR6.8",
+    "NFR6.9",
+    "NFR6.10",
+    "NFR6.11",
+    "NFR6.12",
+    "NFR6.13",
+    "NFR6.14",
+    "NFR6.15"
+  ],
+  "coverage": [
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "src/data/copy.ts"
+    },
+    {
+      "id": "FR6.2",
+      "status": "OK",
+      "target": "app/admin/_lib/removal-state.ts"
+    },
+    {
+      "id": "FR6.3",
+      "status": "OK",
+      "target": "app/admin/_lib/removal-state.ts"
+    },
+    {
+      "id": "FR6.4",
+      "status": "OK",
+      "target": "app/admin/_components/RemovalResult.tsx"
+    },
+    {
+      "id": "FR7.1",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "FR7.2",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "FR7.3",
+      "status": "OK",
+      "target": "src/data/copy.ts"
+    },
+    {
+      "id": "FR11.1",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "FR11.2",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "FR11.3",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "BR1.1",
+      "status": "OK",
+      "target": "src/data/copy.ts"
+    },
+    {
+      "id": "BR1.2",
+      "status": "OK",
+      "target": "tests/unit/removal-results.test.ts"
+    },
+    {
+      "id": "BR2.1",
+      "status": "OK",
+      "target": "app/admin/_lib/removal-state.ts"
+    },
+    {
+      "id": "BR2.2",
+      "status": "OK",
+      "target": "tests/unit/removal-results.test.ts"
+    },
+    {
+      "id": "BR3.1",
+      "status": "OK",
+      "target": "app/admin/_lib/removal-state.ts"
+    },
+    {
+      "id": "BR4.1",
+      "status": "OK",
+      "target": "app/admin/_components/RemovalResult.tsx"
+    },
+    {
+      "id": "BR5.1",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "BR5.2",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "BR5.3",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "BR5.4",
+      "status": "OK",
+      "target": "src/data/copy.ts"
+    },
+    {
+      "id": "BR5.5",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "BR6.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "BR7.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "BR7.2",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "BR7.3",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "BR8.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "NFR1.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-small-leaks.test.ts"
+    },
+    {
+      "id": "NFR2.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "OK",
+      "target": "package.json"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "NFR5.1",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.3",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.4",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.5",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.6",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.7",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.8",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR5.9",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.1",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.2",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.3",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.4",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.5",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "NFR6.6",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "NFR6.7",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "tests/database/lifecycle-outcome.test.ts"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.10",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.11",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.12",
+      "status": "OK",
+      "target": "tests/unit/removal-results.test.ts"
+    },
+    {
+      "id": "NFR6.13",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.14",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    },
+    {
+      "id": "NFR6.15",
+      "status": "OK",
+      "target": "supabase/migrations/20261084_removal_outcome_and_leaks.sql"
+    }
+  ]
+}
