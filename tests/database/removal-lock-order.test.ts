@@ -29,6 +29,7 @@ import {
 } from "./removal-lock-support.ts";
 import { callAndHold, familyVersion, type Result } from "./removal-support.ts";
 import { openDatabase, report, useSchema } from "./stack-support.ts";
+import { runningSchoolYear } from "./relative-dates.ts";
 import { futureWeek, publishedWeekend } from "./weekend-picks-support.ts";
 import {
   PLACE_F2_T3,
@@ -323,6 +324,8 @@ for (const schema of DIRECTORY_SCHEMAS) {
     }
 
     it("NFR6.1/NFR6.2 a family with 20 open swap and cancellation requests and both picking weeks reached is removed in under 2 seconds", async () => {
+      // The fixed school year ends in 2027; count the year from today so the test still finds a week ahead.
+      await runningSchoolYear(db);
       await publishedWeekend(db, schema, {
         indoor: FAMILY_1,
         front: FAMILY_2,
