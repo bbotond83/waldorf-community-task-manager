@@ -1,0 +1,10 @@
+{
+  "run_key": "system",
+  "source_sha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "evaluated_at": null,
+  "gate_basis": "independent_coverage_inventory",
+  "allow_gate": false,
+  "gate_status": null,
+  "status": "NOT_EVALUATED",
+  "rationale": "No new release gate was requested. This grouping and the prior pilot results establish gaps and order the next QA wave."
+}

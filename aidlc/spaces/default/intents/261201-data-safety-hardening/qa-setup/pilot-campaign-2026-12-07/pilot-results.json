@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 1,
+  "scope": "independent-pilots",
+  "businessCampaign": "EXECUTED_WITH_GAPS",
+  "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "sourceTree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
+  "lockfileSha256": "cae087f30d1dd8ee46c18325dc4520c8f37f7e16e2bee75e23f86f89345a1a02",
+  "timezone": "Europe/Budapest",
+  "isolatedSchema": "worker_1",
+  "plannedCaseCount": 24,
+  "exercisedCaseCount": 23,
+  "unexecutedCases": [
+    {
+      "caseId": "IQA-01-05",
+      "status": "BLOCKED",
+      "reason": "No reviewed narrow server-side SMTP failure injection path"
+    }
+  ],
+  "runs": [
+    {
+      "command": "npm run qa:browser -- --project=qa-chromium --grep 'IQA-0[123]-'",
+      "startedAt": "2026-12-07T13:45:15.709Z",
+      "finishedAt": "2026-12-07T13:46:24.972Z",
+      "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+      "harnessDigest": "6fb0ba581c96cab58c925443afdce4d46c86d155ff9ee9a18167e54a3126abf2",
+      "privateRawReportSha256": "0176abc92ab4c7899d2aca51dbec10ebfa57d883d7585dc94df9a7de7f423e22",
+      "exitCode": 1,
+      "counts": {
+        "passed": 19,
+        "failed": 7
+      },
+      "checks": [
+        {
+          "caseId": "IQA-02-01",
+          "description": "IQA-02-01 one family place and a single logical sign-up confirmation",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 22,
+          "status": "passed",
+          "durationMs": 1894,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-02",
+          "description": "IQA-02-02 deterministic overlap for last place in both orders",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 77,
+          "status": "passed",
+          "durationMs": 2723,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "ordering",
+              "value": {
+                "order": ["parent-1", "parent-2"],
+                "simultaneouslyBlocked": 2,
+                "lock": "task row",
+                "release": "commit"
+              }
+            },
+            {
+              "name": "ordering",
+              "value": {
+                "order": ["parent-2", "parent-1"],
+                "simultaneouslyBlocked": 2,
+                "lock": "task row",
+                "release": "commit"
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-02-03",
+          "description": "IQA-02-03 stale, closed, started and signed-out sign-up paths",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 165,
+          "status": "failed",
+          "durationMs": 1423,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "boundary-controls",
+              "value": [
+                {
+                  "scenario": "started",
+                  "offered": true,
+                  "clientRefusal": true
+                },
+                {
+                  "scenario": "closed",
+                  "offered": true,
+                  "clientRefusal": true
+                },
+                {
+                  "scenario": "teacher",
+                  "offered": false
+                },
+                {
+                  "scenario": "signed-out",
+                  "offered": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-02-04",
+          "description": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 215,
+          "status": "passed",
+          "durationMs": 1861,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-05",
+          "description": "IQA-02-05 rejection keeps the place and an already loaded opposite verdict is refused",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 270,
+          "status": "passed",
+          "durationMs": 2065,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-06",
+          "description": "IQA-02-06 optional reason permits submitting an empty input",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 312,
+          "status": "failed",
+          "durationMs": 654,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-06",
+          "description": "IQA-02-06 submitted reason survives and is visible to an authorised reviewer",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 342,
+          "status": "failed",
+          "durationMs": 1940,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-07",
+          "description": "IQA-02-07 approval urgency inside 48 hours and control outside the window",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 375,
+          "status": "failed",
+          "durationMs": 1289,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-08",
+          "description": "IQA-02-08 sign-up and rejection mail in the isolated catcher",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 404,
+          "status": "failed",
+          "durationMs": 1770,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "delivery",
+              "value": {
+                "eligibleOutbox": [
+                  {
+                    "kind": "cancellation_decided",
+                    "status": "sent"
+                  }
+                ],
+                "eligibleMessages": 1
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-02-10",
+          "description": "IQA-02-10 pending request is in the decision queue and notification behavior is recorded",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 460,
+          "status": "passed",
+          "durationMs": 1928,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "proactive-notification-observation",
+              "value": {
+                "pendingQueue": true,
+                "pendingInApp": 0,
+                "pendingOutbox": 0
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-02-09",
+          "description": "IQA-02-09 rota cancellation empties the week and returns the picked slot",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 498,
+          "status": "passed",
+          "durationMs": 1195,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-01",
+          "description": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "project": "qa-chromium",
+          "file": "pilots-identity.spec.ts",
+          "line": 12,
+          "status": "passed",
+          "durationMs": 1932,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-02",
+          "description": "IQA-01-02 expired and spent links fail, and the admin reissues the expired invitation",
+          "project": "qa-chromium",
+          "file": "pilots-identity.spec.ts",
+          "line": 47,
+          "status": "passed",
+          "durationMs": 2096,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-03",
+          "description": "IQA-01-03 two submitted acceptances create one identity and other roles cannot send",
+          "project": "qa-chromium",
+          "file": "pilots-identity.spec.ts",
+          "line": 97,
+          "status": "passed",
+          "durationMs": 2951,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-04",
+          "description": "IQA-01-04 revoke one coordinator grant with a group action already open",
+          "project": "qa-chromium",
+          "file": "pilots-identity.spec.ts",
+          "line": 149,
+          "status": "passed",
+          "durationMs": 6701,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-01",
+          "description": "IQA-03-01 removes future manual place and blocks the old account",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 139,
+          "status": "passed",
+          "durationMs": 3303,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-02",
+          "description": "IQA-03-02 restore needs a new invitation to the same address",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 185,
+          "status": "passed",
+          "durationMs": 5301,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-03",
+          "description": "IQA-03-03 unchanged workbook replay, renamed family deletion and refused original row",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 239,
+          "status": "failed",
+          "durationMs": 4226,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "initial-row-counts",
+              "value": {
+                "code": 0,
+                "lines": [
+                  "families: read 2, loaded 2, already loaded 0, changed and not updated 0, refused 0",
+                  "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "run record: written"
+                ]
+              }
+            },
+            {
+              "name": "reloaded-row-counts",
+              "value": {
+                "code": 1,
+                "lines": [
+                  "families: read 2, loaded 0, already loaded 1, changed and not updated 0, refused 1",
+                  "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "families rows 2: family_blocked (egy korábbi eltávolítás letiltotta ennek a családnak az újbóli betöltését; ha mégis kell, vegye fel kézzel)",
+                  "run record: written"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-04",
+          "description": "IQA-03-04 manual family with historical duty is anonymised and workbook blocks the same name",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 313,
+          "status": "failed",
+          "durationMs": 2559,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "anonymised-reload",
+              "value": {
+                "code": 1,
+                "lines": [
+                  "families: read 2, loaded 1, already loaded 0, changed and not updated 0, refused 1",
+                  "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "families rows 2: family_blocked (egy korábbi eltávolítás letiltotta ennek a családnak az újbóli betöltését; ha mégis kell, vegye fel kézzel)",
+                  "run record: written"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-05",
+          "description": "IQA-03-05 single parent removal erases Auth and preserves the other parent",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 357,
+          "status": "passed",
+          "durationMs": 2973,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-06",
+          "description": "IQA-03-06 stale removal form repeats the result without a second removal",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 388,
+          "status": "passed",
+          "durationMs": 2757,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-07",
+          "description": "IQA-03-07 malformed structure and bad keys stop; invalid parent refuses its family",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 409,
+          "status": "passed",
+          "durationMs": 1417,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "invalid-parent-summary",
+              "value": {
+                "code": 1,
+                "lines": [
+                  "families: read 2, loaded 1, already loaded 0, changed and not updated 0, refused 1",
+                  "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                  "families rows 2, 3: parents.email: invalid",
+                  "run record: written"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-08",
+          "description": "IQA-03-08 removal and manual assignment share a consistent family boundary in both orders",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 446,
+          "status": "passed",
+          "durationMs": 3987,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "family-lock-order",
+              "value": {
+                "lead": "remove",
+                "waiting": 2
+              }
+            },
+            {
+              "name": "family-lock-order",
+              "value": {
+                "lead": "assign",
+                "waiting": 2
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-09",
+          "description": "IQA-03-09 final deletion and reload serialize on the same fictitious family in both orders",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 514,
+          "status": "passed",
+          "durationMs": 4037,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "fingerprint-lock-order",
+              "value": {
+                "lead": "delete",
+                "waiting": 2,
+                "result": {
+                  "code": 1,
+                  "lines": [
+                    "families: read 2, loaded 0, already loaded 1, changed and not updated 0, refused 1",
+                    "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "families rows 2: family_blocked (egy korábbi eltávolítás letiltotta ennek a családnak az újbóli betöltését; ha mégis kell, vegye fel kézzel)",
+                    "run record: written"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "fingerprint-lock-order",
+              "value": {
+                "lead": "load",
+                "waiting": 2,
+                "result": {
+                  "code": 0,
+                  "lines": [
+                    "families: read 2, loaded 0, already loaded 2, changed and not updated 0, refused 0",
+                    "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "run record: written"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-07",
+          "description": "IQA-03-07 interrupted workbook load keeps completed writes and reruns without duplication",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 600,
+          "status": "passed",
+          "durationMs": 669,
+          "retry": 0,
+          "observations": [
+            {
+              "name": "interruption-recovery",
+              "value": {
+                "interrupted": {
+                  "code": 1,
+                  "lines": [
+                    "families: read 2, loaded 1, already loaded 0, changed and not updated 0, refused 0",
+                    "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "failed while loading: families rows 3",
+                    "run failure: connection_lost",
+                    "run record: not_written"
+                  ]
+                },
+                "rerun": {
+                  "code": 0,
+                  "lines": [
+                    "families: read 2, loaded 1, already loaded 1, changed and not updated 0, refused 0",
+                    "todo: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "books: read 0, loaded 0, already loaded 0, changed and not updated 0, refused 0",
+                    "run record: written"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "caseId": "IQA-03-06",
+          "description": "IQA-03-06 stale finalisation preview cannot turn deletion into anonymisation",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 634,
+          "status": "passed",
+          "durationMs": 1464,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "command": "npm run qa:browser -- --grep 'IQA-01-01|IQA-02-04|IQA-03-02'",
+      "startedAt": "2026-12-07T13:46:51.444Z",
+      "finishedAt": "2026-12-07T13:47:21.871Z",
+      "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+      "harnessDigest": "6fb0ba581c96cab58c925443afdce4d46c86d155ff9ee9a18167e54a3126abf2",
+      "privateRawReportSha256": "d1404caec0f30ab782c16ae21335a3e1be885ae73681ea1ad0779b7dfb00dde6",
+      "exitCode": 0,
+      "counts": {
+        "passed": 9
+      },
+      "checks": [
+        {
+          "caseId": "IQA-02-04",
+          "description": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "project": "qa-chromium",
+          "file": "pilots-duty.spec.ts",
+          "line": 215,
+          "status": "passed",
+          "durationMs": 2163,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-04",
+          "description": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "project": "qa-firefox",
+          "file": "pilots-duty.spec.ts",
+          "line": 215,
+          "status": "passed",
+          "durationMs": 2606,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-02-04",
+          "description": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "project": "qa-mobile-chrome",
+          "file": "pilots-duty.spec.ts",
+          "line": 215,
+          "status": "passed",
+          "durationMs": 2096,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-01",
+          "description": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "project": "qa-chromium",
+          "file": "pilots-identity.spec.ts",
+          "line": 12,
+          "status": "passed",
+          "durationMs": 1927,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-01",
+          "description": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "project": "qa-firefox",
+          "file": "pilots-identity.spec.ts",
+          "line": 12,
+          "status": "passed",
+          "durationMs": 2186,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-01-01",
+          "description": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "project": "qa-mobile-chrome",
+          "file": "pilots-identity.spec.ts",
+          "line": 12,
+          "status": "passed",
+          "durationMs": 2025,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-02",
+          "description": "IQA-03-02 restore needs a new invitation to the same address",
+          "project": "qa-chromium",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 185,
+          "status": "passed",
+          "durationMs": 4831,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-02",
+          "description": "IQA-03-02 restore needs a new invitation to the same address",
+          "project": "qa-firefox",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 185,
+          "status": "passed",
+          "durationMs": 5106,
+          "retry": 0
+        },
+        {
+          "caseId": "IQA-03-02",
+          "description": "IQA-03-02 restore needs a new invitation to the same address",
+          "project": "qa-mobile-chrome",
+          "file": "pilots-lifecycle.spec.ts",
+          "line": 185,
+          "status": "passed",
+          "durationMs": 4988,
+          "retry": 0
+        }
+      ]
+    }
+  ]
+}

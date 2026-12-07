@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "scope": "environment-preparation",
-  "generatedAt": "2026-12-07T12:21:59.439Z",
-  "sourceSha": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
-  "sourceTree": "fd0a949ea68272c74d1dd2fdb70733197fe088cf",
+  "generatedAt": "2026-12-07T15:27:48.183Z",
+  "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "sourceTree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
   "lockfileSha256": "cae087f30d1dd8ee46c18325dc4520c8f37f7e16e2bee75e23f86f89345a1a02",
   "build": "next build",
   "fixture": {
@@ -22,7 +22,7 @@
   "appReady": true,
   "mailReady": true,
   "developerResourcesPreserved": true,
-  "harnessDigest": "a42edaf9d3cdc0c0ea766249645a4c2c2202f73c6d8b71f7cba4f9a4e2708a08",
+  "harnessDigest": "4ed46c200046a66ad5b8d68919d48b52a762c218188792b62ad0bad0bbe4fd75",
   "browserSmoke": {
     "ready": true,
     "expected": 6,
@@ -64,7 +64,7 @@
         "passed": true
       }
     ],
-    "startedAt": "2026-12-07T12:18:35.615Z"
+    "startedAt": "2026-12-07T15:27:43.605Z"
   },
   "outcome": "READY",
   "businessCampaign": "NOT_RUN",
