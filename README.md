@@ -12,6 +12,14 @@ signs in with an e-mail address and a password.
   their children's) personal data and are responsible for data protection (GDPR) yourself. See [SECURITY.md](./SECURITY.md).
 - For a Hungarian hands-on walkthrough and test checklist, see [HASZNALATI_UTMUTATO_HU.md](./HASZNALATI_UTMUTATO_HU.md).
 
+## Independent QA with Codex
+
+The independent QA skills and BMAD TEA use a frozen application checkout and a separate local Supabase project.
+Run `npm run qa:prepare`, then `npm run qa:status` and `npm run qa:smoke`. The QA app is at
+`http://127.0.0.1:3200`; its mail catcher is at `http://127.0.0.1:55324`. `npm run qa:stop` stops only QA.
+Start a QA conversation with `$waldorf-qa`. Setup smoke results establish environment readiness, not business acceptance.
+See [the independent QA runbook](verification/independent/RUNBOOK.md) for isolation, evidence and source-version details.
+
 ## Prerequisites
 
 - **Docker Desktop** (or another Docker engine the Supabase command line tool supports). It runs the local database

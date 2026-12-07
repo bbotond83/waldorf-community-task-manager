@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+  "projectId": "waldorf-independent-qa",
+  "network": "waldorf-independent-qa",
+  "schema": "worker_1",
+  "ports": {
+    "api": 55321,
+    "database": 55322,
+    "mail": 55324,
+    "smtp": 55325,
+    "app": 3200
+  }
+}

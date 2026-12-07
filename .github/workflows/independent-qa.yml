@@ -1,0 +1,58 @@
+name: Independent QA environment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  environment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the QA harness and frozen application history
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies and browser prerequisites
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+      - name: Bind evidence to the selected intent without modifying lifecycle state
+        run: |
+          printf 'default\n' > aidlc/active-space
+          printf '261201-data-safety-hardening\n' > aidlc/spaces/default/intents/active-intent
+          npm run qa:context
+      - name: Verify the isolation guards
+        run: npm run qa:test
+      - name: Prepare the isolated stack and frozen application
+        run: npm run qa:prepare
+      - name: Verify readiness and real sign-in
+        run: |
+          npm run qa:status
+          npm run qa:smoke
+      - name: Record environment evidence, including a failed smoke
+        if: always()
+        run: npm run qa:evidence
+      - name: Preserve sanitized preparation evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: independent-qa-environment-${{ github.sha }}
+          path: aidlc/spaces/default/intents/*/qa-setup/environment-preparation.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Stop only this job's QA environment
+        if: always()
+        run: npm run qa:stop

@@ -3,6 +3,10 @@ coverage
 node_modules
 playwright-report
 test-results
+.qa
+.agents/skills/bmad*
+.agents/skills/bmod-*
+_bmad/scripts
 aidlc
 source-materials
 package-lock.json

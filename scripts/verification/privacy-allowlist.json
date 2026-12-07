@@ -1,5 +1,5 @@
 {
-  "description": "Allowlist for scripts/verification/scan-artifacts.ts. Everything here is public by design: example addresses, example phone numbers (accepted in test files and the seed only), schema files that are not data dumps, record folders, and the SHA-256 hashes of the Supabase CLI's documented local default keys.",
+  "description": "Allowlist for scripts/verification/scan-artifacts.ts. Everything here is public by design: example addresses, example phone numbers (accepted in test files and the seed only), schema files that are not data dumps, record folders, and the SHA-256 hashes of the Supabase CLI's documented local default keys. The specifically listed BMAD manual files and TEA knowledge index are public upstream documentation; scripts/qa/evidence.test.ts verifies every vendor file against the pinned source checksums.",
   "emailDomains": ["example.com", "example.net", "example.org", "example.test", "example.invalid"],
   "emails": ["git@github.com"],
   "phoneNumbers": [
@@ -21,8 +21,21 @@
     "+36 30 000 0001"
   ],
   "phoneAllowedPaths": ["scripts/db/seed/", "scripts/verification/privacy-allowlist.json"],
-  "allowedPaths": ["supabase/migrations/", "supabase/roles.sql", "tests/database/fixtures/"],
-  "ignoredPrefixes": ["aidlc/", ".aidlc-archive/", "source-materials/"],
+  "allowedPaths": [
+    "supabase/migrations/",
+    "supabase/roles.sql",
+    "tests/database/fixtures/",
+    ".agents/skills/bmod-tea/knowledge/tea-index.csv"
+  ],
+  "ignoredPrefixes": [
+    "aidlc/",
+    ".aidlc-archive/",
+    "source-materials/",
+    ".agents/skills/bmad-tea-automate/steps-c/step-03b-subagent-backend.md",
+    ".agents/skills/bmad/references/setup.md",
+    ".agents/skills/bmod-core-tools/bmod.toml",
+    ".agents/skills/bmod-tea/knowledge/data-factories.md"
+  ],
   "secretIgnoredPrefixes": ["aidlc/", "source-materials/"],
   "defaultKeyHashes": [
     "bf1725a8f98bea37e88618702e725ba84bd8acdb2647c5e0ed638bfd685791cf",

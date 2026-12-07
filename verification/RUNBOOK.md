@@ -3,9 +3,9 @@
 ## Environment
 
 1. Use Node 24.x and npm 11.x (`nvm install 24 && nvm use 24`).
-2. Copy `.env.example` to `.env.local`; keep `APP_RUNTIME_MODE=synthetic` and fixture `waldorf-local-v1`.
+2. Start the real local Supabase stack and load its settings as described in `README.md`. The synthetic runtime and profile picker have been removed.
 3. Run `npm ci` from a fresh checkout and `npx playwright install chromium firefox` when browser binaries are absent.
-4. Run `npm run verify:local`.
+4. Run `npm run verify:local` only on a disposable development stack: database phases can empty its `public` schema. For independent QA that preserves the existing developer data, use `npm run qa:prepare` and [the separate QA runbook](independent/RUNBOOK.md).
 
 The command performs locked local installation-independent acceptance and calls only loopback. For a literal clean-install rehearsal, remove or relocate `node_modules` outside the repository, run `npm ci`, then execute the command. Do not add real credentials or personal data.
 
@@ -32,7 +32,7 @@ a dependency chain without this vulnerability, then repeat verification.
 - Group Administrator: `/admin`, records/tasks/approvals/archive; direct import is denied.
 - Super Administrator: organization-wide administration and governance/revocation.
 
-Use `Tesztprofil váltása` between profiles. Browser automation uses a synthetic reset endpoint through the public same-origin HTTP boundary; it does not import private repositories or bypass authorization.
+Sign in with the appropriate fictitious seeded account. Browser automation uses the real local Auth and database services, with separate browser-project worker schemas. Historical synthetic reports describe the retired runtime only.
 
 ## Result interpretation
 
