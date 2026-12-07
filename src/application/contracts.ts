@@ -1216,6 +1216,19 @@ export type AdminItemDetails = Readonly<{
 
 export type AdminItemKind = "family" | "child" | "group" | "school-year" | "event" | "task";
 
+/**
+ * The facts of a cancellation request that the deciding administrator needs (QA-36-03, QA-36-04). The database only
+ * returns them to the administrators who may decide the request, so they are present exactly for those.
+ */
+export type AdminApprovalFacts = Readonly<{
+  /** The parent's reason, or null when they gave none. */
+  reason: string | null;
+  /** When the request was sent (ISO time), when the database said so. */
+  submittedAt?: string;
+  /** When the duty starts (ISO time), when the database said so; urgency is measured against it. */
+  taskStartsAt?: string;
+}>;
+
 export type AdminItemModel = Readonly<{
   id: string;
   title: string;
@@ -1224,6 +1237,8 @@ export type AdminItemModel = Readonly<{
   /** The record type, when the data source knows it (the database adapter does). */
   kind?: AdminItemKind;
   details?: AdminItemDetails;
+  /** Only on approval items: the request facts for the deciding administrator. */
+  approval?: AdminApprovalFacts;
 }>;
 
 export type AdminListModel = Readonly<{ items: readonly AdminItemModel[] }>;
@@ -1314,6 +1329,8 @@ export type LifecycleOutcomeModel = Readonly<{
   steps?: readonly RemovalStepModel[];
   /** The sign-in users the server deletes after the run (data safety U2, BR5.1, BR5.3). */
   erasures?: readonly ErasureTargetModel[];
+  /** True when this request had already run and the database answered the repeat with the stored outcome (QA-36-06). */
+  replayed?: boolean;
 }>;
 
 /**

@@ -32,6 +32,7 @@ export { TeacherApplicationFacade } from "./teacher-facade.ts";
 export type { TeacherApplicationPort } from "./teacher-facade.ts";
 export type * from "./contracts.ts";
 export {
+  normalizeOptionalText,
   normalizeRequiredText,
   validateDateRange,
   validateIdempotencyKey,

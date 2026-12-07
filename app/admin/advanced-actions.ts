@@ -88,8 +88,12 @@ export async function runLifecycleAction(
   revalidatePath("/admin/adatvedelem");
   const mapped = mapAdvancedResult(
     result,
-    result.state === "success" && result.data.state === "deleted"
-      ? LIFECYCLE_TEXTS.success.deleted
+    result.state === "success"
+      ? lifecycleResultText(
+          result.data.state === "deleted" ? "deleted" : "anonymized",
+          result.data.replayed === true,
+          familyNameOf(formData),
+        )
       : LIFECYCLE_TEXTS.success.anonymized,
   );
   if (mapped.state === "retryable" || mapped.state === "terminal") {
@@ -102,9 +106,35 @@ export async function runLifecycleAction(
     });
     return { ...mapped, message: LIFECYCLE_TEXTS.unknown };
   }
-  return mapped.state === "success" && mapped.message
-    ? { ...mapped, message: withErasureNotice(mapped.message, erasures) }
-    : mapped;
+  if (mapped.state !== "success" || result.state !== "success") return mapped;
+  return {
+    ...mapped,
+    outcome: result.data.replayed ? "replayed" : result.data.state,
+    ...(mapped.message ? { message: withErasureNotice(mapped.message, erasures) } : {}),
+  };
+}
+
+/**
+ * The result line of a lifecycle run (QA-36-06). The family name is the one the screen showed, sent with the form; it is
+ * shown once in the answer and stored nowhere. A repeat after a deletion names no family, because its data is gone.
+ */
+function lifecycleResultText(
+  outcome: "deleted" | "anonymized",
+  replayed: boolean,
+  familyName: string | undefined,
+): string {
+  if (replayed) {
+    return outcome === "deleted"
+      ? LIFECYCLE_TEXTS.replayed.deleted
+      : LIFECYCLE_TEXTS.replayed.anonymized(familyName);
+  }
+  return familyName ? LIFECYCLE_TEXTS.done[outcome](familyName) : LIFECYCLE_TEXTS.success[outcome];
+}
+
+/** The family name the form carried, trimmed and capped like a display name; empty means none. */
+function familyNameOf(formData: FormData): string | undefined {
+  const name = text(formData, "familyName").trim().slice(0, 200);
+  return name === "" ? undefined : name;
 }
 
 /**

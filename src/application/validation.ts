@@ -26,6 +26,21 @@ export function normalizeRequiredText(
     : success(normalized, "INPUT_VALID");
 }
 
+/**
+ * A text the person may leave empty (QA-36-02): a missing value, or one made only of spaces and line breaks, is
+ * `undefined`; anything else is checked like a required text and keeps its length limit.
+ */
+export function normalizeOptionalText(
+  value: unknown,
+  field: string,
+  maximumLength = 200,
+): Validated<string | undefined> {
+  if (typeof value !== "string" || value.trim().length === 0) {
+    return success(undefined, "INPUT_VALID");
+  }
+  return normalizeRequiredText(value, field, maximumLength);
+}
+
 /** The check for a command that carries no version (answering or withdrawing a request). */
 export function validateIdempotencyKey(
   idempotencyKey: unknown,

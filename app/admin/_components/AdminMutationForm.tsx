@@ -7,12 +7,14 @@ import {
   useActionState,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { freshKey, keyPrefix } from "../../szulo/_components/fresh-key.ts";
 import type { AdminAction, AdminActionState } from "../actions.ts";
+import { MutationResultContext } from "./MutationResultRegion.tsx";
 
 const FieldErrorsContext = createContext<Readonly<Record<string, string>>>({});
 
@@ -27,6 +29,9 @@ const FieldErrorsContext = createContext<Readonly<Record<string, string>>>({});
  * from its submit handler instead, keeps what was typed when the server refuses it, and clears itself
  * only after a created record was saved. It also sends a new idempotency key with every attempt, because
  * the database refuses a key that is used again with different content.
+ *
+ * `resultOutside` hands a success message to the surrounding `MutationResultRegion` instead of showing it in the form,
+ * for a form that leaves the page when it succeeds (QA-36-06). Refusals are still shown in the form, which stays.
  */
 export function AdminMutationForm({
   action,
@@ -36,6 +41,7 @@ export function AdminMutationForm({
   successLink,
   longForm = false,
   clearOnSuccess = false,
+  resultOutside = false,
 }: Readonly<{
   action: AdminAction;
   submitLabel: string;
@@ -44,8 +50,25 @@ export function AdminMutationForm({
   successLink?: Readonly<{ href: string; label: string }>;
   longForm?: boolean;
   clearOnSuccess?: boolean;
+  resultOutside?: boolean;
 }>) {
-  const [state, formAction, isPending] = useActionState(action, { state: "initial" });
+  const report = useContext(MutationResultContext);
+  const reportOutside = resultOutside && report !== null;
+  // The report is made from the action itself, not from an effect of this form: the page may drop the form in the same
+  // update that carries the result, and then no effect of the form would run.
+  const reportingAction = useMemo<AdminAction>(
+    () =>
+      reportOutside
+        ? async (previous, formData) => {
+            const next = await action(previous, formData);
+            if (next.state === "success" && next.message) report(next.message);
+            return next;
+          }
+        : action,
+    [action, report, reportOutside],
+  );
+  const [state, formAction, isPending] = useActionState(reportingAction, { state: "initial" });
+  const showState = state.state !== "initial" && !(reportOutside && state.state === "success");
   const summaryRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -74,7 +97,7 @@ export function AdminMutationForm({
       noValidate
       data-testid={testId}
     >
-      {state.state !== "initial" && (
+      {showState && (
         <div
           ref={summaryRef}
           id="hibajelzes"

@@ -948,6 +948,36 @@ test("approvals are the cancellation requests of the admin's reach, titled by th
   assert.deepEqual(await denied.run("approvals.list", {}), { state: "denied" });
 });
 
+test("an approval carries the request's reason and times for the deciding administrator (QA-36-03, QA-36-04)", async () => {
+  const rows = [
+    CANCELLATION_ROW({
+      reason: "Beteg lett a gyerek.",
+      created_at: "2026-03-02T08:00:00+00:00",
+      task_starts_at: "2026-03-04T08:00:00+00:00",
+    }),
+    CANCELLATION_ROW({ request_id: id(41), reason: null }),
+  ];
+  const { run } = admin({ rpc: () => envelope("success", null, { items: rows }) });
+  const outcome = await run("approvals.list", {});
+  assert.equal(outcome.state, "success");
+  if (outcome.state !== "success") return;
+  const items = (outcome.data as { items: { approval?: unknown }[] }).items;
+  assert.deepEqual(items[0]?.approval, {
+    reason: "Beteg lett a gyerek.",
+    submittedAt: "2026-03-02T08:00:00+00:00",
+    taskStartsAt: "2026-03-04T08:00:00+00:00",
+  });
+  // No reason given and no times sent: the reason is null and the times are absent, never invented.
+  assert.deepEqual(items[1]?.approval, { reason: null });
+});
+
+test("an approval row with a malformed reason is a malformed response, not a silent blank", async () => {
+  const { run } = admin({
+    rpc: () => envelope("success", null, { items: [CANCELLATION_ROW({ reason: 42 })] }),
+  });
+  await assert.rejects(() => run("approvals.list", {}));
+});
+
 test("a decision calls the cancellation decision and a swap is not decided here", async () => {
   const { fake, run } = admin({
     rpc: () => envelope("success", null, { outcome: "approved" }, id(40)),
@@ -1395,7 +1425,10 @@ test("the lifecycle run keeps the database's key mismatch and refuses a family t
     await gone.run("lifecycle.run", { id: id(9), expectedVersion: 2, confirmed: "yes" }, KEY),
     { state: "invalidated", code: "LIFECYCLE_STALE" },
   );
-  assert.equal(runCalls(gone.fake).length, 0);
+  // QA-36-06: the family is gone, so the run is only asked whether this request already ran; with no current name it
+  // carries no fingerprint, so the database cannot change anything for it.
+  assert.equal(runCalls(gone.fake).length, 1);
+  assert.equal(runCalls(gone.fake)[0]?.args.p_current_fingerprint, null);
   const denied = admin({ rpc: () => envelope("denied", "AUTHORIZATION_DENIED") });
   assert.equal(
     (await denied.run("lifecycle.run", { id: id(1), expectedVersion: 2, confirmed: "yes" }, KEY))
@@ -1403,6 +1436,77 @@ test("the lifecycle run keeps the database's key mismatch and refuses a family t
     "denied",
   );
   assert.equal(runCalls(denied.fake).length, 0);
+});
+
+test("a repeat of a run that already removed the family answers with the stored outcome, marked as replayed (QA-36-06)", async () => {
+  const gone = (answer: () => ReturnType<typeof envelope>) =>
+    admin({
+      rpc: (name: string) =>
+        name === "lifecycle_candidate" ? envelope("success", null, { item: null }) : answer(),
+    });
+  const deleted = gone(() =>
+    envelope(
+      "success",
+      "replayed",
+      { outcome: "deleted", audit_event_id: id(71), steps: [] },
+      id(9),
+    ),
+  );
+  assert.deepEqual(
+    await deleted.run("lifecycle.run", { id: id(9), expectedVersion: 2, confirmed: "yes" }, KEY),
+    {
+      state: "success",
+      data: {
+        familyId: id(9),
+        state: "deleted",
+        auditEvidenceId: id(71),
+        steps: [],
+        replayed: true,
+      },
+    },
+  );
+  const anonymized = gone(() =>
+    envelope("success", "replayed", { outcome: "anonymized", steps: [] }, id(9)),
+  );
+  const repeat = await anonymized.run(
+    "lifecycle.run",
+    { id: id(9), expectedVersion: 2, confirmed: "yes" },
+    KEY,
+  );
+  assert.equal(
+    repeat.state === "success" && (repeat.data as { state: string }).state,
+    "anonymized",
+  );
+  // Not a repeat: whatever the database refuses with, the screen hears the list changed.
+  for (const answer of [
+    () => envelope("validation", "family_not_found"),
+    () => envelope("conflict", "LIFECYCLE_BLOCKED"),
+    () => envelope("success", null, { outcome: "deleted", steps: [] }),
+  ]) {
+    assert.deepEqual(
+      await gone(answer).run(
+        "lifecycle.run",
+        { id: id(9), expectedVersion: 2, confirmed: "yes" },
+        KEY,
+      ),
+      { state: "invalidated", code: "LIFECYCLE_STALE" },
+    );
+  }
+  // A run on a listed family that the database answers as a repeat is marked too.
+  const listed = admin({
+    rpc: lifecycleRpc(() =>
+      envelope("success", "replayed", { outcome: "deleted", steps: [] }, id(1)),
+    ),
+  });
+  const listedRepeat = await listed.run(
+    "lifecycle.run",
+    { id: id(1), expectedVersion: 2, confirmed: "yes" },
+    KEY,
+  );
+  assert.equal(
+    listedRepeat.state === "success" && (listedRepeat.data as { replayed?: boolean }).replayed,
+    true,
+  );
 });
 
 test("an operation the adapter does not know is answered with denied and no call", async () => {

@@ -1844,6 +1844,25 @@ nav a:hover {
   vertical-align: middle;
 }
 
+/* QA-36-04: the urgent mark of a request whose duty starts within 48 hours. The look of the negative status pill, as
+   its own element, so a card or detail keeps one state badge. */
+.admin-urgent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  margin-left: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentcolor 35%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 0.2rem 0.75rem;
+  color: var(--color-primary);
+  background: var(--color-danger-bg);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
 .admin-approvals-page .admin-form {
   gap: 1rem;
   padding: 1.25rem;
