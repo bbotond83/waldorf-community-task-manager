@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scope": "environment-preparation",
-  "generatedAt": "2026-12-07T15:27:48.183Z",
+  "generatedAt": "2026-12-07T15:45:00.377Z",
   "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
   "sourceTree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
   "lockfileSha256": "cae087f30d1dd8ee46c18325dc4520c8f37f7e16e2bee75e23f86f89345a1a02",
@@ -22,7 +22,7 @@
   "appReady": true,
   "mailReady": true,
   "developerResourcesPreserved": true,
-  "harnessDigest": "4ed46c200046a66ad5b8d68919d48b52a762c218188792b62ad0bad0bbe4fd75",
+  "harnessDigest": "301e2cb59a10dba51fe2b813aa7db6dd8399c2797ac870712d919aae2f1793a7",
   "browserSmoke": {
     "ready": true,
     "expected": 6,
@@ -64,7 +64,7 @@
         "passed": true
       }
     ],
-    "startedAt": "2026-12-07T15:27:43.605Z"
+    "startedAt": "2026-12-07T15:44:55.764Z"
   },
   "outcome": "READY",
   "businessCampaign": "NOT_RUN",

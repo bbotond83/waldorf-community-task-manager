@@ -116,9 +116,17 @@ it("detects a changed uncommitted harness file", () => {
   }
 });
 
-it("keeps every installed public upstream skill byte-for-byte pinned", () => {
+it("keeps every installed public skill file pinned", () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   assert.ok(verifyVendoredSkills(root) > 0);
+});
+
+it("keeps the two installed BMAD SemVer helpers identical", () => {
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  assert.equal(
+    fileHash(join(root, ".agents/skills/bmad/scripts/bmod_utils.py")),
+    fileHash(join(root, "_bmad/scripts/bmod_utils.py")),
+  );
 });
 
 it("rejects edited and extra files in a vendor directory with privacy exceptions", () => {

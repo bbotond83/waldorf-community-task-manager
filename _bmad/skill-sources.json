@@ -338,6 +338,13 @@
         "bmod-core-tools"
       ],
       "licenseFile": "_bmad/upstream/core-LICENSE",
+      "localPatches": [
+        {
+          "description": "Use unambiguous SemVer prerelease matching to prevent regex backtracking.",
+          "upstreamSha256": "14401267ef21545eac124764ca3ef85bfa5ea6dfedb656710639e7acfa270e67",
+          "paths": [".agents/skills/bmad/scripts/bmod_utils.py", "_bmad/scripts/bmod_utils.py"]
+        }
+      ],
       "files": {
         ".agents/skills/bmad/SKILL.md": "acb45b1ca9d37d7660f434064bc052e2417a5cf493c9af2f7bfaa8f939ba7e06",
         ".agents/skills/bmad/assets/config.template.toml": "9d955137e614026921752b22934986cea6b1f757903172c64af110ca7d12c029",
@@ -349,7 +356,7 @@
         ".agents/skills/bmad/references/migrate.md": "3a63fa6ca0ecc9e5c2327ae26945eaf4d8da53a4cef21aca71c29d11586bdea5",
         ".agents/skills/bmad/references/setup.md": "6d30bb2cbbf1f5e8adf629926458e6917e7d0f568738385e332b8df85e6efef5",
         ".agents/skills/bmad/references/tutorial.md": "28e02f38966c4577cd4778b8bc1ff0fc8074e15fe2cc8d925bb43b0a22e3af3a",
-        ".agents/skills/bmad/scripts/bmod_utils.py": "14401267ef21545eac124764ca3ef85bfa5ea6dfedb656710639e7acfa270e67",
+        ".agents/skills/bmad/scripts/bmod_utils.py": "9decc48063b998cee37b01115ff3bccb2f6b8e9bdc07661ec4610cd45f7ddc3e",
         ".agents/skills/bmad/scripts/config_utils.py": "2b3509a3e0875be146a5b2791a4eee30919abe2bf11856f2556aba2d84cdbbed",
         ".agents/skills/bmad/scripts/detect_env.py": "e4f1fe3b59b7c79d77abf62e05d4e5103e6e5be0cc80e6f0dd944396c57604cd",
         ".agents/skills/bmad/scripts/frontmatter.py": "8fde5bcdae46eb172a06face521b23b8cc883db1a56e71533efa5572154620ec",
