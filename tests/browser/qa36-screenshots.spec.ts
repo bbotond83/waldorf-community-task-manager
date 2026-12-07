@@ -50,7 +50,12 @@ test("screenshots of the QA-36 screen fixes", async ({ page }, testInfo) => {
 
   await signInAs(page, world().account("parent-1"));
   await page.goto(`/szulo/feladatok/${task}/lemondas`);
-  await shoot(page, "1-lemondas-indoklas-nem-kotelezo", "cancellation-reason-input", "Lemondási kérelem");
+  await shoot(
+    page,
+    "1-lemondas-indoklas-nem-kotelezo",
+    "cancellation-reason-input",
+    "Lemondási kérelem",
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByTestId("cancellation-reason-input").fill("Átmeneti akadály.");
   await page.getByTestId("cancellation-request-form-submit-button").click();
