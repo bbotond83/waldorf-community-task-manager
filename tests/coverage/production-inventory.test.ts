@@ -160,9 +160,16 @@ describe("honest executable denominator", () => {
     // (src/identity/erasures.ts), its data adapter (src/data/erasures.ts) and what the three actions share
     // (app/admin/_lib/erasures.ts): 418 + 3. Data safety U3 adds the removal-state helper the result pages and the
     // data protection page share (app/admin/_lib/removal-state.ts): 421 + 1.
-    expect(inventory.length).toBe(422);
+    // Independent QA adds six executable tooling files under scripts/qa: 422 + 6.
+    expect(inventory.length).toBe(428);
     for (const path of [
       "src/runtime/AppNav.tsx",
+      "scripts/qa/cli.ts",
+      "scripts/qa/environment.ts",
+      "scripts/qa/evidence.ts",
+      "scripts/qa/run-browser.ts",
+      "scripts/qa/docker-shim.mjs",
+      "scripts/qa/server.mjs",
       "src/runtime/StatusBadge.tsx",
       "src/runtime/FilterClearLink.tsx",
       "app/teacher/_lib/schedule.ts",

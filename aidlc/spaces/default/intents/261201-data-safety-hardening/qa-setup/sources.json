@@ -1,0 +1,647 @@
+{
+  "snapshot": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "harnessPlanningRevision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+  "sources": [
+    {
+      "id": "S-01",
+      "title": "Original PRD",
+      "origin": "Canonical product source material",
+      "authority": "Baseline business intent subject to later owner decisions. Recommendations require confirmation when unresolved.",
+      "confidence": "High for statement; date-dependent authority where superseded",
+      "files": [
+        {
+          "path": "source-materials/waldorf-community-app/waldorf-community-task-manager-prd-v1-en.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "b1afc77abb15f26ad4168f5889dc3b31fd4461b1",
+          "locator": "FR-001–003, FR-032/034, FR-060–062, FR-100–102, notification matrix"
+        }
+      ]
+    },
+    {
+      "id": "S-02",
+      "title": "Four roles and authority limits",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261006-simplify-user-roles/inception/requirements-analysis/requirements-analysis-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "a48b0ad592d8d93c1f3c22e00b72490a5ad60935",
+          "locator": "Confirmed Context and Q2/Q4/Q5; later group-scope changes in S-03"
+        }
+      ]
+    },
+    {
+      "id": "S-03",
+      "title": "Community scope, directory visibility and one-off migration",
+      "origin": "Community workbook structure reviewed with the owner and later owner decisions in the gap analysis",
+      "authority": "Business decisions in the owner section and domain context in the tab review",
+      "confidence": "High for decisions; medium for structure pending a separately validated real-layout trial",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/knowledge/documents/ovis-tabla-gap-analysis.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "9448defc4927f696b40dbf1e9eb45650e43307af",
+          "locator": "Owner decisions dated 2026-11-07, items 1–3; migration option B"
+        },
+        {
+          "path": "aidlc/spaces/default/knowledge/documents/ovis-tabla-tab-review.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "1cee511305a34adc990716df727804ad9b4d4dce",
+          "locator": "Summary and tabs 1, 5, 12, 14 and 16"
+        }
+      ]
+    },
+    {
+      "id": "S-04",
+      "title": "Invitation-only account setup",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261012-real-backend-local/inception/requirements-analysis/requirements-analysis-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "115dcc0fd90a18561d6684562813ee608319cde1",
+          "locator": "Q3 and Q13"
+        }
+      ]
+    },
+    {
+      "id": "S-05",
+      "title": "Invitation TTL and resend",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261012-real-backend-local/construction/u2-identity-and-access/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "a370855541ba30d4b69f082ced585284565005f3",
+          "locator": "Q2"
+        }
+      ]
+    },
+    {
+      "id": "S-06",
+      "title": "Task timing, family capacity and archive",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261012-real-backend-local/construction/u3-directory-and-coordination/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "a8035c474ca074b6b020494d8ce3235db839a5c1",
+          "locator": "Q2–5"
+        }
+      ]
+    },
+    {
+      "id": "S-07",
+      "title": "Current actor scope, account roles, reason visibility and import screen retirement",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/inception/requirements-analysis/requirements-analysis-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "e80626a931d961a0fa7c104c3ee94493c8c0b887",
+          "locator": "Q6–9, Q11–12"
+        }
+      ]
+    },
+    {
+      "id": "S-08",
+      "title": "Weekly rota cancellation and request shape",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u7-swaps-and-duty-changes/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "8dbfc1af5a451565d771e162d8a577ba0476f23e",
+          "locator": "Q3"
+        },
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u7-swaps-and-duty-changes/functional-design/functional-spec.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "5c3bda91213e19c6e20cdf77724be64bc56faac5",
+          "locator": "Cancellation workflow and optional-reason assumption; corroborates S-01"
+        }
+      ]
+    },
+    {
+      "id": "S-09",
+      "title": "Data safety decisions",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261201-data-safety-hardening/inception/requirements-analysis/requirements-analysis-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "07e8063980e3771fb7751d34a054249929bd269b",
+          "locator": "Q1–6, Q8–13"
+        }
+      ]
+    },
+    {
+      "id": "S-10",
+      "title": "Blocked names, never-signed-in addresses and erasure",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261201-data-safety-hardening/construction/u2-load-and-sign-in/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "2ff120c4c58f67284f5fd21589a4fae37c82f84e",
+          "locator": "Q1–4"
+        }
+      ]
+    },
+    {
+      "id": "S-11",
+      "title": "Approved mapping rules and synthetic workbook",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u15-spreadsheet-migration/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "338b99ff47f89784135a8b3994ba3877230aabf1",
+          "locator": "Settled rules and Q1–8"
+        }
+      ]
+    },
+    {
+      "id": "S-12",
+      "title": "Identity access-change acceptance and design",
+      "origin": "Project functional design record",
+      "authority": "Design interpretation of role-change timing and audit, corroborating FR-003 and scoped owner answers",
+      "confidence": "Medium pending independent execution",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261012-real-backend-local/construction/u2-identity-and-access/functional-design/rules.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "4ca8094a9c9764eeacac1bd56df21615e34a550b",
+          "locator": "Current grants on protected requests and grant-change rules"
+        }
+      ]
+    },
+    {
+      "id": "S-13",
+      "title": "Notification events for parents",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261012-real-backend-local/construction/u4-notifications-and-import/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "3f72842db53dc0cb2f3c716fad805fee7295e96a",
+          "locator": "Q1; Q2 historical admin upload limit"
+        }
+      ]
+    },
+    {
+      "id": "S-14",
+      "title": "Mail recipient and disclosure limits",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u5-reminders-and-email/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "388c8edf63251f9315444c37f11ab5dfdd155498",
+          "locator": "Q4–6"
+        }
+      ]
+    },
+    {
+      "id": "S-15",
+      "title": "Existing workbook fixture inventory",
+      "origin": "Versioned fictitious inputs",
+      "authority": "Input and plumbing only; expected row effects must be enumerated independently",
+      "confidence": "High for provenance; not a business oracle",
+      "files": [
+        {
+          "path": "tests/fixtures/fictitious/README.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "f6ae55eb9bf6e873393ba8479b61c616e4cce8c5"
+        },
+        {
+          "path": "tests/fixtures/fictitious/workbook-source.json",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d66cb0ef41d42f2d97161d8822134354c430c6e3"
+        },
+        {
+          "path": "tests/fixtures/fictitious/mapping.json",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "1f19d6d6dd6acf5769a5d066c31b8d909f2b4749"
+        },
+        {
+          "path": "tests/fixtures/fictitious/workbook.xlsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "3cccd92882e007c5bddbf1659c97fbd7c6ce637e"
+        }
+      ]
+    },
+    {
+      "id": "S-16",
+      "title": "Removal duty types, history, reports and 30-day restore",
+      "origin": "Owner response preserved in a versioned project questionnaire",
+      "authority": "Owner answers within their stated scope. Other prose is supporting context.",
+      "confidence": "High for recorded answer",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u14-removal-and-anonymisation/functional-design/functional-design-questions.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d82d1443c6056c36483e68cc10779ba94543078d",
+          "locator": "Q3–8"
+        }
+      ]
+    },
+    {
+      "id": "S-17",
+      "title": "Urgency of incoming cancellation requests",
+      "origin": "Direct owner answer in this Codex chat",
+      "revision": "2026-12-07 Europe/Budapest",
+      "authority": "Explicit pilot business decision",
+      "confidence": "High",
+      "question": "A feladat kezdete előtti utolsó 48 órában érkező lemondási kérelmet jelölje az alkalmazás sürgősként a jóváhagyónak?",
+      "answer": "Igen, legyen sürgős jelzés"
+    },
+    {
+      "id": "S-18",
+      "title": "Historical invitation availability claims",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "HASZNALATI_UTMUTATO_HU.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "73a29dd6d897157d70d6a1fd12557f691af259c5",
+          "locator": "§6"
+        },
+        {
+          "path": "verification/reports/u5-workbook-and-known-limits.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "66d622c3bd96ddf57a349a5b8dbaf07aa05d442c",
+          "locator": "§2 item 4"
+        }
+      ]
+    },
+    {
+      "id": "S-19",
+      "title": "Reachable admin invitation and delivery path",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "app/admin/nyilvantartasok/[id]/page.tsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "ba11e591f9e2cf74b807b9e0016e92a8b064a780",
+          "locator": "ParentInvitations around line 57"
+        },
+        {
+          "path": "app/admin/_components/ParentInvitations.tsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "e1dab5092bb1703e622df0f1514ff329c262d020",
+          "locator": "Lines 58–73"
+        },
+        {
+          "path": "app/admin/parent-actions.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "331faea639f18a7f336b5e99aab1e48280f5de6e",
+          "locator": "Lines 74–122"
+        },
+        {
+          "path": "src/identity/account-changes.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "035663a80d5fb72e382f967d6491172f4339d4ad",
+          "locator": "Lines 291–332"
+        },
+        {
+          "path": "supabase/migrations/20261082_sign_in_erasure.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "0af34d4ac1188462df012fc90c6e63f315f6cf18",
+          "locator": "invitation_send"
+        }
+      ]
+    },
+    {
+      "id": "S-20",
+      "title": "Existing claim race, stale browser and approval checks",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "tests/browser/directory-coordination.spec.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "5feb3a8d49a88d62ff193333caf4ac0f601ebd2a",
+          "locator": "Lines 381–407, 487–507 and 593–630"
+        },
+        {
+          "path": "tests/database/kernel-race.test.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "ae6e8b45562d4410b129d37fa03151b64be0f0c0",
+          "locator": "Parallel cases and same-version cases"
+        },
+        {
+          "path": "supabase/migrations/20261047_community_foundation.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d234bd0837726a425d197fdaf7764b585b1676d5",
+          "locator": "duty_sign_up_core at line 1805"
+        },
+        {
+          "path": "supabase/migrations/20261053_full_rotas_and_weekend_picks.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "8bcd5c0bd24245acd84ee087f96ce2b4acfdaef8",
+          "locator": "duty_sign_up at line 309"
+        }
+      ]
+    },
+    {
+      "id": "S-21",
+      "title": "Cancellation form, storage and approval UI",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "app/szulo/feladatok/[id]/lemondas/page.tsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d5eba96904ee6f3a4e87fb89e2d3f17af25acc05",
+          "locator": "Lines 71–82"
+        },
+        {
+          "path": "app/szulo/actions.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d5a09f2d553619c10ddc91d9c5dd7651950f8e51",
+          "locator": "requestCancellationAction and validateProtectedReason"
+        },
+        {
+          "path": "supabase/migrations/20261075_swap_pick_race_fixes.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "b4cb478f123e8e5e0ce05a6e2c6f6b8daa2eec0d",
+          "locator": "Lines 319–352"
+        },
+        {
+          "path": "supabase/migrations/20261059_swaps_and_duty_changes.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "c449188f6fd88f38c975c0c9ffc3cbea5013174c",
+          "locator": "cancellation_list at line 1484"
+        },
+        {
+          "path": "supabase/migrations/20261062_swap_review_fixes.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "a8f5b2b1049c657174631a042d9e195691076cca",
+          "locator": "cancellation_decide at line 131"
+        },
+        {
+          "path": "src/data/admin-tasks.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "7c311077cce5aa8c83c923f3e3764974474f247d",
+          "locator": "Lines 312–336"
+        },
+        {
+          "path": "app/admin/jovahagyasok/[id]/page.tsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d2471eefda035060860294aa9cdb6ef26682a82f",
+          "locator": "Lines 49–64"
+        },
+        {
+          "path": "app/admin/jovahagyasok/page.tsx",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "376685de92ead5d58abf00fb2b08bc1fe28e8c5e",
+          "locator": "Approval queue presentation"
+        }
+      ]
+    },
+    {
+      "id": "S-22",
+      "title": "Notification delivery implementation",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "supabase/migrations/20261038_notifications_hooks.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "b051c785b4d95ea01a7506dc24f928dcb7c046aa",
+          "locator": "Trigger summary lines 17–34"
+        },
+        {
+          "path": "supabase/migrations/20261050_notices_and_timed_run.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d3dd9b8342e0b06ca27644beae590005ddad52a2",
+          "locator": "Notice kinds and delivery"
+        }
+      ]
+    },
+    {
+      "id": "S-23",
+      "title": "Revocation contract, action and existing tests",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "verification/AUTHORIZATION.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "1dffa3dd4b3064a63dbc5d78fec056b266ee6c5e",
+          "locator": "Working groups and next protected request"
+        },
+        {
+          "path": "app/admin/group-actions.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "4c4455333c199b89d1aebce258bc60a2a3c9c089",
+          "locator": "Lines 21–52"
+        },
+        {
+          "path": "supabase/migrations/20261052_governance_revoke_coordinator.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "d2e6a840ec541efe51b535910a611044a0206303",
+          "locator": "governance_revoke"
+        },
+        {
+          "path": "tests/database/identity-grants.test.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "5eb2841ac1babb3aaea21f7006b8d8696cb8f684",
+          "locator": "Next-request and bounded-grant cases"
+        }
+      ]
+    },
+    {
+      "id": "S-24",
+      "title": "Developer lifecycle reports and previous tests",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "aidlc/spaces/default/intents/261201-data-safety-hardening/construction/build-and-test/test-results.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "5beaf1a18dadf64bc174e97be943c5e51e7233df"
+        },
+        {
+          "path": "aidlc/spaces/default/intents/261201-data-safety-hardening/construction/u2-load-and-sign-in/code-generation/code-summary.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "760c5c477beddb6b7af397d71f24d2e0a0866f51"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "31148c8cb617f6aa4588119917fedc51ecb1de35"
+        },
+        {
+          "path": "verification/reports/outstanding-targets.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "fa05379ab17668e267329de344a972a553be96ec"
+        },
+        {
+          "path": "tests/database/migration-run-support.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "acd28be769de18d1e66737f167f4f475e0fb5a92",
+          "locator": "runLoad, lines 55–80"
+        }
+      ]
+    },
+    {
+      "id": "S-25",
+      "title": "Workbook target and connection behavior",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "README.md",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "adb0e90dd1e6d3c463220f6ebf9f831e1bea5093",
+          "locator": "One-off load and report, lines 274–298"
+        },
+        {
+          "path": "scripts/spreadsheet-load/runner.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "ece02cc95a1c7ea7aa57ecb16dd80df8dcaac846",
+          "locator": "Lines 117–145 and 408–467"
+        },
+        {
+          "path": "scripts/spreadsheet-load/loader.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "f38bf78c5f52d96d6dc90f18035ad07d1983e300",
+          "locator": "Lines 47–54"
+        },
+        {
+          "path": "scripts/db/local-guard.ts",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "c875d60f2e3684e7e887b9844c956b41b9758b3c",
+          "locator": "Default local identity, lines 88–155"
+        }
+      ]
+    },
+    {
+      "id": "S-26",
+      "title": "Independent QA setup and environment evidence",
+      "origin": "Current QA harness and archived smoke results",
+      "authority": "Procedural execution boundary and historical environment evidence",
+      "confidence": "High for configured identity; environment readiness was not refreshed in this planning turn",
+      "files": [
+        {
+          "path": "verification/independent/CHARTER.md",
+          "revision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+          "blob": "f9cccc5d69e74e2a638aab5df7656363aa9812a2"
+        },
+        {
+          "path": "verification/independent/RUNBOOK.md",
+          "revision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+          "blob": "f4c56e023b5f9e4fd0f611a71986cb5529f2c388"
+        },
+        {
+          "path": "verification/independent/config.json",
+          "revision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+          "blob": "5600512728adf4b683c38b1c17999d06c3d9bc6f"
+        },
+        {
+          "path": "scripts/qa/environment.ts",
+          "revision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+          "blob": "8aad1ce43ff0385e5c414982340d4d2e2cdced74"
+        },
+        {
+          "path": "aidlc/spaces/default/intents/261201-data-safety-hardening/qa-setup/environment-preparation.json",
+          "revision": "acccb70133733bb78a5baabb7624c78c2b99c5db",
+          "blob": "2dc0d2ec19152a9497c5b4cb5576e9fcf5af1caf"
+        }
+      ]
+    },
+    {
+      "id": "S-27",
+      "title": "Removal, restore and reimport persistence",
+      "origin": "Frozen repository source, test or developer record",
+      "authority": "Implementation or historical evidence for comparison with the expected business rule",
+      "confidence": "High for source content; runtime effects unverified by this plan",
+      "files": [
+        {
+          "path": "supabase/migrations/20261073_removal_and_anonymisation.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "14e204865f5ca604a3b69b3c5c8178524417305d"
+        },
+        {
+          "path": "supabase/migrations/20261081_family_fingerprint_block.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "e8efaed7df575c35fdbf426e19ee6598ff26c56f"
+        },
+        {
+          "path": "supabase/migrations/20261082_sign_in_erasure.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "0af34d4ac1188462df012fc90c6e63f315f6cf18"
+        },
+        {
+          "path": "supabase/migrations/20261083_restore_reinvite.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "723dff0d315390466d40fed9088c79a062186b89"
+        },
+        {
+          "path": "supabase/migrations/20261084_removal_outcome_and_leaks.sql",
+          "revision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea",
+          "blob": "a742af81396ade96f85351cf7962775e179f8e7b"
+        }
+      ]
+    },
+    {
+      "id": "S-28",
+      "title": "QA scope and developer handoff",
+      "origin": "Direct owner instruction in this Codex chat",
+      "revision": "2026-12-07 Europe/Budapest",
+      "authority": "Explicit execution constraint and ownership decision",
+      "confidence": "High",
+      "decision": "Test the current code and features, make no product-code changes, and report gaps for the Claude developer agent to fix."
+    },
+    {
+      "id": "S-29",
+      "title": "PR 36 revision checked before the campaign",
+      "origin": "Merged change on main compared with the original QA snapshot",
+      "authority": "QA target provenance and source-review scope",
+      "confidence": "High for the Git revision and diff; no business test evidence.",
+      "files": [
+        {
+          "path": "tests/database/removal-lock-order.test.ts",
+          "revision": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+          "blob": "c51eac7cdd644aa4b180b769810d8cd28deb94a1",
+          "locator": "Corrections to the developer removal-lock-order test fixture"
+        }
+      ]
+    }
+  ],
+  "sourceReviewRevision": "42a805a368bd9d1c0857cbdfec92c1b4a902d1ea"
+}

@@ -1,0 +1,3078 @@
+{
+  "source_sha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "source_tree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
+  "lock_sha256": "cae087f30d1dd8ee46c18325dc4520c8f37f7e16e2bee75e23f86f89345a1a02",
+  "date": "2026-12-07",
+  "timezone": "Europe/Budapest",
+  "isolated_application_schema": "worker_1",
+  "developer_resources_preserved": true,
+  "raw_root": ".qa/runtime/full-application",
+  "approval": "Owner approved expanded local execution in chat",
+  "runs": {
+    "chromium": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": false,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "cb536bf562189fe2f5c01eb1de412bb8be5b0497083b273eba07d990bfcc888e",
+        "startedAt": "2026-12-07T14:37:10.901Z",
+        "finishedAt": "2026-12-07T14:39:31.529Z",
+        "exitCode": 1,
+        "harnessAfter": "cb536bf562189fe2f5c01eb1de412bb8be5b0497083b273eba07d990bfcc888e",
+        "reportSha256": "6ecf99eda090697d2d14f04a6f1344798ad9be4d5f6c3a1e0bc64e5994a3dc6d"
+      },
+      "counts": {
+        "PASSED": 50,
+        "FAILED": 8
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "title": "IQA-ENV-01: the isolated application offers a real sign-in screen",
+          "cases": ["IQA-ENV-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 289
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "title": "IQA-ENV-02: a fictitious parent can sign in and sign out against the isolated Auth service",
+          "cases": ["IQA-ENV-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 558
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 76,
+          "title": "W1-03 coordinator changes their own group items and receives scoped refusals elsewhere",
+          "cases": ["W1-03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1174
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 132,
+          "title": "W1-05 W1-06 FULL-C03 note access follows event organisers and current role mark",
+          "cases": ["W1-05", "W1-06", "FULL-C03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1922
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 172,
+          "title": "W1-07 W1-08 FULL-C01 cancellation keeps existing attendance and ingredient data and closes signups",
+          "cases": ["W1-07", "W1-08", "FULL-C01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1504
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 228,
+          "title": "FULL-C02 W1-09 template copy honours season and a single remaining helper place",
+          "cases": ["FULL-C02", "W1-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1441
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 300,
+          "title": "FULL-C04 family to-do is editable by its owner and retains claim/completion history",
+          "cases": ["FULL-C04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1431
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 322,
+          "title": "FULL-C05 repeating an event pull creates one linked checklist item",
+          "cases": ["FULL-C05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1049
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 351,
+          "title": "FULL-C06 FULL-C07 FULL-D01 catalogue, concurrent borrowing, owner return, and watcher notice",
+          "cases": ["FULL-C06", "FULL-C07", "FULL-D01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1502
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 423,
+          "title": "FULL-C01 for teacher and parent, event list uses actual future and past views",
+          "cases": ["FULL-C01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1537
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 19,
+          "title": "FULL-D02 FULL-D03 timed runner processes a failed QA notice and returns to a single real delivery",
+          "cases": ["FULL-D02", "FULL-D03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2925
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 132,
+          "title": "FULL-E03 measures five warm runs for three lists with twenty new fictional families and a full year",
+          "cases": ["FULL-E03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3167
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 196,
+          "title": "FULL-D05 a removed family loses live cross-feature links while event and task history survives",
+          "cases": ["FULL-D05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2997
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 341,
+          "title": "FULL-D02 actual daily and Friday passes record successful results and a same-day repeat keeps one reminder",
+          "cases": ["FULL-D02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1100
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 378,
+          "title": "FULL-D02 published rota hours stay on Budapest calendar time across both daylight-saving changes",
+          "cases": ["FULL-D02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 142
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 15606
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 64,
+          "title": "FULL-A02 password recovery is neutral and the QA mailbox link is single-use",
+          "cases": ["FULL-A02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2877
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 105,
+          "title": "FULL-A03 own password and confirmed mail changes update only the intended actor",
+          "cases": ["FULL-A03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3441
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 154,
+          "title": "FULL-A05 ordinary settings and family-record access respect admin scope",
+          "cases": ["FULL-A05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1562
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 200,
+          "title": "FULL-A06 family creation creates one parent and child cluster with duplicate-address protection",
+          "cases": ["FULL-A06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1382
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 240,
+          "title": "W1-01 W1-02 FULL-A07 checked consent limits fields and both parents gate the child projection",
+          "cases": ["W1-01", "W1-02", "FULL-A07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3426
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 317,
+          "title": "FULL-A08 leaving one working group keeps the other group and ends coordinator reach",
+          "cases": ["FULL-A08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1582
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 26,
+          "title": "FULL-B01 FULL-B03 ordinary task create, stale edit, access and family task list",
+          "cases": ["FULL-B01", "FULL-B03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1043
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 71,
+          "title": "FULL-B04 FULL-B05 family standing, break and yearly draft-to-publication",
+          "cases": ["FULL-B04", "FULL-B05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1532
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 124,
+          "title": "FULL-B06 weekend pick creates a single linked pick for its published-week family",
+          "cases": ["FULL-B06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1390
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 203,
+          "title": "FULL-B07 daily animal-care slots show to teacher and only a parent can claim",
+          "cases": ["FULL-B07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1496
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 258,
+          "title": "FULL-B08 recurring family duty completion, undo and stale mutation",
+          "cases": ["FULL-B08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1356
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 315,
+          "title": "FULL-B09 editable information, anchored section, and hidden entry",
+          "cases": ["FULL-B09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1040
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 343,
+          "title": "W1-10 FULL-B10 swap preserves places until agreement and administrative reversal restores both",
+          "cases": ["W1-10", "FULL-B10"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2312
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 402,
+          "title": "FULL-D07 retired upload URL and call-to-action stay unavailable across signed-in roles",
+          "cases": ["FULL-D07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1870
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 413,
+          "title": "W1-11 W1-12 invalid target, withdrawal-first and reassignment-first preserve assignment ownership",
+          "cases": ["W1-11", "W1-12"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1396
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 22,
+          "title": "IQA-02-01 one family place and a single logical sign-up confirmation",
+          "cases": ["IQA-02-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1838
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 77,
+          "title": "IQA-02-02 deterministic overlap for last place in both orders",
+          "cases": ["IQA-02-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2764
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 165,
+          "title": "IQA-02-03 stale, closed, started and signed-out sign-up paths",
+          "cases": ["IQA-02-03"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 1624
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 215,
+          "title": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "cases": ["IQA-02-04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2246
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 270,
+          "title": "IQA-02-05 rejection keeps the place and an already loaded opposite verdict is refused",
+          "cases": ["IQA-02-05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2734
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 312,
+          "title": "IQA-02-06 optional reason permits submitting an empty input",
+          "cases": ["IQA-02-06"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 656
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 342,
+          "title": "IQA-02-06 submitted reason survives and is visible to an authorised reviewer",
+          "cases": ["IQA-02-06"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2118
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 375,
+          "title": "IQA-02-07 approval urgency inside 48 hours and control outside the window",
+          "cases": ["IQA-02-07"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2120
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 404,
+          "title": "IQA-02-08 sign-up and rejection mail in the isolated catcher",
+          "cases": ["IQA-02-08"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2373
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 460,
+          "title": "IQA-02-10 pending request is in the decision queue and notification behavior is recorded",
+          "cases": ["IQA-02-10"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1977
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 498,
+          "title": "IQA-02-09 rota cancellation empties the week and returns the picked slot",
+          "cases": ["IQA-02-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1565
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 12,
+          "title": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "cases": ["IQA-01-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1949
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 47,
+          "title": "IQA-01-02 expired and spent links fail, and the admin reissues the expired invitation",
+          "cases": ["IQA-01-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2013
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 97,
+          "title": "IQA-01-03 two submitted acceptances create one identity and other roles cannot send",
+          "cases": ["IQA-01-03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3169
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 149,
+          "title": "IQA-01-04 revoke one coordinator grant with a group action already open",
+          "cases": ["IQA-01-04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 6427
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 172,
+          "title": "IQA-03-01 removes future manual place and blocks the old account",
+          "cases": ["IQA-03-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3523
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 218,
+          "title": "IQA-03-02 restore needs a new invitation to the same address",
+          "cases": ["IQA-03-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 4457
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 272,
+          "title": "IQA-03-03 unchanged workbook replay, renamed family deletion and refused original row",
+          "cases": ["IQA-03-03"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 3906
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 346,
+          "title": "IQA-03-04 manual family with historical duty is anonymised and workbook blocks the same name",
+          "cases": ["IQA-03-04"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2687
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 390,
+          "title": "IQA-03-05 single parent removal erases Auth and preserves the other parent",
+          "cases": ["IQA-03-05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3038
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 421,
+          "title": "IQA-03-06 stale removal form repeats the result without a second removal",
+          "cases": ["IQA-03-06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2839
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 442,
+          "title": "IQA-03-07 malformed structure and bad keys stop; invalid parent refuses its family",
+          "cases": ["IQA-03-07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1494
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 479,
+          "title": "IQA-03-08 removal and manual assignment share a consistent family boundary in both orders",
+          "cases": ["IQA-03-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3288
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 547,
+          "title": "IQA-03-09 final deletion and reload serialize on the same fictitious family in both orders",
+          "cases": ["IQA-03-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 5115
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 633,
+          "title": "IQA-03-07 interrupted workbook load keeps completed writes and reruns without duplication",
+          "cases": ["IQA-03-07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 713
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 667,
+          "title": "IQA-03-06 stale finalisation preview cannot turn deletion into anonymisation",
+          "cases": ["IQA-03-06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1998
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 698,
+          "title": "FULL-D06 three-tab fictitious workbook preserves valid links, done history, row refusals and replay",
+          "cases": ["FULL-D06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 721
+        }
+      ]
+    },
+    "integrity": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": false,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "1c5e61fae061950793954897b2fa5d2601098f651f9dc89869b50e3296591312",
+        "startedAt": "2026-12-07T14:40:08.540Z",
+        "finishedAt": "2026-12-07T14:40:27.207Z",
+        "exitCode": 1,
+        "harnessAfter": "1c5e61fae061950793954897b2fa5d2601098f651f9dc89869b50e3296591312",
+        "reportSha256": "feb9fbbb92b327e430801a95907089fc348576ae842cc579f71861de0b4e1f4c"
+      },
+      "counts": {
+        "FAILED": 1,
+        "PASSED": 3
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 11927
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 64,
+          "title": "W1-08 overlapping event sign-up and cancellation with signup reaching the event first",
+          "cases": ["W1-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1539
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 64,
+          "title": "W1-08 overlapping event sign-up and cancellation with cancellation reaching the event first",
+          "cases": ["W1-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1360
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 103,
+          "title": "W1-06 W1-09 checklist claim note scope, coordinated helper overlap, and attributed completion",
+          "cases": ["W1-06", "W1-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2178
+        }
+      ]
+    },
+    "cross-browser": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": false,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "3a53cadbd6b657ea15cdc47037b1203ef3f0f63b9eda3a9d026c5bdbb2707c90",
+        "startedAt": "2026-12-07T14:41:26.143Z",
+        "finishedAt": "2026-12-07T14:42:22.358Z",
+        "exitCode": 0,
+        "harnessAfter": "3a53cadbd6b657ea15cdc47037b1203ef3f0f63b9eda3a9d026c5bdbb2707c90",
+        "reportSha256": "9599a03adf5479c364e3917c4194c1591c0ffe6efdba29bb800245dfce4c24d8"
+      },
+      "counts": {
+        "PASSED": 15
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 172,
+          "title": "W1-07 W1-08 FULL-C01 cancellation keeps existing attendance and ingredient data and closes signups",
+          "cases": ["W1-07", "W1-08", "FULL-C01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1743
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 172,
+          "title": "W1-07 W1-08 FULL-C01 cancellation keeps existing attendance and ingredient data and closes signups",
+          "cases": ["W1-07", "W1-08", "FULL-C01"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 2113
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 172,
+          "title": "W1-07 W1-08 FULL-C01 cancellation keeps existing attendance and ingredient data and closes signups",
+          "cases": ["W1-07", "W1-08", "FULL-C01"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 1837
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 6310
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 8282
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 6600
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 215,
+          "title": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "cases": ["IQA-02-04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2229
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 215,
+          "title": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "cases": ["IQA-02-04"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 2609
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 215,
+          "title": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "cases": ["IQA-02-04"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 1968
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 12,
+          "title": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "cases": ["IQA-01-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1924
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 12,
+          "title": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "cases": ["IQA-01-01"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 2136
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 12,
+          "title": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "cases": ["IQA-01-01"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 1978
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 218,
+          "title": "IQA-03-02 restore needs a new invitation to the same address",
+          "cases": ["IQA-03-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 4486
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 218,
+          "title": "IQA-03-02 restore needs a new invitation to the same address",
+          "cases": ["IQA-03-02"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 4737
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 218,
+          "title": "IQA-03-02 restore needs a new invitation to the same address",
+          "cases": ["IQA-03-02"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 4485
+        }
+      ]
+    },
+    "chromium-final": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": false,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "3a53cadbd6b657ea15cdc47037b1203ef3f0f63b9eda3a9d026c5bdbb2707c90",
+        "startedAt": "2026-12-07T14:42:47.122Z",
+        "finishedAt": "2026-12-07T14:45:06.282Z",
+        "exitCode": 1,
+        "harnessAfter": "3a53cadbd6b657ea15cdc47037b1203ef3f0f63b9eda3a9d026c5bdbb2707c90",
+        "reportSha256": "3f8675820e902fbb87f539de51a770036e52057dbdc423e7f73a2ca8d0f607e6"
+      },
+      "counts": {
+        "PASSED": 54,
+        "FAILED": 7
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "title": "IQA-ENV-01: the isolated application offers a real sign-in screen",
+          "cases": ["IQA-ENV-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 150
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "title": "IQA-ENV-02: a fictitious parent can sign in and sign out against the isolated Auth service",
+          "cases": ["IQA-ENV-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 460
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 76,
+          "title": "W1-03 coordinator changes their own group items and receives scoped refusals elsewhere",
+          "cases": ["W1-03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1156
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 132,
+          "title": "W1-05 W1-06 FULL-C03 note access follows event organisers and current role mark",
+          "cases": ["W1-05", "W1-06", "FULL-C03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1800
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 172,
+          "title": "W1-07 W1-08 FULL-C01 cancellation keeps existing attendance and ingredient data and closes signups",
+          "cases": ["W1-07", "W1-08", "FULL-C01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1489
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 233,
+          "title": "FULL-C02 W1-09 template copy honours season and a single remaining helper place",
+          "cases": ["FULL-C02", "W1-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1401
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 305,
+          "title": "FULL-C04 family to-do is editable by its owner and retains claim/completion history",
+          "cases": ["FULL-C04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1368
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 327,
+          "title": "FULL-C05 repeating an event pull creates one linked checklist item",
+          "cases": ["FULL-C05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 983
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 356,
+          "title": "FULL-C06 FULL-C07 FULL-D01 catalogue, concurrent borrowing, owner return, and watcher notice",
+          "cases": ["FULL-C06", "FULL-C07", "FULL-D01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1471
+        },
+        {
+          "file": "tests/independent/browser/full-community.spec.ts",
+          "line": 428,
+          "title": "FULL-C01 for teacher and parent, event list uses actual future and past views",
+          "cases": ["FULL-C01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1526
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 19,
+          "title": "FULL-D02 FULL-D03 timed runner processes a failed QA notice and returns to a single real delivery",
+          "cases": ["FULL-D02", "FULL-D03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2841
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 132,
+          "title": "FULL-E03 measures five warm runs for three lists with twenty new fictional families and a full year",
+          "cases": ["FULL-E03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 4297
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 196,
+          "title": "FULL-D05 a removed family loses live cross-feature links while event and task history survives",
+          "cases": ["FULL-D05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2437
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 341,
+          "title": "FULL-D02 actual daily and Friday passes record successful results and a same-day repeat keeps one reminder",
+          "cases": ["FULL-D02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1145
+        },
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 378,
+          "title": "FULL-D02 published rota hours stay on Budapest calendar time across both daylight-saving changes",
+          "cases": ["FULL-D02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 138
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 6675
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 75,
+          "title": "FULL-A02 password recovery is neutral and the QA mailbox link is single-use",
+          "cases": ["FULL-A02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2759
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 116,
+          "title": "FULL-A03 own password and confirmed mail changes update only the intended actor",
+          "cases": ["FULL-A03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3353
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 165,
+          "title": "FULL-A05 ordinary settings and family-record access respect admin scope",
+          "cases": ["FULL-A05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1392
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 211,
+          "title": "FULL-A06 family creation creates one parent and child cluster with duplicate-address protection",
+          "cases": ["FULL-A06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1313
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 251,
+          "title": "W1-01 W1-02 FULL-A07 checked consent limits fields and both parents gate the child projection",
+          "cases": ["W1-01", "W1-02", "FULL-A07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3478
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 328,
+          "title": "FULL-A08 leaving one working group keeps the other group and ends coordinator reach",
+          "cases": ["FULL-A08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1536
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 64,
+          "title": "W1-08 overlapping event sign-up and cancellation with signup reaching the event first",
+          "cases": ["W1-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1312
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 64,
+          "title": "W1-08 overlapping event sign-up and cancellation with cancellation reaching the event first",
+          "cases": ["W1-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1331
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 103,
+          "title": "W1-06 W1-09 checklist claim note scope, coordinated helper overlap, and attributed completion",
+          "cases": ["W1-06", "W1-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2186
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 26,
+          "title": "FULL-B01 FULL-B03 ordinary task create, stale edit, access and family task list",
+          "cases": ["FULL-B01", "FULL-B03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1062
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 71,
+          "title": "FULL-B04 FULL-B05 family standing, break and yearly draft-to-publication",
+          "cases": ["FULL-B04", "FULL-B05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1667
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 124,
+          "title": "FULL-B06 weekend pick creates a single linked pick for its published-week family",
+          "cases": ["FULL-B06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1381
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 203,
+          "title": "FULL-B07 daily animal-care slots show to teacher and only a parent can claim",
+          "cases": ["FULL-B07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1877
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 258,
+          "title": "FULL-B08 recurring family duty completion, undo and stale mutation",
+          "cases": ["FULL-B08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1375
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 315,
+          "title": "FULL-B09 editable information, anchored section, and hidden entry",
+          "cases": ["FULL-B09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1049
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 343,
+          "title": "W1-10 FULL-B10 swap preserves places until agreement and administrative reversal restores both",
+          "cases": ["W1-10", "FULL-B10"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2294
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 402,
+          "title": "FULL-D07 retired upload URL and call-to-action stay unavailable across signed-in roles",
+          "cases": ["FULL-D07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1861
+        },
+        {
+          "file": "tests/independent/browser/full-operations.spec.ts",
+          "line": 413,
+          "title": "W1-11 W1-12 invalid target, withdrawal-first and reassignment-first preserve assignment ownership",
+          "cases": ["W1-11", "W1-12"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1399
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 22,
+          "title": "IQA-02-01 one family place and a single logical sign-up confirmation",
+          "cases": ["IQA-02-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1776
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 77,
+          "title": "IQA-02-02 deterministic overlap for last place in both orders",
+          "cases": ["IQA-02-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2771
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 165,
+          "title": "IQA-02-03 stale, closed, started and signed-out sign-up paths",
+          "cases": ["IQA-02-03"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 1711
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 215,
+          "title": "IQA-02-04 pending cancellation holds the place, approval reopens it once",
+          "cases": ["IQA-02-04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2235
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 270,
+          "title": "IQA-02-05 rejection keeps the place and an already loaded opposite verdict is refused",
+          "cases": ["IQA-02-05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3514
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 312,
+          "title": "IQA-02-06 optional reason permits submitting an empty input",
+          "cases": ["IQA-02-06"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 644
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 342,
+          "title": "IQA-02-06 submitted reason survives and is visible to an authorised reviewer",
+          "cases": ["IQA-02-06"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 3094
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 375,
+          "title": "IQA-02-07 approval urgency inside 48 hours and control outside the window",
+          "cases": ["IQA-02-07"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 3003
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 404,
+          "title": "IQA-02-08 sign-up and rejection mail in the isolated catcher",
+          "cases": ["IQA-02-08"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2336
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 460,
+          "title": "IQA-02-10 pending request is in the decision queue and notification behavior is recorded",
+          "cases": ["IQA-02-10"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1996
+        },
+        {
+          "file": "tests/independent/browser/pilots-duty.spec.ts",
+          "line": 498,
+          "title": "IQA-02-09 rota cancellation empties the week and returns the picked slot",
+          "cases": ["IQA-02-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1562
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 12,
+          "title": "IQA-01-01 admin sends one real invitation and the intended parent signs in",
+          "cases": ["IQA-01-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1933
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 47,
+          "title": "IQA-01-02 expired and spent links fail, and the admin reissues the expired invitation",
+          "cases": ["IQA-01-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2231
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 97,
+          "title": "IQA-01-03 two submitted acceptances create one identity and other roles cannot send",
+          "cases": ["IQA-01-03"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3403
+        },
+        {
+          "file": "tests/independent/browser/pilots-identity.spec.ts",
+          "line": 149,
+          "title": "IQA-01-04 revoke one coordinator grant with a group action already open",
+          "cases": ["IQA-01-04"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 6094
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 172,
+          "title": "IQA-03-01 removes future manual place and blocks the old account",
+          "cases": ["IQA-03-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3740
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 218,
+          "title": "IQA-03-02 restore needs a new invitation to the same address",
+          "cases": ["IQA-03-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 4782
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 272,
+          "title": "IQA-03-03 unchanged workbook replay, renamed family deletion and refused original row",
+          "cases": ["IQA-03-03"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 3960
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 346,
+          "title": "IQA-03-04 manual family with historical duty is anonymised and workbook blocks the same name",
+          "cases": ["IQA-03-04"],
+          "browser": "qa-chromium",
+          "outcome": "FAILED",
+          "duration_ms": 2603
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 390,
+          "title": "IQA-03-05 single parent removal erases Auth and preserves the other parent",
+          "cases": ["IQA-03-05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3465
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 421,
+          "title": "IQA-03-06 stale removal form repeats the result without a second removal",
+          "cases": ["IQA-03-06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2818
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 442,
+          "title": "IQA-03-07 malformed structure and bad keys stop; invalid parent refuses its family",
+          "cases": ["IQA-03-07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 1458
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 479,
+          "title": "IQA-03-08 removal and manual assignment share a consistent family boundary in both orders",
+          "cases": ["IQA-03-08"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3571
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 547,
+          "title": "IQA-03-09 final deletion and reload serialize on the same fictitious family in both orders",
+          "cases": ["IQA-03-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 4595
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 633,
+          "title": "IQA-03-07 interrupted workbook load keeps completed writes and reruns without duplication",
+          "cases": ["IQA-03-07"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 693
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 667,
+          "title": "IQA-03-06 stale finalisation preview cannot turn deletion into anonymisation",
+          "cases": ["IQA-03-06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2049
+        },
+        {
+          "file": "tests/independent/browser/pilots-lifecycle.spec.ts",
+          "line": 698,
+          "title": "FULL-D06 three-tab fictitious workbook preserves valid links, done history, row refusals and replay",
+          "cases": ["FULL-D06"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 708
+        }
+      ]
+    },
+    "fixture-lint-check": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": false,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "329da95092b1fa4755dac7c20bbf50bdc3427deeb9f4432fd1a482a9bf410205",
+        "startedAt": "2026-12-07T14:45:20.964Z",
+        "finishedAt": "2026-12-07T14:45:35.934Z",
+        "exitCode": 0,
+        "harnessAfter": "329da95092b1fa4755dac7c20bbf50bdc3427deeb9f4432fd1a482a9bf410205",
+        "reportSha256": "cd3f564b72745a8eec8e2091c5cc7fd84971d638f21bdaa5f064bffe05c801ce"
+      },
+      "counts": {
+        "PASSED": 3
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/full-data.spec.ts",
+          "line": 196,
+          "title": "FULL-D05 a removed family loses live cross-feature links while event and task history survives",
+          "cases": ["FULL-D05"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 3045
+        },
+        {
+          "file": "tests/independent/browser/full-identity.spec.ts",
+          "line": 15,
+          "title": "FULL-A01 FULL-E02 four independent sessions route correctly and signed-out tabs lose access",
+          "cases": ["FULL-A01", "FULL-E02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 8475
+        },
+        {
+          "file": "tests/independent/browser/full-integrity.spec.ts",
+          "line": 103,
+          "title": "W1-06 W1-09 checklist claim note scope, coordinated helper overlap, and attributed completion",
+          "cases": ["W1-06", "W1-09"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 2279
+        }
+      ]
+    },
+    "environment": {
+      "binding": {
+        "version": 1,
+        "smokeOnly": true,
+        "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+        "harnessBefore": "329da95092b1fa4755dac7c20bbf50bdc3427deeb9f4432fd1a482a9bf410205",
+        "startedAt": "2026-12-07T14:45:36.297Z",
+        "finishedAt": "2026-12-07T14:45:41.022Z",
+        "exitCode": 0,
+        "harnessAfter": "329da95092b1fa4755dac7c20bbf50bdc3427deeb9f4432fd1a482a9bf410205",
+        "reportSha256": "6a525b707132335cbc67115d8a3ada36b225e2293855b3c6d8ac002e4f824d2a"
+      },
+      "counts": {
+        "PASSED": 6
+      },
+      "test_cases": [
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "title": "IQA-ENV-01: the isolated application offers a real sign-in screen",
+          "cases": ["IQA-ENV-01"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 143
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "title": "IQA-ENV-02: a fictitious parent can sign in and sign out against the isolated Auth service",
+          "cases": ["IQA-ENV-02"],
+          "browser": "qa-chromium",
+          "outcome": "PASSED",
+          "duration_ms": 428
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "title": "IQA-ENV-01: the isolated application offers a real sign-in screen",
+          "cases": ["IQA-ENV-01"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 636
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "title": "IQA-ENV-02: a fictitious parent can sign in and sign out against the isolated Auth service",
+          "cases": ["IQA-ENV-02"],
+          "browser": "qa-firefox",
+          "outcome": "PASSED",
+          "duration_ms": 584
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "title": "IQA-ENV-01: the isolated application offers a real sign-in screen",
+          "cases": ["IQA-ENV-01"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 153
+        },
+        {
+          "file": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "title": "IQA-ENV-02: a fictitious parent can sign in and sign out against the isolated Auth service",
+          "cases": ["IQA-ENV-02"],
+          "browser": "qa-mobile-chrome",
+          "outcome": "PASSED",
+          "duration_ms": 477
+        }
+      ]
+    }
+  },
+  "result_matrix": [
+    {
+      "id": "ID-01",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A01", "IQA-03-01"],
+      "observed": "Separate live sessions, sign-out and removed-account denial",
+      "unverified_or_finding": "Refresh, idle and inactive-session variants",
+      "findings": []
+    },
+    {
+      "id": "ID-02",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["IQA-01-01", "IQA-01-02", "IQA-01-03"],
+      "observed": "Real invite, seven-day TTL, expiry, resend and one stored identity from two submissions",
+      "unverified_or_finding": "Exact expiry equality, observed simultaneous acceptance and invitation-specific transport failure",
+      "findings": []
+    },
+    {
+      "id": "ID-03",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A02"],
+      "observed": "Neutral reset, one actual link and one successful use, old credentials refused",
+      "unverified_or_finding": "Aged link, all prior sessions and wrong-password lockout/release",
+      "findings": []
+    },
+    {
+      "id": "ID-04",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A03"],
+      "observed": "Self-service password change and confirmed email change",
+      "unverified_or_finding": "Cancel/replace email, collisions and old-address notice",
+      "findings": []
+    },
+    {
+      "id": "ID-05",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A01", "FULL-A05", "IQA-01-04"],
+      "observed": "Four role journeys and immediate scoped revocation",
+      "unverified_or_finding": "All legacy aliases and device role combinations",
+      "findings": []
+    },
+    {
+      "id": "ID-06",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A05", "IQA-01-04"],
+      "observed": "Unauthorised settings writes, self-revocation refusal and normal coordinator grant revocation",
+      "unverified_or_finding": "Positive settings change, last-admin and stale governance variants",
+      "findings": []
+    },
+    {
+      "id": "DIR-01",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A06", "IQA-03-05"],
+      "observed": "Family, parent and child creation. duplicate and out-of-scope controls",
+      "unverified_or_finding": "Individual edits and standalone only-parent refusal",
+      "findings": []
+    },
+    {
+      "id": "DIR-02",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-01", "W1-02", "FULL-A07"],
+      "observed": "Teacher exception, independent parent projection and both active consents for child visibility",
+      "unverified_or_finding": "Group directory representation and all family/contact field combinations",
+      "findings": []
+    },
+    {
+      "id": "DIR-03",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A03", "FULL-A07"],
+      "observed": "Own optional profile and email projection",
+      "unverified_or_finding": "Accented search, sorting, group relationship and all audit variants",
+      "findings": []
+    },
+    {
+      "id": "WG-01",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A08"],
+      "observed": "Join two groups, leave one, keep the other",
+      "unverified_or_finding": "Membership projection per role and group list sorting",
+      "findings": []
+    },
+    {
+      "id": "WG-02",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A08", "W1-03", "IQA-01-04", "FULL-D05"],
+      "observed": "Group-only event, to-do, template and recurrence scope. revoke while an edit is open",
+      "unverified_or_finding": "Community-wide write controls for each feature and full post-removal grant matrix",
+      "findings": []
+    },
+    {
+      "id": "WG-03",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-A01", "FULL-B07", "FULL-C01"],
+      "observed": "Teacher directory, event and animal slots views and blocked slot actions",
+      "unverified_or_finding": "Teacher is read-only on every remaining route and grouped object",
+      "findings": []
+    },
+    {
+      "id": "TASK-01",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B01", "IQA-03-08"],
+      "observed": "Task create, invalid capacity, stale update and normal assignment",
+      "unverified_or_finding": "Coordinator scope, edit, done and removal permutations",
+      "findings": []
+    },
+    {
+      "id": "TASK-02",
+      "priority": "P0",
+      "result": "ISSUE",
+      "case_ids": ["IQA-02-01", "IQA-02-02", "IQA-02-03"],
+      "observed": "One family place and deterministic last-place collision. backend rejects closed and started task sign-up",
+      "unverified_or_finding": "QA-36-01 UI still offers closed and started duties",
+      "findings": ["QA-36-01"]
+    },
+    {
+      "id": "TASK-03",
+      "priority": "P1",
+      "result": "ISSUE",
+      "case_ids": ["IQA-02-04", "IQA-02-05", "IQA-02-06", "IQA-02-07", "IQA-02-10"],
+      "observed": "Pending capacity, approve/reject, concurrent stale verdict control",
+      "unverified_or_finding": "QA-36-02/03/04. exact 48-hour boundary and pending-request proactive notification decision",
+      "findings": ["QA-36-02", "QA-36-03", "QA-36-04"]
+    },
+    {
+      "id": "TASK-04",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B03", "FULL-C04"],
+      "observed": "Ordinary duty and owned claim visible in My tasks",
+      "unverified_or_finding": "Combined privacy, time and history filters",
+      "findings": []
+    },
+    {
+      "id": "TASK-05",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-10", "W1-11", "W1-12", "FULL-B10"],
+      "observed": "Agreement, outsider refusal, admin reversal, stale target, withdrawal-first and reassignment-first",
+      "unverified_or_finding": "Proven overlap with linked picks, accept-first and family-standing/same-week conflicts",
+      "findings": []
+    },
+    {
+      "id": "ROTA-01",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B04"],
+      "observed": "Calendar access, break, duplicate and leaving standing",
+      "unverified_or_finding": "Changeover boundary and new-versus-leaving eligibility applied to all routes",
+      "findings": []
+    },
+    {
+      "id": "ROTA-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B05", "FULL-E03"],
+      "observed": "Draft/publish, school-week-specific break behavior and representative full year",
+      "unverified_or_finding": "Discard, stale draft and complete all-program display",
+      "findings": []
+    },
+    {
+      "id": "ROTA-03",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B06", "IQA-02-09", "FULL-D02"],
+      "observed": "Family pick, out-of-family refusal and cancellation fallback to the weekend family",
+      "unverified_or_finding": "All fallback cutoffs, choices and pick/swap overlap orders",
+      "findings": []
+    },
+    {
+      "id": "ROTA-04",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B07", "FULL-D02"],
+      "observed": "Daily slot generation, teacher read/refusal and parent claim/release",
+      "unverified_or_finding": "Fair-share notice, direct 24-hour limit and animal-specific seasonal clock edges",
+      "findings": []
+    },
+    {
+      "id": "ROTA-05",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B08", "W1-03"],
+      "observed": "Family-owned occurrence generation, completion, wrong-family denial and undo",
+      "unverified_or_finding": "Group and rota-derived occurrence generation, skip/season boundaries and delivery",
+      "findings": []
+    },
+    {
+      "id": "ROTA-06",
+      "priority": "P2",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-B09"],
+      "observed": "Scoped information create, fragment opening, read and hide",
+      "unverified_or_finding": "Season-specific content and links from every duty category",
+      "findings": []
+    },
+    {
+      "id": "EV-01",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-03", "W1-07", "W1-08", "FULL-C01"],
+      "observed": "Scoped event creation and own-group edits, future/past reads and cancellation. Observed two simultaneous requests held at the affected event in each arrival order",
+      "unverified_or_finding": "Other event scopes and UI feedback across each race outcome",
+      "findings": []
+    },
+    {
+      "id": "EV-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["W1-05", "W1-08", "FULL-C01"],
+      "observed": "Existing signup survives cancellation and can be withdrawn by its author. With both requests observed waiting, signup-first persists and cancellation-first refuses",
+      "unverified_or_finding": "Editing, exact deadline and same-family variants",
+      "findings": []
+    },
+    {
+      "id": "EV-03",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-05", "W1-06", "FULL-C03", "FULL-D05"],
+      "observed": "Attendance and checklist claim notes follow organiser status. Teacher and unrelated user read controls held, and the attendance note was cleared on removal",
+      "unverified_or_finding": "Name/count checks in every scope and matched same-family read variants",
+      "findings": []
+    },
+    {
+      "id": "EV-04",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-07", "FULL-D05"],
+      "observed": "Event notice and organiser role stay tied to their event. The food offer retained egg present, milk absent and garlic absent",
+      "unverified_or_finding": "Typed participants, all allergy flags and edits, actual read-only listing combinations",
+      "findings": []
+    },
+    {
+      "id": "EV-05",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["W1-03", "FULL-C02", "FULL-C05"],
+      "observed": "Own-group template scope, seasonal copy and linked to-do checklist item",
+      "unverified_or_finding": "Archive/reactivate, edited template independence and reordering",
+      "findings": []
+    },
+    {
+      "id": "EV-06",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["W1-09", "FULL-C02", "FULL-C03"],
+      "observed": "Observed two waiting requests for one place, one stored claimant and attributed completion. A repeat completion was refused",
+      "unverified_or_finding": "Reverse contender order, simultaneous completion by two eligible claimants and closing notices",
+      "findings": []
+    },
+    {
+      "id": "TD-01",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-C04", "W1-03"],
+      "observed": "Family and group-owned task creation, initial priority and limited ownership",
+      "unverified_or_finding": "Filter/history combinations and dated boundaries, delegation and admin edit permutations",
+      "findings": []
+    },
+    {
+      "id": "TD-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-C04", "FULL-C05", "FULL-D05"],
+      "observed": "Claim, complete, undo, give back, pull replay and removed claimant cleanup",
+      "unverified_or_finding": "Verified overlap between pull and removal, transfer and alternate claim release",
+      "findings": []
+    },
+    {
+      "id": "LIB-01",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-C06", "FULL-D05"],
+      "observed": "Add/list a linked-owner book, deny edit elsewhere and clear owner during removal",
+      "unverified_or_finding": "Typed owners and book owner/holder projections for all roles",
+      "findings": []
+    },
+    {
+      "id": "LIB-02",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-C07", "FULL-D05"],
+      "observed": "At most one live loan from two sessions, due date, owner return and watcher receipt",
+      "unverified_or_finding": "Proven overlap at the borrow lock, exact watcher notice count, leaving-family and historical-vs-held-loan variants",
+      "findings": []
+    },
+    {
+      "id": "NOT-01",
+      "priority": "P1",
+      "result": "ISSUE",
+      "case_ids": ["IQA-02-08", "FULL-D01", "FULL-D03"],
+      "observed": "Actual cancellation mail, watcher notification and recipient-only read/unread",
+      "unverified_or_finding": "QA-36-05 sign-up producer missing outbox. deep links, cancellation/replan and notice families",
+      "findings": ["QA-36-05"]
+    },
+    {
+      "id": "NOT-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-D02"],
+      "observed": "Daily and Friday runner passes, same-day dedupe and March/October weekly rota time calculations",
+      "unverified_or_finding": "Individual missed scheduler windows, exact animal/checklist DST boundaries and all notice families",
+      "findings": []
+    },
+    {
+      "id": "NOT-03",
+      "priority": "P1",
+      "result": "PARTIAL_WITH_BLOCKED_VARIANT",
+      "case_ids": ["FULL-D03"],
+      "observed": "Queued notice fails three times, is retried by an admin and delivers one local message",
+      "unverified_or_finding": "Invitation-specific SMTP failure, app failure wording and same-key invitation retry",
+      "findings": []
+    },
+    {
+      "id": "LIFE-01",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["IQA-03-01", "IQA-03-02"],
+      "observed": "Archive ends access, restoring requires the fresh invitation, prior account linkage does not revive alone",
+      "unverified_or_finding": "Exact 30-day cutoff, conflicting and never-linked addresses",
+      "findings": []
+    },
+    {
+      "id": "LIFE-02",
+      "priority": "P0",
+      "result": "PARTIAL_WITH_BLOCKED_VARIANT",
+      "case_ids": ["IQA-03-05"],
+      "observed": "Standalone removal erases Auth and preserves the other active parent",
+      "unverified_or_finding": "Actual Auth service failure, erasure queue and every registered address store",
+      "findings": []
+    },
+    {
+      "id": "LIFE-03",
+      "priority": "P0",
+      "result": "ISSUE",
+      "case_ids": ["IQA-03-03", "IQA-03-04", "IQA-03-06", "IQA-03-09"],
+      "observed": "Deletion and anonymisation persist, stale preview refuses changed outcome, deleted family cannot reload",
+      "unverified_or_finding": "QA-36-06 missing visible outcome. privacy hold variants",
+      "findings": ["QA-36-06"]
+    },
+    {
+      "id": "LIFE-04",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-D05", "IQA-03-08"],
+      "observed": "Future manual assignment, events, food, organiser role, book owner and to-do cleanup",
+      "unverified_or_finding": "Recurrence, checklist, live loan, swaps and simultaneous new-reference order matrix",
+      "findings": []
+    },
+    {
+      "id": "LIFE-05",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["IQA-01-04", "FULL-D05", "W1-10"],
+      "observed": "Successful scope revocation, swap and event/book removal audit controls",
+      "unverified_or_finding": "Other actions and cross-store audit redaction",
+      "findings": []
+    },
+    {
+      "id": "LOAD-01",
+      "priority": "P0",
+      "result": "PARTIAL",
+      "case_ids": ["IQA-03-07", "IQA-03-09", "FULL-D06"],
+      "observed": "Whole-family error, bad keys, interrupted connection, safe report and deterministic load/delete",
+      "unverified_or_finding": "Broader duplicate and rename/alias combinations",
+      "findings": []
+    },
+    {
+      "id": "LOAD-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-D06"],
+      "observed": "Open and done tasks with intended owner, one linked book. reports refused Book row 4, stable replay",
+      "unverified_or_finding": "Mapped group and typed owners and per-tab interruptions",
+      "findings": []
+    },
+    {
+      "id": "LOAD-03",
+      "priority": "P2",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-D07"],
+      "observed": "Retired URL returned 404 for every signed-in role",
+      "unverified_or_finding": "Historical audit read permissions and all obsolete entry points",
+      "findings": []
+    },
+    {
+      "id": "LOAD-04",
+      "priority": "P1",
+      "result": "BLOCKED",
+      "case_ids": [],
+      "observed": "",
+      "unverified_or_finding": "Separate owner-approved anonymised real-layout workbook required",
+      "findings": []
+    },
+    {
+      "id": "QA-01",
+      "priority": "P1",
+      "result": "ENVIRONMENT",
+      "case_ids": ["IQA-ENV-01", "IQA-ENV-02"],
+      "observed": "Fenced environment, app/identity health and guarded browser runner",
+      "unverified_or_finding": "Environment evidence only",
+      "findings": []
+    },
+    {
+      "id": "QA-02",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-E02", "IQA-01-01", "IQA-02-04", "IQA-03-02"],
+      "observed": "Representative role, keyboard, accessibility and desktop/mobile-engine journeys",
+      "unverified_or_finding": "All supported pages, locale and error-state geometry",
+      "findings": []
+    },
+    {
+      "id": "QA-03",
+      "priority": "P1",
+      "result": "PARTIAL",
+      "case_ids": ["FULL-E03"],
+      "observed": "Five warm runs of three lists with twenty new fictitious families and a 44-week year",
+      "unverified_or_finding": "Clean cold startup, load extrapolation, write and exhaustive NFR timings",
+      "findings": []
+    },
+    {
+      "id": "QA-04",
+      "priority": "P1",
+      "result": "SEPARATE_TARGET",
+      "case_ids": [],
+      "observed": "",
+      "unverified_or_finding": "Hosted Auth, persistence, real mail provider, scheduler and Apple Safari need independently authorised targets",
+      "findings": []
+    }
+  ],
+  "case_index": [
+    {
+      "case": "FULL-A01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A01",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "integrity",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A01",
+          "run": "fixture-lint-check",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A04",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "IQA-01-02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-01-02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-01-03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-01-03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A05",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A06",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A07",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A07",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A07",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-A08",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-A08",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-A08",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "IQA-02-01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-03",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-03",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-04",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-04",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-04",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-04",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-04",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-02-06",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-06",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-06",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-06",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-07",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-02-07",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B04",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B04",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B04",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B05",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B06",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B07",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B07",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B07",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B08",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B08",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B08",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B09",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B09",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B09",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-B10",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-B10",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-B10",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C04",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C04",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C04",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C05",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C06",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-C07",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-C07",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-C07",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D04",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "IQA-03-01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-03",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-03-03",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-03-04",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-03-04",
+          "run": "chromium-final",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "IQA-03-05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-09",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-03-09",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D05",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D05",
+          "run": "fixture-lint-check",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D06",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-D07",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-D07",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-D07",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-E01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "IQA-ENV-01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-01",
+          "run": "environment",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-01",
+          "run": "environment",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-01",
+          "run": "environment",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-02",
+          "run": "environment",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-02",
+          "run": "environment",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-ENV-02",
+          "run": "environment",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-E02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-E02",
+          "run": "chromium",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "integrity",
+          "outcome": "FAILED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-E02",
+          "run": "fixture-lint-check",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-E03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "FULL-E03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "FULL-E03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "FULL-E04",
+      "scope": "separate_target",
+      "evidence": []
+    },
+    {
+      "case": "W1-01",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-01",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-01",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-02",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-02",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-02",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-03",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-03",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-03",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-04",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "IQA-01-04",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "IQA-01-04",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-05",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-05",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-05",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-06",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-06",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-06",
+          "run": "integrity",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-06",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-06",
+          "run": "fixture-lint-check",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-07",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-07",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-07",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-07",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-07",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-07",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-08",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-08",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "integrity",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "integrity",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "cross-browser",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-08",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-09",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-09",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-09",
+          "run": "integrity",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-09",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-09",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-09",
+          "run": "fixture-lint-check",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-10",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-10",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-10",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-11",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-11",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-11",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    },
+    {
+      "case": "W1-12",
+      "scope": "executed_slices",
+      "evidence": [
+        {
+          "case": "W1-12",
+          "run": "chromium",
+          "outcome": "PASSED"
+        },
+        {
+          "case": "W1-12",
+          "run": "chromium-final",
+          "outcome": "PASSED"
+        }
+      ]
+    }
+  ],
+  "representative_timings": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "newFamilies": 20,
+    "yearWeeks": 44,
+    "timings": {
+      "/admin/nyilvantartasok": {
+        "firstMs": 431,
+        "warmMs": [425, 421, 416, 420, 420],
+        "medianMs": 420
+      },
+      "/szulo/esemenyek": {
+        "firstMs": 80,
+        "warmMs": [66, 63, 54, 63, 54],
+        "medianMs": 63
+      },
+      "/szulo/konyvtar": {
+        "firstMs": 48,
+        "warmMs": [48, 45, 48, 46, 47],
+        "medianMs": 47
+      }
+    }
+  },
+  "scope_notes": [
+    "Each run is counted individually. Some journeys repeat in multiple browsers and in targeted diagnosis.",
+    "Capability groups with executed slices still have open variants. Route inventory coverage is not per-route test success.",
+    "Passing environment smoke is not business acceptance.",
+    "Early fixture and expectation corrections are preserved with their own previous harness bindings."
+  ]
+}

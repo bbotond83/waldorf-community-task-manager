@@ -1,0 +1,15 @@
+[core]
+communication_language = "Hungarian"
+document_output_language = "English"
+
+[modules.tea]
+test_artifacts = "{project-root}/aidlc/spaces/default/intents/261201-data-safety-hardening/qa-setup"
+tea_use_playwright_utils = "false"
+tea_use_pactjs_utils = "false"
+tea_browser_automation = "cli"
+tea_execution_mode = "sequential"
+test_stack_type = "fullstack"
+test_framework = "playwright"
+auto_heal_failures = "false"
+max_healing_iterations = "0"
+use_mcp_healing = "false"

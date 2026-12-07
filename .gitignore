@@ -11,6 +11,7 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 .verification/
+.qa/
 
 # Environment files (also .env.database.local and .env.service.local written by npm run db:start)
 .env

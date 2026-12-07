@@ -1,0 +1,2266 @@
+{
+  "repo": "bbotond83/waldorf-community-task-manager",
+  "date": "2026-12-07",
+  "collection_mode": "contract_static_with_prior_independent_results",
+  "collection_status": "COLLECTED",
+  "run_key": "system",
+  "source_sha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "source_tree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
+  "allow_gate": false,
+  "inventory_basis": "Capability groups from formal requirements and owner decisions, checked against frozen pages, handlers, and background operations. Existing QA runs remain separate.",
+  "oracle": {
+    "resolution_mode": "formal_requirements",
+    "confidence": "high for cited owner decisions, integration expectations remain scoped",
+    "granularity": "capability_groups",
+    "sources": {
+      "PRD": "source-materials/waldorf-community-app/waldorf-community-task-manager-prd-v1-en.md",
+      "OV": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/inception/requirements-analysis/requirements.md",
+      "OV owner answers": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/inception/requirements-analysis/requirements-analysis-questions.md",
+      "OV U3": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u3-directory-and-profile/functional-design/functional-design-questions.md",
+      "OV U5": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u5-reminders-and-email/functional-design/functional-design-questions.md",
+      "OV U7": "aidlc/spaces/default/intents/261108-ovis-tabla-workflow/construction/u7-swaps-and-duty-changes/functional-design/functional-design-questions.md",
+      "DS": "aidlc/spaces/default/intents/261201-data-safety-hardening/inception/requirements-analysis/requirements.md",
+      "DS owner answers": "aidlc/spaces/default/intents/261201-data-safety-hardening/inception/requirements-analysis/requirements-analysis-questions.md",
+      "AUTH": "verification/AUTHORIZATION.md",
+      "CHARTER": "verification/independent/CHARTER.md",
+      "LOCAL REPORT": "verification/reports/local-acceptance.md",
+      "LOCAL TARGETS": "verification/reports/outstanding-targets.md"
+    },
+    "synthetic": false
+  },
+  "inventory": {
+    "route_count": 113,
+    "capability_count": 49,
+    "status_counts": {
+      "PARTIAL": 20,
+      "NONE": 25,
+      "BLOCKED": 2,
+      "PREPARATION": 1,
+      "DEFERRED": 1
+    },
+    "developer_browser_files": 60,
+    "developer_database_files": 159
+  },
+  "evidence": {
+    "priorIndependent": "../pilot-campaign-2026-12-07/pilot-results.json",
+    "new_runs": 0
+  },
+  "gate_policy": {
+    "p0_required": 100,
+    "p1_target": 90,
+    "p1_minimum": 80,
+    "overall_minimum": 80,
+    "source": "skill defaults"
+  },
+  "capabilities": [
+    {
+      "id": "ID-01",
+      "area": "Identity and access",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-002; AUTH",
+      "criterion": "Sign in and out using the person's own active account, keep concurrent users apart, and close expired or revoked sessions.",
+      "independent_evidence": "IQA-01-01,IQA-01-04,IQA-03-01; IQA-ENV-02 smoke",
+      "static_references": [
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 223,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 267,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 304,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Session refresh, idle expiry, lockout and Back after sign-out across role entry points."
+    },
+    {
+      "id": "ID-02",
+      "area": "Identity and access",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-001; OV FR3.8; S-04/S-05",
+      "criterion": "Only authorised admins can invite. Links expire after seven days, can be reissued and can activate the intended account once.",
+      "independent_evidence": "IQA-01-01,IQA-01-02,IQA-01-03",
+      "static_references": [
+        {
+          "path": "tests/browser/directory-account.spec.ts",
+          "line": 125,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 373,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 447,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Exact expiry, controlled overlap in accepting a link, and no mail or state change on a refused send."
+    },
+    {
+      "id": "ID-03",
+      "area": "Identity and access",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "PRD FR-002",
+      "criterion": "Reset a password with a neutral response and a single-use link. The old password and ended sessions lose access.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 485,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 552,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Known versus unknown address, expired link, old sessions, and verification in the isolated mail catcher."
+    },
+    {
+      "id": "ID-04",
+      "area": "Identity and access",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR3.6",
+      "criterion": "A parent can change their own password or request, confirm or cancel a change to their sign-in email.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/directory-account.spec.ts",
+          "line": 41,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/directory-account.spec.ts",
+          "line": 71,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/directory-account.spec.ts",
+          "line": 107,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Cancel, resend and repeat confirmation, uniqueness, old address and currently open sessions."
+    },
+    {
+      "id": "ID-05",
+      "area": "Identity and access",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-003; OV FR1.5–1.6/NFR3; AUTH",
+      "criterion": "Each role reaches the approved views and actions. No-access and legacy entry points use the same permission boundary as the destination.",
+      "independent_evidence": "IQA-01-04,IQA-02-03,IQA-03-01",
+      "static_references": [
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 154,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/teacher-web.spec.ts",
+          "line": 76,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/teacher-web.spec.ts",
+          "line": 137,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/admin-advanced.spec.ts",
+          "line": 107,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Cases per role and resource, read and write, including a signed-out control, an inactive actor and an unrelated scope."
+    },
+    {
+      "id": "ID-06",
+      "area": "Identity and access",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "AUTH; PRD FR-003/FR-092",
+      "criterion": "Super admins manage organisation settings and role grants. The last admin and their own grant are handled by the recorded rules.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/admin-advanced.spec.ts",
+          "line": 38,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/admin-advanced.spec.ts",
+          "line": 73,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/identity-grants.test.ts",
+          "line": 236,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Non-coordinator governance, blocked self-revocation, settings change and audit."
+    },
+    {
+      "id": "DIR-01",
+      "area": "Directory and working groups",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR3.7/FR3.9; DS FR4",
+      "criterion": "Super admins manage family, parent and child records. Family members stay linked correctly when a record changes.",
+      "independent_evidence": "IQA-03-01,IQA-03-02,IQA-03-03",
+      "static_references": [
+        {
+          "path": "tests/browser/directory-coordination.spec.ts",
+          "line": 510,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/admin-core.spec.ts",
+          "line": 96,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Normal creation and editing of each record type, duplicate guard, child links and cross-family record denial."
+    },
+    {
+      "id": "DIR-02",
+      "area": "Directory and working groups",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR3.1–3.5/NFR1–2; OV U3 Q3; AUTH",
+      "criterion": "Sharing consent governs contact, child and optional-profile fields. The teacher contact exception applies without exposing the other protected fields.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 149,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 187,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 256,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 288,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Consent off/on/off with independent callers, the all-active-parents rule for children's data, field-level response checks and audit. See Wave 1."
+    },
+    {
+      "id": "DIR-03",
+      "area": "Directory and working groups",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR3.1/FR3.4/FR3.6/FR3.9; PRD §27.9",
+      "criterion": "Parents edit their own optional profile fields. Directory search and family relationships render consistently in Hungarian.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/directory-account.spec.ts",
+          "line": 41,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 269,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/directory-profile.test.ts",
+          "line": 320,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Own edit, refusal to edit another person's record, Hungarian names and search, linked family display."
+    },
+    {
+      "id": "WG-01",
+      "area": "Directory and working groups",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR1.1–1.4/FR2.1/FR2.4",
+      "criterion": "The community has working groups. A parent can join or leave more than one group, and readers see the appropriate membership projection.",
+      "independent_evidence": "IQA-01-04 join as prerequisite",
+      "static_references": [
+        {
+          "path": "tests/browser/working-groups.spec.ts",
+          "line": 72,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/working-groups.spec.ts",
+          "line": 101,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 86,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Leave/cancel, multi-membership, membership and consent changes visible to each role, and retained access."
+    },
+    {
+      "id": "WG-02",
+      "area": "Directory and working groups",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR1.5/FR2.2–2.3; DS Q5; AUTH",
+      "criterion": "A coordinator can act in granted working groups. Revoking one grant removes that group's authority on the next request while preserving other grants.",
+      "independent_evidence": "IQA-01-04",
+      "static_references": [
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 154,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 192,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/working-groups.spec.ts",
+          "line": 133,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/working-groups-races.test.ts",
+          "line": 236,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Repeat across events, to-dos, recurring duties and templates, including stale pages and an inactive family. See Wave 1."
+    },
+    {
+      "id": "WG-03",
+      "area": "Directory and working groups",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR1.6/FR2.4; AUTH",
+      "criterion": "The teacher can read the community's relevant schedules, groups, owners and statuses and cannot change them.",
+      "independent_evidence": "IQA-02-03,IQA-02-05,IQA-03-01 denial controls",
+      "static_references": [
+        {
+          "path": "tests/browser/teacher-web.spec.ts",
+          "line": 23,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/teacher-web.spec.ts",
+          "line": 76,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 172,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Authorised positive views, filters, working-group scope, restored routes and read-only controls other than the pilot denials."
+    },
+    {
+      "id": "TASK-01",
+      "area": "Task work and changes",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-031–036; OV FR4.4",
+      "criterion": "Super admins and coordinators manage only eligible tasks and assignments in scope, with accurate capacity and stale-form handling.",
+      "independent_evidence": "IQA-03-08 manual assignment branch",
+      "static_references": [
+        {
+          "path": "tests/browser/admin-core.spec.ts",
+          "line": 37,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/directory-coordination.spec.ts",
+          "line": 510,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Create, edit and close ordinary tasks, scope of a group coordinator, manual reassignment and notifications on relevant changes."
+    },
+    {
+      "id": "TASK-02",
+      "area": "Task work and changes",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-032/034; S-06 Q2/Q4; OV FR4.4",
+      "criterion": "An eligible family takes at most one place and total occupancy stays within capacity. The task detail reflects closure and start time.",
+      "independent_evidence": "IQA-02-01,IQA-02-02,IQA-02-03; QA-36-01",
+      "static_references": [
+        {
+          "path": "tests/database/kernel-race.test.ts",
+          "line": 91,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/kernel-race.test.ts",
+          "line": 192,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/directory-coordination.spec.ts",
+          "line": 381,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Verify fixed closure/start UI, exact boundary and eligibility for joining or leaving families. The developer browser test at line 381 demonstrates ordered stale submission only."
+    },
+    {
+      "id": "TASK-03",
+      "area": "Task work and changes",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-060–062; OV FR8.5; S-17",
+      "criterion": "The owning family requests cancellation. Pending occupies a place, the approver decides in scope, the optional private reason is available to the deciding role, and imminent requests are marked urgent.",
+      "independent_evidence": "IQA-02-04,IQA-02-05,IQA-02-06,IQA-02-07,IQA-02-10; QA-36-02/03/04",
+      "static_references": [
+        {
+          "path": "tests/browser/directory-coordination.spec.ts",
+          "line": 487,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/swaps-races.test.ts",
+          "line": 182,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Verify reason and urgency fixes, exact start and 48-hour boundaries, opposed decisions in overlap and cross-group coordinator approval. Proactive admin notification remains unresolved."
+    },
+    {
+      "id": "TASK-04",
+      "area": "Task work and changes",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR8.1/FR15.1–15.2; PRD FR-081–082",
+      "criterion": "The community can browse open duties. My tasks shows only the family's duties and the signed-in person's own claims.",
+      "independent_evidence": "IQA-02-01 ordinary duty shown",
+      "static_references": [
+        {
+          "path": "tests/browser/todo.spec.ts",
+          "line": 25,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/todo.spec.ts",
+          "line": 287,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 127,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Aggregation across manually assigned duties, rota, event/checklist and to-do, including cancelled and released records."
+    },
+    {
+      "id": "TASK-05",
+      "area": "Task work and changes",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR4.4/FR5.4/FR8.1–8.5; OV U7 Q1/Q2/Q4",
+      "criterion": "Two eligible families can exchange future duties on acceptance. Invalid swaps are refused and administrators can reverse or reassign within the approved rules.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/swaps.spec.ts",
+          "line": 20,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/swaps.spec.ts",
+          "line": 40,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/swaps-races.test.ts",
+          "line": 120,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/swaps-races.test.ts",
+          "line": 149,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Successful swap, timeout or withdrawal, same-week and changeover rules, concurrent confirmation and admin intervention. See Wave 1."
+    },
+    {
+      "id": "ROTA-01",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR4",
+      "criterion": "The school calendar holds breaks and a changeover date. New or leaving status applies consistently to assignments and swaps.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 26,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 201,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/rota-standing.test.ts",
+          "line": 44,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Configured changeover before/at/after the boundary and consistent behavior across the four assignment paths."
+    },
+    {
+      "id": "ROTA-02",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR5",
+      "criterion": "Super admins draft, edit, discard and publish four weekly programmes. Parents read published schedules. Break rules, same-week conflicts and family-name display hold.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 68,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 127,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/rota-four-plan.test.ts",
+          "line": 43,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Create and publish one complete fictitious year, check all four programme rules and use an ordinary parent view."
+    },
+    {
+      "id": "ROTA-03",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR6; OV U7 Q3",
+      "criterion": "Eligible families pick weekend openings or closings. The weekend family keeps shelter cleaning and unchosen slots. A cancelled weekly choice falls back to the weekend family.",
+      "independent_evidence": "IQA-02-09 approved cancellation only",
+      "static_references": [
+        {
+          "path": "tests/browser/rota.spec.ts",
+          "line": 224,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/weekend-picks.test.ts",
+          "line": 97,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/weekend-pick-first-races.test.ts",
+          "line": 83,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Ordinary choose/change, unpicked list and admin assignment, Wednesday/Friday timing, holidays and collision on the same slot."
+    },
+    {
+      "id": "ROTA-04",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR7",
+      "criterion": "Families claim and release one morning or afternoon animal-care slot. Fair share is visible and advisory; alerts reach the specified audiences.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/animal-care.spec.ts",
+          "line": 25,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/animal-care.spec.ts",
+          "line": 89,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/animal-slot-races.test.ts",
+          "line": 28,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/animal-care-clock-change.test.ts",
+          "line": 53,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Both daily periods, give-up, periods in school breaks, fair-share extremes, coordinator alerts and Budapest clock changes."
+    },
+    {
+      "id": "ROTA-05",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR9",
+      "criterion": "Recurring schedules instantiate scoped occurrences. Owners can mark done or undo, with attributable history, and coordinators can skip correctly.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/recurring.spec.ts",
+          "line": 35,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/recurring.spec.ts",
+          "line": 101,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/recurring.spec.ts",
+          "line": 163,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/recurring-occurrences.test.ts",
+          "line": 49,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Completion and skip races, inspection intervals, rabbits disabled, seasonal jobs and bottle-cleaning cadence."
+    },
+    {
+      "id": "ROTA-06",
+      "area": "Calendar, rota and recurring work",
+      "priority": "P2",
+      "independent_status": "NONE",
+      "authority": "OV FR10",
+      "criterion": "Signed-in users can read information pages. Only the relevant admins edit sections, and each duty shows timing-appropriate instructions.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/animal-care.spec.ts",
+          "line": 57,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/info-sections.test.ts",
+          "line": 43,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/info-links-duty-card.test.ts",
+          "line": 21,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Content and deep links by timing/season, coordinator versus other group, and ordinary role reads."
+    },
+    {
+      "id": "EV-01",
+      "area": "Events, attendance and checklists",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR1.3/FR2.3/FR11",
+      "criterion": "Admins create, update and cancel events only within their approved scope. Community-wide and working-group events use the correct visibility.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/events.spec.ts",
+          "line": 44,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/events.spec.ts",
+          "line": 126,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/events-signups-races.test.ts",
+          "line": 84,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Positive and cross-group acceptance, event cancellation against a pending signup, and stale update. See Wave 1."
+    },
+    {
+      "id": "EV-02",
+      "area": "Events, attendance and checklists",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR11.3/FR11.11–11.12/FR13.3",
+      "criterion": "An eligible parent can sign up, change or withdraw before the applicable deadline. The parent and voluntary family relationship stay correct.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/events.spec.ts",
+          "line": 44,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/events-signups.test.ts",
+          "line": 50,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/events-signups-races.test.ts",
+          "line": 47,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Allowed attendance, chosen time, deadline, repeated submit, and cancellation race with persisted counts. See Wave 1."
+    },
+    {
+      "id": "EV-03",
+      "area": "Events, attendance and checklists",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "DS Q6/Q10/Q13; DS FR9; OV FR11/FR13",
+      "criterion": "Only the writer's family, assigned event organisers and super admin see sign-up and claim notes. Other signed-in viewers keep legitimate names and counts.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/database/notes-privacy.test.ts",
+          "line": 143,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/notes-privacy.test.ts",
+          "line": 161,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/notes-privacy.test.ts",
+          "line": 181,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/notes-privacy.test.ts",
+          "line": 218,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Real application responses for each actor, organiser removal on an already-open page, no private text in email. See Wave 1."
+    },
+    {
+      "id": "EV-04",
+      "area": "Events, attendance and checklists",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR11.4–11.10",
+      "criterion": "Event notices and roles, typed participants, food categories and allergen flags stay tied to the correct event. Ingredient information stays separate from child or family health data.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/events.spec.ts",
+          "line": 44,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/events.spec.ts",
+          "line": 126,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/events-notices-roles.test.ts",
+          "line": 44,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/events-signups-races.test.ts",
+          "line": 66,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Roles, chosen visible labels and ingredient flags, ordinary and teacher reads, editing scope and event/cross-family isolation."
+    },
+    {
+      "id": "EV-05",
+      "area": "Events, attendance and checklists",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR12.1/FR12.3–12.8",
+      "criterion": "Scoped admins manage templates and checklist items, and an event takes its own copy. Seasonal and archived templates behave as recorded.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/checklists.spec.ts",
+          "line": 32,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/checklists.spec.ts",
+          "line": 126,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/checklist-copy-read.test.ts",
+          "line": 50,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/checklist-starting-templates.test.ts",
+          "line": 35,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Copy/edit/archive/restore without rewriting the existing event; starter content, summer-only visibility and cross-group template changes."
+    },
+    {
+      "id": "EV-06",
+      "area": "Events, attendance and checklists",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR12.2/FR13.1/FR13.4–13.6; DS FR10/FR12",
+      "criterion": "Checklist helpers stay within the limit. Done attribution, private organiser lists and dependent notices reflect the final state.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/database/checklist-claims-races.test.ts",
+          "line": 51,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/checklist-claims-races.test.ts",
+          "line": 69,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/checklist-event-races.test.ts",
+          "line": 40,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/checklist-checks.test.ts",
+          "line": 22,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Last helper, duplicate and concurrent done, event cancellation, visible completion cue and organiser alerts."
+    },
+    {
+      "id": "TD-01",
+      "area": "TODO and library",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR14.1–14.4/FR14.6–14.7",
+      "criterion": "Scoped admins create and edit family or group to-dos. Lifecycle filters preserve history, using not-before dates and deadlines.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/todo.spec.ts",
+          "line": 107,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/todo-tasks.test.ts",
+          "line": 35,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/todo-reads.test.ts",
+          "line": 45,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Owner scopes, postponed/closed/due cases, stale edit and history isolation."
+    },
+    {
+      "id": "TD-02",
+      "area": "TODO and library",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR14.5/FR14.8/FR15; DS FR1.5",
+      "criterion": "Parents claim, complete and release to-dos as allowed. The admin can pull tasks into an event without a duplicate or orphan claimant.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/todo.spec.ts",
+          "line": 25,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/todo.spec.ts",
+          "line": 199,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/todo-pull.test.ts",
+          "line": 39,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/todo-races.test.ts",
+          "line": 34,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Concurrency, second-family refusal, pull then removal, claimant history and My tasks filtering."
+    },
+    {
+      "id": "LIB-01",
+      "area": "TODO and library",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR16.1–16.3",
+      "criterion": "The library catalog supports eligible book creation, correct owner and holder visibility, and owner-scoped edits.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/library.spec.ts",
+          "line": 72,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/library.spec.ts",
+          "line": 96,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/library-books.test.ts",
+          "line": 59,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Parent and teacher entry points, typed and linked owners, ownership changes and visibility after removal."
+    },
+    {
+      "id": "LIB-02",
+      "area": "TODO and library",
+      "priority": "P0",
+      "independent_status": "NONE",
+      "authority": "OV FR16.3–16.5; DS FR1.2–1.3",
+      "criterion": "One loan can hold a book. Its owner records the return, watchers receive one notice, and leaving-family cases preserve valid ownership.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/library.spec.ts",
+          "line": 31,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/library-loans.test.ts",
+          "line": 65,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/library-races.test.ts",
+          "line": 41,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Concurrent borrowers, return plus watch, changed due date, account or family removal and leaving-family reminder."
+    },
+    {
+      "id": "NOT-01",
+      "area": "Notifications and recovery",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-070–074; OV FR17.1/FR17.4/NFR10",
+      "criterion": "The correct recipients receive the relevant in-app and email event once, with a working link and safe content.",
+      "independent_evidence": "IQA-02-01,IQA-02-04,IQA-02-08,IQA-02-10; QA-36-05",
+      "static_references": [
+        {
+          "path": "tests/database/notifications-functions.test.ts",
+          "line": 55,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/notifications-handoff.test.ts",
+          "line": 50,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/browser/parent-web.spec.ts",
+          "line": 17,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Verify signup email fix, read/unread and link behavior, release/reschedule, both decision branches, and recipient isolation across features."
+    },
+    {
+      "id": "NOT-02",
+      "area": "Notifications and recovery",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "PRD §27.8; OV FR6.4/FR7.5/FR13.2–13.4/FR17.3",
+      "criterion": "Scheduled checks produce the agreed Budapest windows, handle missed runs and avoid duplicate messages.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "scripts/timed-run.test.ts",
+          "line": 91,
+          "level": "unit_or_cli",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/animal-care-clock-change.test.ts",
+          "line": 53,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/recurring-check.test.ts",
+          "line": 47,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/checklist-checks.test.ts",
+          "line": 22,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "7-day/1-day, weekly and group-specific reminders, reschedule suppression, calendar changes, hosted scheduler evidence."
+    },
+    {
+      "id": "NOT-03",
+      "area": "Notifications and recovery",
+      "priority": "P1",
+      "independent_status": "BLOCKED",
+      "authority": "OV FR17; OV U5 Q3/Q5; AUTH",
+      "criterion": "Retryable SMTP or delivery failures surface safely to super admins and can recover without duplicate logical messages.",
+      "independent_evidence": "IQA-01-05 blocked; IQA-02-08 delivery success control",
+      "static_references": [
+        {
+          "path": "tests/browser/delivery-problems.spec.ts",
+          "line": 44,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/delivery-problems.spec.ts",
+          "line": 59,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "scripts/timed-run.test.ts",
+          "line": 91,
+          "level": "unit_or_cli",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Prepare a narrow QA-owned dependency failure path, then verify the app status, retry and actual mail result. Existing developer delivery-panel fixtures show intended monitoring behavior."
+    },
+    {
+      "id": "LIFE-01",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "DS Q1/Q4/Q9/Q12; S-16",
+      "criterion": "Removal ends protected access. Restore reinstates records within the allowed period. A valid new invitation is required before login with the old address.",
+      "independent_evidence": "IQA-03-01,IQA-03-02,IQA-03-06",
+      "static_references": [
+        {
+          "path": "tests/browser/removal.spec.ts",
+          "line": 24,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/restore-reinvite.test.ts",
+          "line": 45,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "line": 379,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Address reservation edge cases, 30-day boundary, full multi-role removal and which working-group/claim records remain ended."
+    },
+    {
+      "id": "LIFE-02",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "DS Q2/Q9/Q11; DS FR5",
+      "criterion": "Remove or erase the correct identity and address. A separate service failure leaves a visible pending erasure that super admins can retry.",
+      "independent_evidence": "IQA-03-05 standalone successful erasure; partial Auth fault blocked",
+      "static_references": [
+        {
+          "path": "tests/database/sign-in-erasure.test.ts",
+          "line": 52,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "line": 483,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "line": 509,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "QA-only controlled Auth failure and retry. Compare every approved personal-data store and unaffected family members."
+    },
+    {
+      "id": "LIFE-03",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "DS Q2–Q4; DS FR3/FR7; S-16",
+      "criterion": "Finalisation performs the outcome shown, preserves approved history, and prevents reinstatement of blocked workbook identities.",
+      "independent_evidence": "IQA-03-03,IQA-03-04,IQA-03-06,IQA-03-09; QA-36-06",
+      "static_references": [
+        {
+          "path": "tests/database/lifecycle-outcome.test.ts",
+          "line": 66,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/family-fingerprint-block.test.ts",
+          "line": 50,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "line": 301,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Verify explicit final result after the fix, manual same-name entry policy and holds or stale transitions."
+    },
+    {
+      "id": "LIFE-04",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "OV NFR11; DS FR1–2/FR11",
+      "criterion": "Removal reconciles assignments, events, books, checklist and to-do references without reviving an inactive identity.",
+      "independent_evidence": "IQA-03-01,IQA-03-08 manual duty branch",
+      "static_references": [
+        {
+          "path": "tests/database/removal-lock-order.test.ts",
+          "line": 77,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/checklist-removal.test.ts",
+          "line": 19,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/events-removal.test.ts",
+          "line": 28,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/todo-removal.test.ts",
+          "line": 30,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Controlled overlaps for library ownership, event role, checklist pull, coordinator grant, and allowed historical representation."
+    },
+    {
+      "id": "LIFE-05",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "PRD FR-092; OV NFR4; AUTH",
+      "criterion": "Business-sensitive changes write the right audit event without embedding unnecessary person details.",
+      "independent_evidence": "IQA-01-04,IQA-02-04,IQA-02-05",
+      "static_references": [
+        {
+          "path": "tests/database/working-groups.test.ts",
+          "line": 90,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/rota-plan.test.ts",
+          "line": 58,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/migration-run.test.ts",
+          "line": 108,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        }
+      ],
+      "remaining": "Consent, rota publication, swap reversal, migration and access controls over logs and audit."
+    },
+    {
+      "id": "LOAD-01",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P0",
+      "independent_status": "PARTIAL",
+      "authority": "OV FR18.1–18.5; DS FR3; S-11",
+      "criterion": "Valid family rows load once. Invalid family rows and fatal workbook errors are reported without creating partial families or exposing cell values.",
+      "independent_evidence": "IQA-03-03,IQA-03-04,IQA-03-07,IQA-03-09",
+      "static_references": [
+        {
+          "path": "tests/database/migration-load-family.test.ts",
+          "line": 55,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/migration-run.test.ts",
+          "line": 108,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/database/load-and-sign-in-flows.test.ts",
+          "line": 301,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Wider field/layout validation, repeated names and manual outcome; separate anonymised-layout trial below."
+    },
+    {
+      "id": "LOAD-02",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV FR18.1/FR18.4–18.5; S-11",
+      "criterion": "The same load imports books and open/done to-dos with authorised owners and preserved history, and reports refusals by row.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/database/migration-load-book.test.ts",
+          "line": 84,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/migration-load-todo.test.ts",
+          "line": 67,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/database/migration-load-todo.test.ts",
+          "line": 78,
+          "level": "database",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "One invented workbook containing families, open/done to-dos and books with valid and invalid owners, followed by replay and removal."
+    },
+    {
+      "id": "LOAD-03",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P2",
+      "independent_status": "NONE",
+      "authority": "OV FR19.1; OV Q11; AUTH",
+      "criterion": "The retired import UI stays unavailable for every role. Historical audit remains readable where approved.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/admin-core.spec.ts",
+          "line": 105,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/community-roles.spec.ts",
+          "line": 86,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Old URL and former role controls. The current supported entry point is the one-off load."
+    },
+    {
+      "id": "LOAD-04",
+      "area": "Lifecycle, privacy and migration",
+      "priority": "P1",
+      "independent_status": "BLOCKED",
+      "authority": "OV FR18.3; S-03/S-11; CHARTER",
+      "criterion": "Owner-validated anonymised workbook proves real layout on an authorised target. Fixture tests use invented data.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "verification/reports/u5-workbook-and-known-limits.md",
+          "line": 1,
+          "level": "historical_report",
+          "origin": "frozen_source"
+        }
+      ],
+      "remaining": "Requires the owner's documented anonymiser validation and separately authorised trial."
+    },
+    {
+      "id": "QA-01",
+      "area": "Cross-cutting execution",
+      "priority": "P1",
+      "independent_status": "PREPARATION",
+      "authority": "CHARTER; PRD §19",
+      "criterion": "The app, Auth, mail catcher and test harness use the isolated local target. Environment checks have fresh provenance.",
+      "independent_evidence": "IQA-ENV-01,IQA-ENV-02 across three configured profiles",
+      "static_references": [
+        {
+          "path": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 12,
+          "level": "browser",
+          "origin": "current_qa_harness",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/independent/browser/environment-smoke.spec.ts",
+          "line": 19,
+          "level": "browser",
+          "origin": "current_qa_harness",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Keep this proof separate from business acceptance."
+    },
+    {
+      "id": "QA-02",
+      "area": "Cross-cutting execution",
+      "priority": "P1",
+      "independent_status": "PARTIAL",
+      "authority": "PRD §17/§27.9; OV NFR8",
+      "criterion": "Hungarian content, keyboard and small-screen interaction, and engine/browser variants behave consistently for approved user flows.",
+      "independent_evidence": "Nine pilot browser repeats, no independent accessibility audit",
+      "static_references": [
+        {
+          "path": "tests/browser/teacher-web.spec.ts",
+          "line": 95,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/working-groups.spec.ts",
+          "line": 189,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        },
+        {
+          "path": "tests/browser/identity.spec.ts",
+          "line": 564,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "matching_test_declaration"
+        }
+      ],
+      "remaining": "Prioritised keyboard and accessibility audit, responsive empty/error states, Hungarian sorting/formatting and real Safari."
+    },
+    {
+      "id": "QA-03",
+      "area": "Cross-cutting execution",
+      "priority": "P1",
+      "independent_status": "NONE",
+      "authority": "OV NFR6–9; PRD §19",
+      "criterion": "Delivery checks and performance evidence match the agreed workload and environment.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "tests/browser/community-timing.spec.ts",
+          "line": 11,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/browser/rota-timing.spec.ts",
+          "line": 13,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "tests/browser/events-timing.spec.ts",
+          "line": 13,
+          "level": "browser",
+          "origin": "frozen_developer_source",
+          "anchor_kind": "suite_entry"
+        },
+        {
+          "path": "verification/reports/local-acceptance.md",
+          "line": 1,
+          "level": "historical_report",
+          "origin": "frozen_source"
+        }
+      ],
+      "remaining": "Measure representative lists on inventoried QA data sized for 20 families and the full year, per the owning NFR. Hosted observability is separate."
+    },
+    {
+      "id": "QA-04",
+      "area": "Cross-cutting execution",
+      "priority": "P1",
+      "independent_status": "DEFERRED",
+      "authority": "OV Constraints; CHARTER; LOCAL TARGETS",
+      "criterion": "Hosted Auth, persistence, delivery, scheduler and Apple devices need evidence on their own targets.",
+      "independent_evidence": "—",
+      "static_references": [
+        {
+          "path": "verification/reports/outstanding-targets.md",
+          "line": 1,
+          "level": "historical_report",
+          "origin": "frozen_source"
+        }
+      ],
+      "remaining": "Separate approval of hosted services/deployment and actual devices. Current QA runs target loopback."
+    }
+  ],
+  "routes": [
+    {
+      "route": "/admin/adatvedelem",
+      "entry": "app/admin/adatvedelem/page.tsx",
+      "capabilities": ["LIFE-02", "LIFE-03", "LIFE-05"]
+    },
+    {
+      "route": "/admin/allatgondozas",
+      "entry": "app/admin/allatgondozas/page.tsx",
+      "capabilities": ["ROTA-04"]
+    },
+    {
+      "route": "/admin/archivum/[id]",
+      "entry": "app/admin/archivum/[id]/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-03"]
+    },
+    {
+      "route": "/admin/archivum",
+      "entry": "app/admin/archivum/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-03"]
+    },
+    {
+      "route": "/admin/beallitasok",
+      "entry": "app/admin/beallitasok/page.tsx",
+      "capabilities": ["ID-05", "ID-06", "LIFE-05"]
+    },
+    {
+      "route": "/admin/beosztas/[id]",
+      "entry": "app/admin/beosztas/[id]/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-02", "ROTA-03", "TASK-04"]
+    },
+    {
+      "route": "/admin/beosztas",
+      "entry": "app/admin/beosztas/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-02", "ROTA-03", "TASK-04"]
+    },
+    {
+      "route": "/admin/cserek",
+      "entry": "app/admin/cserek/page.tsx",
+      "capabilities": ["TASK-03", "TASK-05"]
+    },
+    {
+      "route": "/admin/emlekeztetok",
+      "entry": "app/admin/emlekeztetok/page.tsx",
+      "capabilities": ["NOT-02", "NOT-03"]
+    },
+    {
+      "route": "/admin/esemenyek/[id]/feladatlista",
+      "entry": "app/admin/esemenyek/[id]/feladatlista/page.tsx",
+      "capabilities": ["EV-03", "EV-05", "EV-06"]
+    },
+    {
+      "route": "/admin/esemenyek/[id]",
+      "entry": "app/admin/esemenyek/[id]/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/admin/esemenyek/[id]/szerkesztes",
+      "entry": "app/admin/esemenyek/[id]/szerkesztes/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/admin/esemenyek/[id]/teendok",
+      "entry": "app/admin/esemenyek/[id]/teendok/page.tsx",
+      "capabilities": ["EV-05", "TD-02"]
+    },
+    {
+      "route": "/admin/esemenyek",
+      "entry": "app/admin/esemenyek/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/admin/esemenyek/uj",
+      "entry": "app/admin/esemenyek/uj/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/admin/feladatok/[id]",
+      "entry": "app/admin/feladatok/[id]/page.tsx",
+      "capabilities": ["TASK-01", "TASK-02"]
+    },
+    {
+      "route": "/admin/feladatok",
+      "entry": "app/admin/feladatok/page.tsx",
+      "capabilities": ["TASK-01", "TASK-02"]
+    },
+    {
+      "route": "/admin/feladatok/uj",
+      "entry": "app/admin/feladatok/uj/page.tsx",
+      "capabilities": ["TASK-01", "TASK-02"]
+    },
+    {
+      "route": "/admin/ismetlodo/[id]/szerkesztes",
+      "entry": "app/admin/ismetlodo/[id]/szerkesztes/page.tsx",
+      "capabilities": ["ROTA-05"]
+    },
+    {
+      "route": "/admin/ismetlodo/uj",
+      "entry": "app/admin/ismetlodo/uj/page.tsx",
+      "capabilities": ["ROTA-05"]
+    },
+    {
+      "route": "/admin/jovahagyasok/[id]",
+      "entry": "app/admin/jovahagyasok/[id]/page.tsx",
+      "capabilities": ["TASK-03"]
+    },
+    {
+      "route": "/admin/jovahagyasok",
+      "entry": "app/admin/jovahagyasok/page.tsx",
+      "capabilities": ["TASK-03"]
+    },
+    {
+      "route": "/admin/konyvtar/[id]",
+      "entry": "app/admin/konyvtar/[id]/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/admin/konyvtar/[id]/szerkesztes",
+      "entry": "app/admin/konyvtar/[id]/szerkesztes/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/admin/konyvtar",
+      "entry": "app/admin/konyvtar/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/admin/konyvtar/uj",
+      "entry": "app/admin/konyvtar/uj/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/ismetlodo",
+      "entry": "app/admin/munkacsoportok/[id]/ismetlodo/page.tsx",
+      "capabilities": ["WG-02", "WG-03", "ROTA-05"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/kezeles",
+      "entry": "app/admin/munkacsoportok/[id]/kezeles/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/kezeles/teendo/[taskId]",
+      "entry": "app/admin/munkacsoportok/[id]/kezeles/teendo/[taskId]/page.tsx",
+      "capabilities": ["WG-02", "TD-01", "TD-02"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/kezeles/teendo",
+      "entry": "app/admin/munkacsoportok/[id]/kezeles/teendo/page.tsx",
+      "capabilities": ["WG-02", "TD-01", "TD-02"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]",
+      "entry": "app/admin/munkacsoportok/[id]/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/sablonok/[templateId]",
+      "entry": "app/admin/munkacsoportok/[id]/sablonok/[templateId]/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/sablonok",
+      "entry": "app/admin/munkacsoportok/[id]/sablonok/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/admin/munkacsoportok/[id]/sablonok/uj",
+      "entry": "app/admin/munkacsoportok/[id]/sablonok/uj/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/admin/munkacsoportok",
+      "entry": "app/admin/munkacsoportok/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/[id]/eltavolitas/eredmeny",
+      "entry": "app/admin/nyilvantartasok/[id]/eltavolitas/eredmeny/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-02", "LIFE-04"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/[id]/eltavolitas",
+      "entry": "app/admin/nyilvantartasok/[id]/eltavolitas/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-02", "LIFE-04"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/[id]",
+      "entry": "app/admin/nyilvantartasok/[id]/page.tsx",
+      "capabilities": ["DIR-01", "ID-02", "LIFE-01"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/[id]/szulo/[parentId]/eltavolitas/eredmeny",
+      "entry": "app/admin/nyilvantartasok/[id]/szulo/[parentId]/eltavolitas/eredmeny/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-02", "LIFE-04"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/[id]/szulo/[parentId]/eltavolitas",
+      "entry": "app/admin/nyilvantartasok/[id]/szulo/[parentId]/eltavolitas/page.tsx",
+      "capabilities": ["LIFE-01", "LIFE-02", "LIFE-04"]
+    },
+    {
+      "route": "/admin/nyilvantartasok",
+      "entry": "app/admin/nyilvantartasok/page.tsx",
+      "capabilities": ["DIR-01", "ID-02", "LIFE-01"]
+    },
+    {
+      "route": "/admin/nyilvantartasok/uj",
+      "entry": "app/admin/nyilvantartasok/uj/page.tsx",
+      "capabilities": ["DIR-01", "ID-02", "LIFE-01"]
+    },
+    {
+      "route": "/admin",
+      "entry": "app/admin/page.tsx",
+      "capabilities": ["ID-05", "ID-06", "TASK-03", "ROTA-03", "NOT-02"]
+    },
+    {
+      "route": "/admin/sablonok/[id]",
+      "entry": "app/admin/sablonok/[id]/page.tsx",
+      "capabilities": ["EV-05"]
+    },
+    {
+      "route": "/admin/sablonok",
+      "entry": "app/admin/sablonok/page.tsx",
+      "capabilities": ["EV-05"]
+    },
+    {
+      "route": "/admin/sablonok/uj",
+      "entry": "app/admin/sablonok/uj/page.tsx",
+      "capabilities": ["EV-05"]
+    },
+    {
+      "route": "/admin/szulok",
+      "entry": "app/admin/szulok/page.tsx",
+      "capabilities": ["DIR-02", "DIR-03"]
+    },
+    {
+      "route": "/admin/tanev",
+      "entry": "app/admin/tanev/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-05"]
+    },
+    {
+      "route": "/admin/teendok/[id]",
+      "entry": "app/admin/teendok/[id]/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/admin/teendok/[id]/szerkesztes",
+      "entry": "app/admin/teendok/[id]/szerkesztes/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/admin/teendok",
+      "entry": "app/admin/teendok/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/admin/teendok/uj",
+      "entry": "app/admin/teendok/uj/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/api/readiness",
+      "entry": "app/api/readiness/route.ts",
+      "capabilities": ["QA-01"]
+    },
+    {
+      "route": "/bejelentkezes",
+      "entry": "app/bejelentkezes/page.tsx",
+      "capabilities": ["ID-01", "ID-05"]
+    },
+    {
+      "route": "/email-megerosites/[token]",
+      "entry": "app/email-megerosites/[token]/page.tsx",
+      "capabilities": ["ID-04"]
+    },
+    {
+      "route": "/hozzaferes-megtagadva",
+      "entry": "app/hozzaferes-megtagadva/page.tsx",
+      "capabilities": ["ID-05"]
+    },
+    {
+      "route": "/informacio",
+      "entry": "app/informacio/page.tsx",
+      "capabilities": ["ROTA-06"]
+    },
+    {
+      "route": "/jelszo-visszaallitas",
+      "entry": "app/jelszo-visszaallitas/page.tsx",
+      "capabilities": ["ID-03"]
+    },
+    {
+      "route": "/jelszo-visszaallitas/uj",
+      "entry": "app/jelszo-visszaallitas/uj/page.tsx",
+      "capabilities": ["ID-03"]
+    },
+    {
+      "route": "/meghivas/[token]",
+      "entry": "app/meghivas/[token]/page.tsx",
+      "capabilities": ["ID-02"]
+    },
+    {
+      "route": "/munkatars/beosztas/[id]",
+      "entry": "app/munkatars/beosztas/[id]/route.ts",
+      "capabilities": ["ID-05", "WG-03", "QA-02"]
+    },
+    {
+      "route": "/munkatars/beosztas",
+      "entry": "app/munkatars/beosztas/route.ts",
+      "capabilities": ["ID-05", "WG-03", "QA-02"]
+    },
+    {
+      "route": "/",
+      "entry": "app/page.tsx",
+      "capabilities": ["ID-01", "ID-05"]
+    },
+    {
+      "route": "/szulo/allatok",
+      "entry": "app/szulo/allatok/page.tsx",
+      "capabilities": ["ROTA-04", "ROTA-06"]
+    },
+    {
+      "route": "/szulo/beosztas/[id]",
+      "entry": "app/szulo/beosztas/[id]/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-02", "ROTA-03", "TASK-04"]
+    },
+    {
+      "route": "/szulo/beosztas",
+      "entry": "app/szulo/beosztas/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-02", "ROTA-03", "TASK-04"]
+    },
+    {
+      "route": "/szulo/cserek",
+      "entry": "app/szulo/cserek/page.tsx",
+      "capabilities": ["TASK-03", "TASK-05"]
+    },
+    {
+      "route": "/szulo/ertesitesek",
+      "entry": "app/szulo/ertesitesek/page.tsx",
+      "capabilities": ["NOT-01", "NOT-02"]
+    },
+    {
+      "route": "/szulo/esemenyek/[id]/feladatlista",
+      "entry": "app/szulo/esemenyek/[id]/feladatlista/page.tsx",
+      "capabilities": ["EV-03", "EV-05", "EV-06"]
+    },
+    {
+      "route": "/szulo/esemenyek/[id]",
+      "entry": "app/szulo/esemenyek/[id]/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/szulo/esemenyek/[id]/szerkesztes",
+      "entry": "app/szulo/esemenyek/[id]/szerkesztes/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/szulo/esemenyek/[id]/teendok",
+      "entry": "app/szulo/esemenyek/[id]/teendok/page.tsx",
+      "capabilities": ["EV-05", "TD-02"]
+    },
+    {
+      "route": "/szulo/esemenyek",
+      "entry": "app/szulo/esemenyek/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/szulo/esemenyek/uj",
+      "entry": "app/szulo/esemenyek/uj/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/szulo/feladataim",
+      "entry": "app/szulo/feladataim/page.tsx",
+      "capabilities": ["TASK-04", "TD-02"]
+    },
+    {
+      "route": "/szulo/feladatok/[id]/csere",
+      "entry": "app/szulo/feladatok/[id]/csere/page.tsx",
+      "capabilities": ["TASK-05"]
+    },
+    {
+      "route": "/szulo/feladatok/[id]/lemondas",
+      "entry": "app/szulo/feladatok/[id]/lemondas/page.tsx",
+      "capabilities": ["TASK-03"]
+    },
+    {
+      "route": "/szulo/feladatok/[id]",
+      "entry": "app/szulo/feladatok/[id]/page.tsx",
+      "capabilities": ["TASK-02", "TASK-03", "TASK-04", "TASK-05"]
+    },
+    {
+      "route": "/szulo/feladatok",
+      "entry": "app/szulo/feladatok/page.tsx",
+      "capabilities": ["TASK-02", "TASK-03", "TASK-04", "TASK-05"]
+    },
+    {
+      "route": "/szulo/fiokom",
+      "entry": "app/szulo/fiokom/page.tsx",
+      "capabilities": ["ID-04", "DIR-02", "DIR-03"]
+    },
+    {
+      "route": "/szulo/ismetlodo/[id]/szerkesztes",
+      "entry": "app/szulo/ismetlodo/[id]/szerkesztes/page.tsx",
+      "capabilities": ["ROTA-05"]
+    },
+    {
+      "route": "/szulo/ismetlodo",
+      "entry": "app/szulo/ismetlodo/page.tsx",
+      "capabilities": ["ROTA-05"]
+    },
+    {
+      "route": "/szulo/ismetlodo/uj",
+      "entry": "app/szulo/ismetlodo/uj/page.tsx",
+      "capabilities": ["ROTA-05"]
+    },
+    {
+      "route": "/szulo/konyvtar/[id]",
+      "entry": "app/szulo/konyvtar/[id]/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/szulo/konyvtar/[id]/szerkesztes",
+      "entry": "app/szulo/konyvtar/[id]/szerkesztes/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/szulo/konyvtar",
+      "entry": "app/szulo/konyvtar/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/szulo/konyvtar/uj",
+      "entry": "app/szulo/konyvtar/uj/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/ismetlodo",
+      "entry": "app/szulo/munkacsoportok/[id]/ismetlodo/page.tsx",
+      "capabilities": ["WG-02", "WG-03", "ROTA-05"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/kezeles",
+      "entry": "app/szulo/munkacsoportok/[id]/kezeles/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/kezeles/teendo/[taskId]",
+      "entry": "app/szulo/munkacsoportok/[id]/kezeles/teendo/[taskId]/page.tsx",
+      "capabilities": ["WG-02", "TD-01", "TD-02"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/kezeles/teendo",
+      "entry": "app/szulo/munkacsoportok/[id]/kezeles/teendo/page.tsx",
+      "capabilities": ["WG-02", "TD-01", "TD-02"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]",
+      "entry": "app/szulo/munkacsoportok/[id]/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/sablonok/[templateId]",
+      "entry": "app/szulo/munkacsoportok/[id]/sablonok/[templateId]/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/sablonok",
+      "entry": "app/szulo/munkacsoportok/[id]/sablonok/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/szulo/munkacsoportok/[id]/sablonok/uj",
+      "entry": "app/szulo/munkacsoportok/[id]/sablonok/uj/page.tsx",
+      "capabilities": ["WG-02", "EV-05"]
+    },
+    {
+      "route": "/szulo/munkacsoportok",
+      "entry": "app/szulo/munkacsoportok/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/szulo/szulok",
+      "entry": "app/szulo/szulok/page.tsx",
+      "capabilities": ["DIR-02", "DIR-03"]
+    },
+    {
+      "route": "/szulo/teendok/[id]",
+      "entry": "app/szulo/teendok/[id]/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/szulo/teendok",
+      "entry": "app/szulo/teendok/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/teacher/allatok",
+      "entry": "app/teacher/allatok/page.tsx",
+      "capabilities": ["ROTA-04", "ROTA-06"]
+    },
+    {
+      "route": "/teacher/beosztas",
+      "entry": "app/teacher/beosztas/page.tsx",
+      "capabilities": ["ROTA-01", "ROTA-02", "ROTA-03", "TASK-04"]
+    },
+    {
+      "route": "/teacher/esemenyek/[id]",
+      "entry": "app/teacher/esemenyek/[id]/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/teacher/esemenyek",
+      "entry": "app/teacher/esemenyek/page.tsx",
+      "capabilities": ["EV-01", "EV-02", "EV-03", "EV-04"]
+    },
+    {
+      "route": "/teacher/konyvtar/[id]",
+      "entry": "app/teacher/konyvtar/[id]/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/teacher/konyvtar",
+      "entry": "app/teacher/konyvtar/page.tsx",
+      "capabilities": ["LIB-01", "LIB-02"]
+    },
+    {
+      "route": "/teacher/munkacsoportok/[id]/ismetlodo",
+      "entry": "app/teacher/munkacsoportok/[id]/ismetlodo/page.tsx",
+      "capabilities": ["WG-02", "WG-03", "ROTA-05"]
+    },
+    {
+      "route": "/teacher/munkacsoportok/[id]",
+      "entry": "app/teacher/munkacsoportok/[id]/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/teacher/munkacsoportok",
+      "entry": "app/teacher/munkacsoportok/page.tsx",
+      "capabilities": ["WG-01", "WG-02", "WG-03", "DIR-02"]
+    },
+    {
+      "route": "/teacher/schedule/[id]",
+      "entry": "app/teacher/schedule/[id]/page.tsx",
+      "capabilities": ["WG-03", "TASK-04"]
+    },
+    {
+      "route": "/teacher/schedule",
+      "entry": "app/teacher/schedule/page.tsx",
+      "capabilities": ["WG-03", "TASK-04"]
+    },
+    {
+      "route": "/teacher/szulok",
+      "entry": "app/teacher/szulok/page.tsx",
+      "capabilities": ["DIR-02", "DIR-03"]
+    },
+    {
+      "route": "/teacher/teendok/[id]",
+      "entry": "app/teacher/teendok/[id]/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    },
+    {
+      "route": "/teacher/teendok",
+      "entry": "app/teacher/teendok/page.tsx",
+      "capabilities": ["TD-01", "TD-02"]
+    }
+  ]
+}

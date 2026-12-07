@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "scope": "environment-preparation",
+  "generatedAt": "2026-12-07T15:45:00.377Z",
+  "sourceSha": "64fc6859fa971f9377a4c871982b53f7c173dd6c",
+  "sourceTree": "04784062f2a5ce57f1c0e9a90a5037da52aaf91d",
+  "lockfileSha256": "cae087f30d1dd8ee46c18325dc4520c8f37f7e16e2bee75e23f86f89345a1a02",
+  "build": "next build",
+  "fixture": {
+    "kind": "fictitious",
+    "size": "small",
+    "schema": "worker_1"
+  },
+  "loopbackOnly": true,
+  "containers": [
+    "supabase_rest_waldorf-independent-qa",
+    "supabase_inbucket_waldorf-independent-qa",
+    "supabase_auth_waldorf-independent-qa",
+    "supabase_kong_waldorf-independent-qa",
+    "supabase_db_waldorf-independent-qa"
+  ],
+  "appReady": true,
+  "mailReady": true,
+  "developerResourcesPreserved": true,
+  "harnessDigest": "301e2cb59a10dba51fe2b813aa7db6dd8399c2797ac870712d919aae2f1793a7",
+  "browserSmoke": {
+    "ready": true,
+    "expected": 6,
+    "failures": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "fresh": true,
+    "bound": true,
+    "complete": true,
+    "cases": [
+      {
+        "id": "IQA-ENV-01",
+        "project": "qa-chromium",
+        "passed": true
+      },
+      {
+        "id": "IQA-ENV-02",
+        "project": "qa-chromium",
+        "passed": true
+      },
+      {
+        "id": "IQA-ENV-01",
+        "project": "qa-firefox",
+        "passed": true
+      },
+      {
+        "id": "IQA-ENV-02",
+        "project": "qa-firefox",
+        "passed": true
+      },
+      {
+        "id": "IQA-ENV-01",
+        "project": "qa-mobile-chrome",
+        "passed": true
+      },
+      {
+        "id": "IQA-ENV-02",
+        "project": "qa-mobile-chrome",
+        "passed": true
+      }
+    ],
+    "startedAt": "2026-12-07T15:44:55.764Z"
+  },
+  "outcome": "READY",
+  "businessCampaign": "NOT_RUN",
+  "limitations": [
+    "Safari on actual Apple devices not run",
+    "Hosted integrations not run",
+    "Smoke is not business acceptance"
+  ]
+}

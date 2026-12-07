@@ -1,0 +1,3 @@
+[workflow]
+activation_steps_prepend = ["Run npm run qa:context to bind outputs to the active AI-DLC intent record; this does not change workflow state."]
+persistent_facts = ["file:verification/independent/CHARTER.md"]
