@@ -1243,6 +1243,12 @@ nav a:hover {
   cursor: progress;
 }
 
+/* QA-36-01: a sign-up the family cannot make stays in view, greyed out with a not-allowed cursor and its reason. */
+.parent-signup-blocked button[aria-disabled="true"] {
+  background: var(--color-muted);
+  cursor: not-allowed;
+}
+
 .parent-form .form-hint {
   margin: 0;
   font-size: 0.9rem;
@@ -2594,7 +2600,8 @@ nav a:hover {
   margin-block: 0.25rem;
 }
 
-.admin-rota-note {
+.admin-rota-note,
+.admin-restore-window-passed {
   margin-block: 1rem 0;
   border-left: 0.35rem solid var(--color-accent-ochre);
   border-radius: var(--radius);

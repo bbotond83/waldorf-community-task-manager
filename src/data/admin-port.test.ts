@@ -265,6 +265,39 @@ test("a parent's invitation is read as none, pending or expired", async () => {
   );
 });
 
+test("QA-36-07: an archived family carries the database's restore-window answer; an active one asks nothing", async () => {
+  const archived = { ...FAMILY, status: "archived" };
+  const read = async (answer: () => ReturnType<typeof envelope>, family: Row = archived) => {
+    const { fake, run } = admin({ rpc: answer, table: tables({ families: [family] }) });
+    const outcome = await run("records.get", { id: id(1) });
+    assert.equal(outcome.state, "success");
+    const details =
+      outcome.state === "success"
+        ? (outcome.data as { details: Record<string, unknown> }).details
+        : {};
+    return { details, calls: fake.rpcCalls };
+  };
+  const open = await read(() => envelope("success", null, { restore_allowed: true }, id(1)));
+  assert.equal(open.details.restoreAllowed, true);
+  assert.deepEqual(open.calls, [{ name: "family_restore_window", args: { p_family_id: id(1) } }]);
+  const passed = await read(() => envelope("success", null, { restore_allowed: false }, id(1)));
+  assert.equal(passed.details.restoreAllowed, false);
+  // A group administrator is denied, an anonymised family is not found, a malformed answer has no flag: no field.
+  for (const answer of [
+    () => envelope("denied", "authorization_denied"),
+    () => envelope("validation", "family_not_found"),
+    () => envelope("success", null, { restore_allowed: "yes" }, id(1)),
+  ]) {
+    assert.ok(!("restoreAllowed" in (await read(answer)).details));
+  }
+  const active = await read(
+    () => envelope("success", null, { restore_allowed: true }, id(1)),
+    FAMILY,
+  );
+  assert.ok(!("restoreAllowed" in active.details));
+  assert.deepEqual(active.calls, [], "an active family needs no window");
+});
+
 test("a family without parents is read with empty lists", async () => {
   const { run } = admin({ table: tables({ families: [FAMILY] }) });
   const outcome = await run("records.get", { id: id(1) });

@@ -35,7 +35,8 @@ test("every business code of BR32.8 keeps its state and code", () => {
       code,
     );
   }
-  assert.equal(Object.keys(BUSINESS_CODE_STATES).length, 30, "the table lists every code");
+  assert.equal(Object.keys(BUSINESS_CODE_STATES).length, 31, "the table lists every code");
+  assert.equal(BUSINESS_CODE_STATES.RESTORE_WINDOW_PASSED, "conflict", "QA-36-07");
 });
 
 test("a conflict or invalidation without a code still maps to its state", () => {

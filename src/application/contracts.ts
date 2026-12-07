@@ -138,12 +138,28 @@ export type NavigationModel = Readonly<{
   items: readonly NavigationItem[];
 }>;
 
+/**
+ * Why the database would refuse a sign-up for the calling family (QA-36-01, FR1.2), in its fixed order: the event was
+ * cancelled, the duty started, it is closed, it is a rota duty, the family may not hold it.
+ */
+export type SignupBlock = "event_cancelled" | "started" | "closed" | "rota_managed" | "ineligible";
+
 export type DutyListItemModel = Readonly<{
   id: string;
   title: string;
   dueAt: string;
-  state: "available" | "full" | "ineligible" | "assigned" | "swap-pending" | "cancellation-pending";
+  /** `closed`: the duty is not full, but a sign-up would be refused (see `signupBlock`). */
+  state:
+    | "available"
+    | "full"
+    | "closed"
+    | "ineligible"
+    | "assigned"
+    | "swap-pending"
+    | "cancellation-pending";
   version?: number;
+  /** Present only when the state is `closed` or `ineligible` and the database named a known reason. */
+  signupBlock?: SignupBlock;
 }>;
 
 export type DutyListModel = Readonly<{ duties: readonly DutyListItemModel[] }>;
@@ -155,6 +171,7 @@ export type DutyDetailModel = Readonly<{
   location: string;
   state: DutyListItemModel["state"];
   version: number;
+  signupBlock?: SignupBlock;
   assignmentId?: string;
   /** The lines at the top of the duty's event, for the family that holds a place and for a manager (BR103.1). */
   eventNotices?: readonly string[];
@@ -1196,6 +1213,11 @@ export type AdminItemDetails = Readonly<{
   /** Family: parents and children. */
   parents?: readonly AdminParentDetail[];
   children?: readonly Readonly<{ id: string; version: number; displayName: string }>[];
+  /**
+   * Archived family, for a super admin: whether it can still be restored (strictly before 30 days after it was
+   * archived). Decided by the database, never by the screen's clock (QA-36-07, FR7.4).
+   */
+  restoreAllowed?: boolean;
   /** Working group: its description. */
   description?: string;
   /** Task or event; absent on a community-wide item. */

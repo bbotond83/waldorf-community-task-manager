@@ -199,6 +199,10 @@ export const ELEVATED: Record<
   cancellation_decide: "authenticated",
   family_archive: "authenticated",
   family_restore: "authenticated",
+  //  QA-36-07: the 30-day restore window. family_in_restore_window is the one expression the restore and the
+  //    lifecycle grace period share; family_restore_window answers the archive screen (super admins only).
+  family_in_restore_window: INTERNAL,
+  family_restore_window: "authenticated",
   invitation_accept_parent: INTERNAL,
   dashboard_get: "authenticated",
   governance_revoke: "authenticated",
