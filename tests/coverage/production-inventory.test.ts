@@ -161,7 +161,9 @@ describe("honest executable denominator", () => {
     // (app/admin/_lib/erasures.ts): 418 + 3. Data safety U3 adds the removal-state helper the result pages and the
     // data protection page share (app/admin/_lib/removal-state.ts): 421 + 1.
     // Independent QA adds six executable tooling files under scripts/qa: 422 + 6.
-    expect(inventory.length).toBe(428);
+    // The QA-36 screen fixes add the approval urgency rule (src/application/approval-urgency.ts), the urgent mark and
+    // the page-level result line of the data protection page (app/admin/_components: 2): 428 + 3.
+    expect(inventory.length).toBe(431);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "scripts/qa/cli.ts",

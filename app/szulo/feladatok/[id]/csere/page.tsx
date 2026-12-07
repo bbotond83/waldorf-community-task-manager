@@ -74,12 +74,11 @@ export default async function SwapRequestPage({ params }: { params: Promise<{ id
                 id="reason"
                 name="reason"
                 maxLength={500}
-                required
                 aria-describedby="reason-hint"
                 data-testid="swap-reason-input"
               />
               <p id="reason-hint" className="form-hint">
-                Az indoklás védett adat; más család számára nem jelenik meg.
+                Az indoklás nem kötelező; más család számára nem jelenik meg.
               </p>
             </ParentMutationForm>
           ) : (

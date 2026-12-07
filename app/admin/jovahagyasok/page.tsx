@@ -7,6 +7,8 @@ import { ResponsiveCollection } from "../_components/ResponsiveCollection.tsx";
 import { resolveAdminFacade } from "../_lib/facade.ts";
 import { resolveAdminSession } from "../_lib/session.ts";
 import { terminalFailure } from "../../../src/application/results.ts";
+import { isUrgentApproval, sortUrgentFirst } from "../../../src/application/approval-urgency.ts";
+import { UrgentBadge } from "../_components/UrgentBadge.tsx";
 
 export default async function ApprovalsPage({
   searchParams,
@@ -21,6 +23,8 @@ export default async function ApprovalsPage({
   );
   const session = await resolveAdminSession();
   const facade = await resolveAdminFacade();
+  // Urgency is measured when the page is shown (QA-36-04): an undecided request is urgent while 48 hours or less are left.
+  const now = new Date();
   const result =
     session.state === "success" && facade
       ? await facade.listApprovals(session.data.applicationSession, session.data.scope, {
@@ -33,9 +37,8 @@ export default async function ApprovalsPage({
       <header>
         <p className="eyebrow">Adminisztráció</p>
         <h1 tabIndex={-1}>Jóváhagyások</h1>
-        <p>
-          A jogosult működési kör kérelmei. A védett indokok csak külön mezőengedéllyel jelennének
-          meg.
+        <p data-testid="admin-approvals-intro">
+          A jogosult működési kör kérelmei. Az indoklást a kérelem részletei között látod.
         </p>
       </header>
       <AdminFilterBar
@@ -53,10 +56,15 @@ export default async function ApprovalsPage({
         {(data) => (
           <>
             <ResponsiveCollection
-              items={data.items}
+              items={sortUrgentFirst(data.items, now)}
               basePath="/admin/jovahagyasok"
               testId="admin-approvals-list"
               returnQuery={listReturnQuery({ q, state })}
+              marker={(item) =>
+                isUrgentApproval(item, now) ? (
+                  <UrgentBadge testId={`admin-approvals-urgent-${item.id}`} />
+                ) : null
+              }
             />
             <AdminPagination />
           </>

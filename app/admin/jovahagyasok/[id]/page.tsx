@@ -9,6 +9,8 @@ import { resolveAdminSession } from "../../_lib/session.ts";
 import { denied, terminalFailure } from "../../../../src/application/results.ts";
 import { statusDisplay } from "../../../../src/application/status-labels.ts";
 import { StatusBadge } from "../../../../src/runtime/StatusBadge.tsx";
+import { isUrgentApproval } from "../../../../src/application/approval-urgency.ts";
+import { UrgentBadge } from "../../_components/UrgentBadge.tsx";
 
 export default async function ApprovalDetailPage({
   params,
@@ -21,6 +23,7 @@ export default async function ApprovalDetailPage({
   const query = await searchParams;
   const session = await resolveAdminSession();
   const facade = await resolveAdminFacade();
+  const now = new Date();
   let result: ApplicationResult<AdminItemModel> = terminalFailure();
   if (session.state === "success" && facade) {
     const list = await facade.listApprovals(session.data.applicationSession, session.data.scope);
@@ -52,14 +55,21 @@ export default async function ApprovalDetailPage({
               <h2>{approval.title}</h2>
               <p>
                 Állapot: <StatusBadge {...statusDisplay(approval.state)} />
+                {isUrgentApproval(approval, now) && (
+                  <>
+                    {" "}
+                    <UrgentBadge testId="admin-approval-urgent" />
+                  </>
+                )}
               </p>
               <p className="form-hint" data-testid="admin-approval-rota-note">
                 Ha a kérelem heti beosztás feladatáról szól, a jóváhagyás után a hét üres marad, és
                 a beosztásban „lemondva” jelenik meg.
               </p>
-              <p className="admin-safe-reason">
-                A kérelem részletei a jóváhagyási típus engedélyezett, személyes adatot nem
-                tartalmazó összefoglalója.
+              {/* QA-36-03: the reason reaches this page only for an administrator who may decide the request; the
+                  item comes from cancellation_list, whose reach rules decide who sees it. */}
+              <p className="admin-safe-reason" data-testid="admin-approval-reason">
+                Indoklás: {approval.approval?.reason ?? "Nem adott meg indoklást."}
               </p>
             </section>
             <AdminMutationForm

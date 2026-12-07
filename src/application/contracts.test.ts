@@ -8,6 +8,7 @@ import {
   UnsafeProjectionError,
   assertNoForbiddenProperties,
   mapUnexpectedFailure,
+  normalizeOptionalText,
   normalizeRequiredText,
   projectAllowlisted,
   retryableFailure,
@@ -49,6 +50,19 @@ describe("application contracts", () => {
       announcement: "assertive",
       fieldErrors: { title: "VAL-REQUIRED" },
     });
+  });
+
+  it("reads an empty optional text as no value and checks a given one like a required text (QA-36-02)", () => {
+    for (const blank of [undefined, null, "", "   ", " \n\t "]) {
+      const result = normalizeOptionalText(blank, "reason", 500);
+      assert.equal(result.state, "success");
+      if (result.state === "success") assert.equal(result.data, undefined);
+    }
+    const given = normalizeOptionalText("  Beteg   lett ", "reason", 500);
+    assert.equal(given.state === "success" && given.data, "Beteg lett");
+    const long = normalizeOptionalText("a".repeat(501), "reason", 500);
+    assert.equal(long.state, "validation");
+    if (long.state === "validation") assert.deepEqual(long.fieldErrors, { reason: "VAL-TOO-LONG" });
   });
 
   it("rejects invalid mutation metadata", () => {

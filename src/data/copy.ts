@@ -128,6 +128,22 @@ export const LIFECYCLE_TEXTS = Object.freeze({
     deleted: "A család törölve.",
     anonymized: "A család anonimizálva.",
   }),
+  /** The result line naming the family as the screen showed it (QA-36-06, FR6.1): "Kovács család: törölve". */
+  done: Object.freeze({
+    deleted: (name: string) => `${name}: törölve`,
+    anonymized: (name: string) => `${name}: anonimizálva`,
+  }),
+  /**
+   * A repeat of a run that already happened (QA-36-06, FR6.2). After a deletion the family's data is gone, so the line
+   * names no family.
+   */
+  replayed: Object.freeze({
+    deleted: "A művelet már megtörtént. A család törölve.",
+    anonymized: (name: string | undefined) =>
+      name
+        ? `A művelet már megtörtént. ${name}: anonimizálva`
+        : "A művelet már megtörtént. A család anonimizálva.",
+  }),
   /** The outcome differs from the one the screen showed: nothing happened (BR5.3). */
   outcomeChanged:
     "A család helyzete közben megváltozott, ezért semmi sem történt. Töltse be újra az oldalt: a gomb az új eredményt mutatja.",

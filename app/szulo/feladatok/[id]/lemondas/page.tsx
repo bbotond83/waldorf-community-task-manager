@@ -73,12 +73,11 @@ export default async function CancellationRequestPage({
                 id="reason"
                 name="reason"
                 maxLength={500}
-                required
                 aria-describedby="reason-hint"
                 data-testid="cancellation-reason-input"
               />
               <p id="reason-hint" className="form-hint">
-                Az indoklás védett adat, és nem kerül a képernyőmodellbe.
+                Az indoklás nem kötelező. Csak a kérelmet elbíráló adminisztrátor látja.
               </p>
             </ParentMutationForm>
           ) : (

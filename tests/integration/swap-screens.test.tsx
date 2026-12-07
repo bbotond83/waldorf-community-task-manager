@@ -123,7 +123,8 @@ describe("the swap request page with a partner list", () => {
     expect(radios[0]).toHaveAttribute("value", `${CANDIDATE_A.assignmentId}:3`);
     expect(radios[1]).toHaveAttribute("value", `${CANDIDATE_B.assignmentId}:7`);
     expect(radios[0]).toHaveAttribute("id", "counterpart");
-    expect(screen.getByLabelText("Indoklás")).toBeRequired();
+    // QA-36-02, FR2.3: the swap reason is optional.
+    expect(screen.getByLabelText("Indoklás")).not.toBeRequired();
     expect(document.querySelector('input[name="counterpartId"]')).toBeNull();
   });
 

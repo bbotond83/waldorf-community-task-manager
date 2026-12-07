@@ -1,5 +1,6 @@
 import { AdminAccessState } from "../_components/AdminAccessState.tsx";
 import { AdminMutationForm } from "../_components/AdminMutationForm.tsx";
+import { MutationResultRegion } from "../_components/MutationResultRegion.tsx";
 import { retryErasureAction, runLifecycleAction } from "../advanced-actions.ts";
 import { resolveAdminFacade } from "../_lib/facade.ts";
 import { lifecycleRequestKey } from "../_lib/removal-state.ts";
@@ -42,35 +43,38 @@ export default async function PrivacyLifecyclePage({
         </h1>
         <p>A jogosultság és a megőrzési feltételek minden futtatáskor újraellenőrződnek.</p>
       </header>
-      {result.state === "success" ? (
-        <ul className="advanced-collection" data-testid="admin-lifecycle-list">
-          {result.data.candidates.map((candidate) => (
-            <li
-              className="advanced-panel"
-              key={candidate.id}
-              data-testid={`admin-lifecycle-${candidate.id}`}
-            >
-              <h2>{candidate.label}</h2>
-              <p>
-                Állapot: <StatusBadge as="strong" {...statusDisplay(candidate.eligibility)} />
-              </p>
-              {candidate.blockerSummary && (
-                <p className="blocked-panel">Blokkoló: {candidate.blockerSummary}</p>
-              )}
-              {candidate.eligibility !== "blocked" && (
-                <LifecycleRunForm
-                  candidate={candidate}
-                  outcome={LIFECYCLE_EXPECTED_OUTCOMES[candidate.eligibility]}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : result.state === "empty" ? (
-        <p>Nincs életciklus-jelölt.</p>
-      ) : (
-        <p role="alert">Hiba történt.</p>
-      )}
+      {/* QA-36-06: the run's result stays here after the family leaves the list (or the list empties). */}
+      <MutationResultRegion testId="admin-lifecycle-result">
+        {result.state === "success" ? (
+          <ul className="advanced-collection" data-testid="admin-lifecycle-list">
+            {result.data.candidates.map((candidate) => (
+              <li
+                className="advanced-panel"
+                key={candidate.id}
+                data-testid={`admin-lifecycle-${candidate.id}`}
+              >
+                <h2>{candidate.label}</h2>
+                <p>
+                  Állapot: <StatusBadge as="strong" {...statusDisplay(candidate.eligibility)} />
+                </p>
+                {candidate.blockerSummary && (
+                  <p className="blocked-panel">Blokkoló: {candidate.blockerSummary}</p>
+                )}
+                {candidate.eligibility !== "blocked" && (
+                  <LifecycleRunForm
+                    candidate={candidate}
+                    outcome={LIFECYCLE_EXPECTED_OUTCOMES[candidate.eligibility]}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : result.state === "empty" ? (
+          <p>Nincs életciklus-jelölt.</p>
+        ) : (
+          <p role="alert">Hiba történt.</p>
+        )}
+      </MutationResultRegion>
       <PendingErasures result={erasures} />
     </section>
   );
@@ -93,6 +97,7 @@ function LifecycleRunForm({
       action={runLifecycleAction}
       submitLabel={LIFECYCLE_TEXTS.button[outcome]}
       testId={`admin-lifecycle-run-${candidate.id}`}
+      resultOutside
     >
       <label>
         <input
@@ -104,6 +109,8 @@ function LifecycleRunForm({
         {LIFECYCLE_TEXTS.confirmation[outcome]}
       </label>
       <input type="hidden" name="familyId" value={candidate.id} />
+      {/* The name the screen shows, for the result line only (QA-36-06, FR6.4); the run itself does not use it. */}
+      <input type="hidden" name="familyName" value={candidate.label} />
       <input type="hidden" name="expectedVersion" value={candidate.version} />
       <input type="hidden" name="expectedOutcome" value={outcome} />
       <input

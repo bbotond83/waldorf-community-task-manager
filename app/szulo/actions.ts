@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { normalizeRequiredText, validation } from "../../src/application/index.ts";
+import {
+  normalizeOptionalText,
+  normalizeRequiredText,
+  validation,
+} from "../../src/application/index.ts";
 import { WEEKEND_PICKER_TEXT } from "../../src/application/rota-format.ts";
 import { resolveRotaFacade } from "../_identity/rota-facade.ts";
 import { mapParentResult, type ParentActionState } from "./_lib/action-state.ts";
@@ -32,8 +36,8 @@ export async function requestSwapAction(
 ): Promise<ParentActionState> {
   const context = parseMutationContext(formData);
   if (!context.ok) return context.state;
-  const reason = validateProtectedReason(formData);
-  if (reason) return reason;
+  const reason = parseOptionalReason(formData);
+  if (!reason.ok) return reason.state;
   const counterpart = parseCounterpart(formData);
   if (!counterpart.ok) return counterpart.state;
   const boundary = await resolveBoundary();
@@ -44,7 +48,7 @@ export async function requestSwapAction(
     assignmentId: stringValue(formData, "assignmentId"),
     counterpartId: counterpart.value.id,
     counterpartVersion: counterpart.value.version,
-    reason: stringValue(formData, "reason").trim(),
+    ...reason.value,
     expectedVersion: context.value.expectedVersion,
     idempotencyKey: context.value.idempotencyKey,
   });
@@ -136,15 +140,15 @@ export async function requestCancellationAction(
 ): Promise<ParentActionState> {
   const context = parseMutationContext(formData);
   if (!context.ok) return context.state;
-  const reason = validateProtectedReason(formData);
-  if (reason) return reason;
+  const reason = parseOptionalReason(formData);
+  if (!reason.ok) return reason.state;
   const boundary = await resolveBoundary();
   if (!boundary.ok) return boundary.state;
   const result = await boundary.facade.requestCancellation(boundary.session.applicationSession, {
     familyScope: boundary.session.familyScope,
     familyId: boundary.session.familyId,
     assignmentId: stringValue(formData, "assignmentId"),
-    reason: stringValue(formData, "reason").trim(),
+    ...reason.value,
     expectedVersion: context.value.expectedVersion,
     idempotencyKey: context.value.idempotencyKey,
   });
@@ -272,9 +276,20 @@ function parseMutationContext(
   return { ok: true, value: { id, expectedVersion, idempotencyKey } };
 }
 
-function validateProtectedReason(formData: FormData): ParentActionState | undefined {
-  const reason = normalizeRequiredText(formData.get("reason"), "reason", 500);
-  return reason.state === "validation" ? mapParentResult(reason, "") : undefined;
+/**
+ * The optional reason of a cancellation or swap request (QA-36-02): empty, or only spaces and line breaks, sends no
+ * reason; a reason that is given keeps the 500-character limit and the existing message. The reason is sent as the
+ * parent typed it, trimmed.
+ */
+function parseOptionalReason(
+  formData: FormData,
+): { ok: true; value: { reason?: string } } | { ok: false; state: ParentActionState } {
+  const checked = normalizeOptionalText(formData.get("reason"), "reason", 500);
+  if (checked.state === "validation") return { ok: false, state: mapParentResult(checked, "") };
+  return {
+    ok: true,
+    value: checked.data === undefined ? {} : { reason: stringValue(formData, "reason").trim() },
+  };
 }
 
 async function resolveBoundary() {

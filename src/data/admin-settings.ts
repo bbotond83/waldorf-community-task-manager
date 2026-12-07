@@ -248,34 +248,59 @@ export async function runLifecycle(
     };
   }
   const candidate = await candidateName(gateway, id);
-  if (!("name" in candidate)) return candidate;
   const key = call.idempotencyKey ?? NO_KEY;
-  const envelope = await gateway.call(
-    "lifecycle_run",
-    {
-      p_idempotency_key: key,
-      p_family_id: id,
-      p_expected_version: payloadNumber(payload, "expectedVersion") ?? null,
-      p_confirmed: payloadFlag(payload, "confirmed") ?? false,
-      p_check_value: keyCheckValue(fingerprintKey.key),
-      p_current_fingerprint: familyFingerprint(fingerprintKey.key, candidate.name),
-      p_expected_outcome: expectedOutcome,
-    },
-    key,
-  );
-  const outcome = toOutcome(envelope, (result) => {
+  const runWith = (currentFingerprint: string | null) =>
+    gateway.call(
+      "lifecycle_run",
+      {
+        p_idempotency_key: key,
+        p_family_id: id,
+        p_expected_version: payloadNumber(payload, "expectedVersion") ?? null,
+        p_confirmed: payloadFlag(payload, "confirmed") ?? false,
+        p_check_value: keyCheckValue(fingerprintKey.key),
+        p_current_fingerprint: currentFingerprint,
+        p_expected_outcome: expectedOutcome,
+      },
+      key,
+    );
+  if (!("name" in candidate)) {
+    if (candidate.state === "denied") return candidate;
+    return replayedRunOr(candidate, id, await runWith(null));
+  }
+  const envelope = await runWith(familyFingerprint(fingerprintKey.key, candidate.name));
+  return withActualOutcome(toRunOutcome(envelope, id), envelope);
+}
+
+/** The run's answer as the screen's model; `replayed` marks a repeat of a run that already happened (QA-36-06). */
+function toRunOutcome(envelope: Envelope, familyId: string): DomainOutcome<LifecycleOutcomeModel> {
+  return toOutcome(envelope, (result) => {
     const state = result.outcome === "deleted" ? "deleted" : "anonymized";
     // Data safety U2 (BR5.1, BR5.3): the sign-in users of the family's parents, deleted by the server after this answer.
     const erasures = toErasureTargets(result.erasures);
     return Object.freeze({
-      familyId: id,
+      familyId,
       state,
       auditEvidenceId: optionalText(result, "audit_event_id") ?? "",
       steps: toRemovalSteps(result.steps),
       ...(erasures.length ? { erasures } : {}),
+      ...(result.code === "replayed" ? { replayed: true } : {}),
     });
   });
-  return withActualOutcome(outcome, envelope);
+}
+
+/**
+ * The family is no longer on the list (QA-36-06). When this very request already ran, the database answers the repeat
+ * with the stored outcome, so the screen can say the run already happened. The call carries no fingerprint of a current
+ * name: the database answers a repeat before it reads the fingerprint, and anything that is not a repeat is refused
+ * before any write because the fingerprint is missing. Anything but a repeat keeps the stale-list refusal.
+ */
+function replayedRunOr(
+  stale: DomainOutcome<LifecycleOutcomeModel>,
+  familyId: string,
+  envelope: Envelope,
+): DomainOutcome<LifecycleOutcomeModel> {
+  if (envelope.state !== "success" || envelope.code !== "replayed") return stale;
+  return toRunOutcome(envelope, familyId);
 }
 
 /**

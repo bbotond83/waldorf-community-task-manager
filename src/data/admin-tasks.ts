@@ -321,6 +321,8 @@ export async function listApprovals(
     .filter((row) => text(row, "status") in APPROVAL_STATES)
     .map((row) => {
       const task = optionalText(row, "task_title");
+      const submittedAt = optionalText(row, "created_at");
+      const taskStartsAt = optionalText(row, "task_starts_at");
       return Object.freeze({
         id: text(row, "request_id"),
         title: task
@@ -328,6 +330,12 @@ export async function listApprovals(
           : APPROVAL_KIND_TITLES.cancellation,
         state: APPROVAL_STATES[text(row, "status")] ?? "pending",
         version: integer(row, "version"),
+        // The reason and the times reach only the administrators who may decide the request (cancellation_list).
+        approval: Object.freeze({
+          reason: optionalText(row, "reason") ?? null,
+          ...(submittedAt ? { submittedAt } : {}),
+          ...(taskStartsAt ? { taskStartsAt } : {}),
+        }),
       });
     })
     .filter((item) => !state || item.state === state);
