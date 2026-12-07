@@ -331,6 +331,12 @@ for (const schema of DIRECTORY_SCHEMAS) {
         front: FAMILY_2,
         before: async (planId) => {
           const week = await futureWeek(db, 21, 1);
+          // The draft rotates families by date, so it may already give that week's indoor cleaning to the family;
+          // publishing would then refuse the plan (ROTA_SAME_WEEK_CLASH). Give the indoor cleaning to the other family.
+          await db.query(
+            "update rota_weeks set family_id = $1 where plan_id = $2 and job = 'indoor_cleaning' and week_start = $3",
+            [FAMILY_2, planId, week],
+          );
           await db.query(
             "update rota_weeks set family_id = $1 where plan_id = $2 and job = 'front_garden' and week_start = $3",
             [FAMILY_1, planId, week],
