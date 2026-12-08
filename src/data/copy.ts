@@ -32,6 +32,32 @@ export const ORGANIZATION_SCOPE_LABEL = "Teljes szervezet";
 /** The scope label of a group grant whose group name is not shown. */
 export const GROUP_SCOPE_LABEL = "Csoport";
 
+/**
+ * QA-36-01 (FR1.2): the line next to a disabled sign-up button, one for each reason the database gives, in its order.
+ * `fallback` is for a refused sign-up whose reason the screen does not know.
+ */
+export const SIGNUP_BLOCK_TEXTS = Object.freeze({
+  event_cancelled: "Az eseményt lemondták.",
+  started: "A feladat már elkezdődött.",
+  closed: "A jelentkezés lezárult.",
+  rota_managed: "Ezt a feladatot beosztás alapján osztjuk ki.",
+  ineligible: "A családod most nem jelentkezhet erre a feladatra.",
+  fallback: "Erre a feladatra most nem lehet jelentkezni.",
+} as const);
+
+/** The line for a refused sign-up: the reason's own words, or the general line when none is known. */
+export function signupBlockText(reason: string | undefined): string {
+  return reason !== undefined && reason !== "fallback" && Object.hasOwn(SIGNUP_BLOCK_TEXTS, reason)
+    ? SIGNUP_BLOCK_TEXTS[reason as keyof typeof SIGNUP_BLOCK_TEXTS]
+    : SIGNUP_BLOCK_TEXTS.fallback;
+}
+
+/** QA-36-07 (FR7.3, FR7.5): the archive detail once the 30-day window has passed, and the restore's refusal. */
+export const RESTORE_WINDOW_TEXTS = Object.freeze({
+  passed: "A 30 napos visszaállítási idő lejárt.",
+  refused: "A 30 napos visszaállítási idő lejárt, a család nem állítható vissza.",
+} as const);
+
 const BLOCKER_SUMMARIES: Readonly<Record<string, string>> = Object.freeze({
   grace_period: "A türelmi idő még tart",
   hold: "Aktív megőrzési kötelezettség",

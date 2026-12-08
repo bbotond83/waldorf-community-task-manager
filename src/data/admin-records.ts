@@ -180,6 +180,7 @@ async function detailsOf(gateway: DataGateway, found: Found): Promise<AdminItemD
   }
   if (kind === "child") return Object.freeze({ familyId: text(row, "family_id") });
   const familyId = text(row, "id");
+  const restoreAllowed = row.status === "archived" ? await restoreWindow(gateway, familyId) : {};
   const [parents, children] = await Promise.all([
     readTable(gateway, "parents", "id,display_name,account_id,version", (q) =>
       q.eq("family_id", familyId).eq("status", "active").order("display_name"),
@@ -209,6 +210,7 @@ async function detailsOf(gateway: DataGateway, found: Found): Promise<AdminItemD
       )
     : ([] as readonly Row[]);
   return Object.freeze({
+    ...restoreAllowed,
     parents: Object.freeze(
       parents.map((parent) =>
         parentDetail(
@@ -228,6 +230,20 @@ async function detailsOf(gateway: DataGateway, found: Found): Promise<AdminItemD
       ),
     ),
   });
+}
+
+/**
+ * Whether an archived family can still be restored, as the database decides it with the same 30-day expression as
+ * the restore itself (QA-36-07, FR7.4). Only a super admin gets an answer; for anyone else, and for a family that can
+ * no longer be restored at all (anonymised), the field is left out.
+ */
+async function restoreWindow(
+  gateway: DataGateway,
+  familyId: string,
+): Promise<{ restoreAllowed?: boolean }> {
+  const envelope = await gateway.call("family_restore_window", { p_family_id: familyId });
+  if (envelope.state !== "success" || typeof envelope.restore_allowed !== "boolean") return {};
+  return { restoreAllowed: envelope.restore_allowed };
 }
 
 /** Expiry is read from the time; it is not stored (BR37.4). */

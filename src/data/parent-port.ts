@@ -8,6 +8,7 @@ import type {
   NotificationListModel,
   ParentApplicationPort,
   RequestModel,
+  SignupBlock,
   SwapCandidateListModel,
   SwapRequestListModel,
   SwapResponseModel,
@@ -44,15 +45,35 @@ export const PARENT_NOTIFICATION_USE_CASES = Object.freeze(["duty.sign_up"] as c
 const DUTY_STATES = [
   "available",
   "full",
+  "closed",
   "ineligible",
   "assigned",
   "swap-pending",
   "cancellation-pending",
 ] as const;
 
+/** The reasons the duty view gives for a refused sign-up (QA-36-01, FR1.2), in the database's order. */
+const SIGNUP_BLOCKS: readonly SignupBlock[] = Object.freeze([
+  "event_cancelled",
+  "started",
+  "closed",
+  "rota_managed",
+  "ineligible",
+]);
+
 /** What a screen sends back with an action: the family's own place version when it has one. */
 function dutyVersion(row: Row): number {
   return row.assignment_id ? integer(row, "assignment_version") : integer(row, "version");
+}
+
+/**
+ * The reason a sign-up would be refused, when the database names one this screen knows. An absent or unknown reason
+ * is left out: the state alone still keeps the sign-up button disabled.
+ */
+function signupBlockOf(row: Row): { signupBlock?: SignupBlock } {
+  const value = row.signup_block;
+  const known = SIGNUP_BLOCKS.find((candidate) => candidate === value);
+  return known === undefined ? {} : { signupBlock: known };
 }
 
 function toListItem(row: Row): DutyListItemModel {
@@ -62,6 +83,7 @@ function toListItem(row: Row): DutyListItemModel {
     dueAt: text(row, "due_at"),
     state: oneOf(row, "state", DUTY_STATES),
     version: dutyVersion(row),
+    ...signupBlockOf(row),
   });
 }
 
@@ -78,6 +100,7 @@ function toDetail(row: Row): DutyDetailModel {
     location: text(row, "location"),
     state: oneOf(row, "state", DUTY_STATES),
     version: dutyVersion(row),
+    ...signupBlockOf(row),
     ...(assignmentId !== undefined ? { assignmentId } : {}),
     ...(eventNotices !== undefined ? { eventNotices: Object.freeze([...eventNotices]) } : {}),
     ...(ownContributionNote !== undefined ? { ownContributionNote } : {}),

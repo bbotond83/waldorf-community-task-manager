@@ -283,7 +283,8 @@ for (const schema of NOTIFICATION_SCHEMAS) {
         await taskVersion(TASK_P),
       ]);
       assert.equal(assignB.state, "success");
-      assert.deepEqual(await kinds(PARENT_B), ["sign_up_confirmed"]);
+      // QA-36-05 (FR5.2): an administrator's assignment has its own kind.
+      assert.deepEqual(await kinds(PARENT_B), ["assigned_by_admin"]);
       assert.equal((await notices(PARENT_B))[0]!.task_id, TASK_P);
       const assignC = await as(ADMIN_G1, "assignment_assign($1, $2, $3, $4)", [
         nextKey("as"),
@@ -316,7 +317,7 @@ for (const schema of NOTIFICATION_SCHEMAS) {
         placeB.version,
       ]);
       assert.equal(removed.state, "success");
-      assert.deepEqual(await kinds(PARENT_B), ["sign_up_confirmed", "place_removed"]);
+      assert.deepEqual(await kinds(PARENT_B), ["assigned_by_admin", "place_removed"]);
       assert.deepEqual(await recipients(TASK_P), [FAMILY_C]);
     });
 

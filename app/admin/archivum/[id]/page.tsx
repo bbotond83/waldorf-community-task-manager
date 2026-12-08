@@ -9,6 +9,7 @@ import { resolveAdminSession } from "../../_lib/session.ts";
 import { terminalFailure } from "../../../../src/application/results.ts";
 import { statusDisplay } from "../../../../src/application/status-labels.ts";
 import { StatusBadge } from "../../../../src/runtime/StatusBadge.tsx";
+import { RESTORE_WINDOW_TEXTS } from "../../../../src/data/copy.ts";
 
 /** The name the data-lifecycle run gives an anonymised family, which can no longer be restored. */
 const ANONYMIZED_FAMILY = "Anonimizált család";
@@ -69,33 +70,46 @@ export default async function ArchiveDetailPage({ params }: { params: Promise<{ 
         testId="admin-archive-detail-state"
         emptyMessage="Az elem nem található."
       >
-        {(record) => (
-          <>
-            <h2>{record.title}</h2>
-            <p>
-              Állapot: <StatusBadge {...statusDisplay(record.state)} />
-            </p>
-            {canRestore &&
-              record.kind === "family" &&
-              record.state === "archived" &&
-              record.title !== ANONYMIZED_FAMILY && <FamilyRestoreSummary familyId={record.id} />}
-            {canRestore && (
-              <AdminMutationForm
-                action={restoreRecordAction}
-                submitLabel="Visszaállítás"
-                testId="admin-record-restore-form"
-              >
-                <input type="hidden" name="id" value={record.id} />
-                <input type="hidden" name="expectedVersion" value={record.version ?? 1} />
-                <input
-                  type="hidden"
-                  name="idempotencyKey"
-                  value={`record:restore:${record.id}:${randomUUID()}`}
-                />
-              </AdminMutationForm>
-            )}
-          </>
-        )}
+        {(record) => {
+          // QA-36-07 (FR7.3, FR7.4): a removed family can be restored only inside the database's 30-day window.
+          const windowPassed = record.kind === "family" && record.details?.restoreAllowed === false;
+          return (
+            <>
+              <h2>{record.title}</h2>
+              <p>
+                Állapot: <StatusBadge {...statusDisplay(record.state)} />
+              </p>
+              {canRestore && windowPassed && (
+                <p
+                  className="admin-restore-window-passed"
+                  data-testid="admin-restore-window-passed"
+                >
+                  {RESTORE_WINDOW_TEXTS.passed}
+                </p>
+              )}
+              {canRestore &&
+                !windowPassed &&
+                record.kind === "family" &&
+                record.state === "archived" &&
+                record.title !== ANONYMIZED_FAMILY && <FamilyRestoreSummary familyId={record.id} />}
+              {canRestore && !windowPassed && (
+                <AdminMutationForm
+                  action={restoreRecordAction}
+                  submitLabel="Visszaállítás"
+                  testId="admin-record-restore-form"
+                >
+                  <input type="hidden" name="id" value={record.id} />
+                  <input type="hidden" name="expectedVersion" value={record.version ?? 1} />
+                  <input
+                    type="hidden"
+                    name="idempotencyKey"
+                    value={`record:restore:${record.id}:${randomUUID()}`}
+                  />
+                </AdminMutationForm>
+              )}
+            </>
+          );
+        }}
       </AsyncStatePanel>
     </section>
   );

@@ -107,6 +107,58 @@ test("the duty detail carries the notes only when the database returns them", as
   assert.ok(detail?.state === "success" && !("eventNotices" in detail.data));
 });
 
+test("QA-36-01: the closed state and every sign-up reason reach the list and the detail; a missing or unknown reason is left out", async () => {
+  const reasons = ["event_cancelled", "started", "closed", "rota_managed", "ineligible"];
+  const items = [
+    ...reasons.map((reason, index) =>
+      dutyItem({
+        id: id(10 + index),
+        state: reason === "ineligible" ? "ineligible" : "closed",
+        signup_block: reason,
+      }),
+    ),
+    dutyItem({ id: id(20), state: "closed", signup_block: "a_new_reason" }),
+    dutyItem({ id: id(21), state: "available", signup_block: null }),
+    dutyItem({ id: id(22), state: "full" }),
+  ];
+  const list = port({ rpc: () => envelope("success", null, { items }) });
+  const outcome = await list.port.listDuties({ actorId: "a", familyId: "f" });
+  assert.equal(outcome.state, "success");
+  if (outcome.state !== "success") return;
+  assert.deepEqual(
+    outcome.data.duties.map((duty) => [duty.state, duty.signupBlock]),
+    [
+      ["closed", "event_cancelled"],
+      ["closed", "started"],
+      ["closed", "closed"],
+      ["closed", "rota_managed"],
+      ["ineligible", "ineligible"],
+      ["closed", undefined],
+      ["available", undefined],
+      ["full", undefined],
+    ],
+  );
+  assert.ok(!("signupBlock" in outcome.data.duties[6]!), "no reason, no field");
+
+  const detail = port({
+    rpc: () =>
+      envelope("success", null, { item: dutyItem({ state: "closed", signup_block: "started" }) }),
+  });
+  const read = await detail.port.getDuty?.({ actorId: "a", familyId: "f", dutyId: id(1) });
+  assert.ok(read?.state === "success");
+  if (read?.state === "success") {
+    assert.deepEqual([read.data.state, read.data.signupBlock], ["closed", "started"]);
+  }
+  const unknownState = port({
+    rpc: () => envelope("success", null, { item: dutyItem({ state: "paused" }) }),
+  });
+  await assert.rejects(
+    () => unknownState.port.getDuty!({ actorId: "a", familyId: "f", dutyId: id(1) }),
+    TerminalDataFailure,
+    "an unknown state is still a malformed answer",
+  );
+});
+
 test("an id that is not a uuid, and a task that does not exist, both read as denied", async () => {
   const { fake, port: parent } = port({ rpc: () => envelope("validation", "duty_not_found") });
   assert.deepEqual(await parent.getDuty?.({ actorId: "a", familyId: "f", dutyId: "nope" }), {

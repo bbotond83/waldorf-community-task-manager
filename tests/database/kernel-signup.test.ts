@@ -43,6 +43,7 @@ type Duty = {
   location: string;
   version: number;
   signup_open: boolean;
+  signup_block: string | null;
   state: string;
   assignment_id: string | null;
   assignment_version: number | null;
@@ -118,6 +119,7 @@ for (const schema of DIRECTORY_SCHEMAS) {
         "due_at",
         "id",
         "location",
+        "signup_block",
         "signup_open",
         "state",
         "title",

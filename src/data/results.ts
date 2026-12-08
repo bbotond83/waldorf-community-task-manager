@@ -17,6 +17,8 @@ export const BUSINESS_CODE_STATES = Object.freeze({
   // Records, tasks, notes, assignments (admin)
   VERSION_CONFLICT: "conflict",
   RESTORE_CONFLICT: "conflict",
+  // QA-36-07: the family was archived 30 days ago or more.
+  RESTORE_WINDOW_PASSED: "conflict",
   ASSIGNMENT_CAPACITY_FULL: "conflict",
   // Approvals
   APPROVAL_ALREADY_DECIDED: "conflict",

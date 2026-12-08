@@ -461,6 +461,7 @@ test.describe("status symbols", () => {
       "Minden állapot",
       "● Jelentkezésre nyitott",
       "■ Betelt",
+      "⊘ Jelentkezés lezárva",
       "⊘ Nem jogosult",
       "✓ Vállalt feladat",
       "◔ Cserekérelem folyamatban",

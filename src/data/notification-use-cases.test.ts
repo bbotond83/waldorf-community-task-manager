@@ -624,3 +624,41 @@ test("the data safety U2 functions change no assignment, send no notice and are 
     ["migration_load_key_check", "erasure_list", "erasure_retry_start"],
   );
 });
+
+/**
+ * QA-36-05 (FR5): the hooks of a place added or removed send their notice through notice_send, so each active parent
+ * also gets the e-mail, and they still plan the reminders. QA-36-07 (FR7): the restore window's functions change no
+ * place and send no notice; only the screen's question and the restore are callable by signed-in accounts.
+ */
+test("the QA-36 hooks send their notices through notice_send and keep the reminders; the restore window tells nobody", () => {
+  const functions = definitions();
+  const added = functions.get("notification_after_place_added")!.body;
+  assert.match(added, /notice_send\(/, "a place added is sent with its e-mail");
+  assert.match(added, /'sign_up_confirmed'/);
+  assert.match(added, /'assigned_by_admin'/);
+  assert.match(added, /reminder_plan\(/, "a place added still plans the reminders");
+  const removed = functions.get("notification_after_place_removed")!.body;
+  assert.match(removed, /notice_send\(/, "a place removed is sent with its e-mail");
+  assert.match(removed, /'place_removed'/);
+  assert.match(removed, /reminder_plan\(/, "a place removed still plans the reminders");
+  for (const hook of [added, removed]) {
+    assert.doesNotMatch(
+      hook,
+      /notification_notify_family\(/,
+      "the in-app-only helper is no longer used",
+    );
+  }
+
+  const changing = writers(functions);
+  const callable = callableBySignedInAccounts();
+  const restore = ["family_in_restore_window", "family_restore_window", "lifecycle_blockers"];
+  for (const name of restore) {
+    assert.ok(functions.has(name), `${name} is defined by the migrations`);
+    assert.equal(changing.has(name), false, `${name} writes no assignment`);
+    assert.doesNotMatch(functions.get(name)!.body, /notice_send\(/, `${name} tells nobody`);
+  }
+  assert.deepEqual(
+    restore.filter((name) => callable.has(name)),
+    ["family_restore_window"],
+  );
+});

@@ -39,6 +39,7 @@ const PARENT_CODES = [
 
 const ADMIN_CODES = [
   "RESTORE_CONFLICT",
+  "RESTORE_WINDOW_PASSED",
   "VERSION_CONFLICT",
   "ASSIGNMENT_CAPACITY_FULL",
   "DUTY_CLOSED",
@@ -117,6 +118,27 @@ describe("the conflict messages of the admin screens (BR32.8)", () => {
     for (const code of ["SOMETHING_NEW", "constructor", "hasOwnProperty"]) {
       expect(mapApplicationResult(conflict(code)).message).toBe(ADMIN_FALLBACK);
     }
+  });
+});
+
+describe("the QA-36 refusals (QA-36-01, QA-36-07)", () => {
+  it("tells the super admin that the 30-day restore window has passed", () => {
+    expect(mapApplicationResult(conflict("RESTORE_WINDOW_PASSED"))).toMatchObject({
+      state: "conflict",
+      code: "RESTORE_WINDOW_PASSED",
+      message: "A 30 napos visszaállítási idő lejárt, a család nem állítható vissza.",
+    });
+  });
+
+  it("keeps the existing sign-up refusals for a duty that closed or changed meanwhile", () => {
+    expect(mapParentResult(conflict("DUTY_CLOSED"), "")).toMatchObject({
+      state: "conflict",
+      message: "Erre a feladatra már nem lehet jelentkezni, mert lezárták vagy elkezdődött.",
+    });
+    expect(mapParentResult(invalidated("DUTY_VERSION_STALE"), "")).toMatchObject({
+      state: "invalidated",
+      message: "Az adatok időközben megváltoztak. Frissítse az oldalt.",
+    });
   });
 });
 

@@ -128,7 +128,7 @@ it("renders permitted ineligible duty with real projections", async () => {
     input: ReturnType<typeof props>,
   ) => ReactNode | Promise<ReactNode>;
   const output = html(await page(props("duty-ineligible")));
-  expect(output.toLocaleLowerCase("hu")).toContain("jogosult");
+  expect(output).toContain("A családod most nem jelentkezhet erre a feladatra.");
   expect(output).not.toContain("protectedReason");
 });
 it("withholds ineligible duty content without session", async () => {

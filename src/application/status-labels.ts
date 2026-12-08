@@ -10,7 +10,7 @@
  * - import runs and outcomes: selected, validated, preview, conflicts, confirmed, committed,
  *   rolled-back, interrupted, recovered
  * - tasks closed for new sign-ups by an admin: closed
- * - duty states: available, full, ineligible, assigned, swap-pending, cancellation-pending
+ * - duty states: available, full, closed, ineligible, assigned, swap-pending, cancellation-pending
  *
  * Only the displayed words are translated; the raw values in page addresses, filters and form
  * payloads stay unchanged.
@@ -60,6 +60,8 @@ export const STATUS_LABELS = Object.freeze({
 export const DUTY_STATE_LABELS = Object.freeze({
   available: "Jelentkezésre nyitott",
   full: "Betelt",
+  // QA-36-01: not full, but the database would refuse a sign-up (started, closed, cancelled event, rota duty).
+  closed: "Jelentkezés lezárva",
   ineligible: "Nem jogosult",
   assigned: "Vállalt feladat",
   "swap-pending": "Cserekérelem folyamatban",
@@ -193,6 +195,7 @@ const STATUS_ICONS = {
 const DUTY_STATE_ICONS = {
   available: "dot",
   full: "square",
+  closed: "block",
   ineligible: "block",
   assigned: "check",
   "swap-pending": "clock",

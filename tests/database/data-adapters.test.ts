@@ -1367,6 +1367,21 @@ for (const schema of DIRECTORY_SCHEMAS) {
           "conflict",
           "RESTORE_CONFLICT",
         );
+        // QA-36-07: an invented family archived 31 days ago is past the restore window.
+        const longGone = uuid(98701);
+        await db.query(
+          `insert into families (id, organization_id, display_name, status, archived_at)
+           values ($1, $2, 'Kitalált régi család', 'archived', now() - interval '31 days')`,
+          [longGone, ORGANIZATION],
+        );
+        check(
+          await admin("super", "records.restore", {
+            id: longGone,
+            expectedVersion: await version("families", longGone),
+          }),
+          "conflict",
+          "RESTORE_WINDOW_PASSED",
+        );
 
         // Parent sign-up
         const f1 = await asParent("parent");

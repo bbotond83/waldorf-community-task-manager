@@ -1,6 +1,6 @@
 import type { ApplicationResult } from "../../../src/application/index.ts";
 import { rotaRefusalMessage } from "../../../src/application/rota-format.ts";
-import { DIRECTORY_REFUSAL_MESSAGES } from "../../../src/data/copy.ts";
+import { DIRECTORY_REFUSAL_MESSAGES, RESTORE_WINDOW_TEXTS } from "../../../src/data/copy.ts";
 import type { AdminActionState } from "../actions.ts";
 
 export function mapApplicationResult<T>(
@@ -95,6 +95,7 @@ function translateFieldErrors(
 /** One Hungarian message for each business conflict an admin screen can meet (BR32.8). */
 export const ADMIN_CONFLICT_MESSAGES: Readonly<Record<string, string>> = Object.freeze({
   RESTORE_CONFLICT: "Az elem nem állítható vissza, mert ütköző aktív elem létezik.",
+  RESTORE_WINDOW_PASSED: RESTORE_WINDOW_TEXTS.refused,
   VERSION_CONFLICT: "Az adatok időközben megváltoztak. Töltse újra az oldalt.",
   ASSIGNMENT_CAPACITY_FULL: "A feladat vagy esemény elérte a kapacitását.",
   DUTY_CLOSED: "A feladat le van zárva, vagy már elkezdődött.",

@@ -14,6 +14,7 @@ import { resolveParentFacade } from "../../_lib/facade.ts";
 import { resolveParentSession, type ParentSession } from "../../_lib/session.ts";
 import { signUpAction, updateContributionAction } from "../../actions.ts";
 import { formatBudapestDate } from "../page.tsx";
+import { signupBlockText } from "../../../../src/data/copy.ts";
 
 export default async function DutyDetailPage({
   params,
@@ -85,10 +86,8 @@ export default async function DutyDetailPage({
                 A feladat betelt; jelentkezés nem indítható.
               </p>
             )}
-            {duty.state === "ineligible" && (
-              <p className="parent-notice" data-testid="duty-ineligible-state">
-                A család ehhez a feladathoz most nem jogosult.
-              </p>
+            {(duty.state === "closed" || duty.state === "ineligible") && (
+              <SignupBlocked state={duty.state} reason={duty.signupBlock} />
             )}
             {duty.assignmentId && !pendingRequests(duty).any && (
               <nav aria-label="Feladatműveletek" className="parent-page-actions">
@@ -170,6 +169,36 @@ async function openedFromNotification(
     );
   }
   return notification;
+}
+
+/**
+ * QA-36-01 (FR1.2, FR1.4): a duty the family cannot sign up for keeps the sign-up button in view, but disabled and with
+ * the reason beside it, so a parent sees why. The button is `aria-disabled` rather than `disabled` so a screen reader
+ * still reaches it and reads the reason; it is a plain button outside any form, so it can send nothing.
+ */
+function SignupBlocked({
+  state,
+  reason,
+}: Readonly<{ state: "closed" | "ineligible"; reason: string | undefined }>) {
+  return (
+    <div className="parent-form parent-signup-blocked" data-testid="signup-blocked">
+      <button
+        type="button"
+        aria-disabled="true"
+        aria-describedby="signup-block-reason"
+        data-testid="signup-blocked-button"
+      >
+        Jelentkezem
+      </button>
+      <p
+        id="signup-block-reason"
+        className="parent-notice"
+        data-testid={state === "ineligible" ? "duty-ineligible-state" : "duty-closed-state"}
+      >
+        {signupBlockText(reason ?? (state === "ineligible" ? "ineligible" : undefined))}
+      </p>
+    </div>
+  );
 }
 
 function MutationContext({
