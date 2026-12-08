@@ -24,6 +24,8 @@ Module responsibilities and dependencies are in `component-inventory.md`.
 - app/szulo/ is the parent area, app/admin/ the coordinator and super admin area, app/teacher/ the teacher area.
 - Folders starting with `_` hold shared feature screens and actions (`_events`, `_checklists`, `_library`, `_todo`, `_recurring`, `_animal`, `_info`, `_identity`).
 - Sign-in related pages: bejelentkezes, jelszo-visszaallitas, meghivas, email-megerosites.
+- Screens on the QA defect paths: app/szulo/feladatok/ (duty list, `[id]` detail, `[id]/lemondas` cancellation, `[id]/csere` swap); app/admin/jovahagyasok/ (approvals list and `[id]` detail); app/admin/archivum/ (archive list and `[id]` detail with restore); app/admin/adatvedelem/page.tsx (data lifecycle and pending erasures). Parent server actions are in app/szulo/actions.ts; admin ones in app/admin/actions.ts and app/admin/advanced-actions.ts.
+- Admin forms use `AdminMutationForm` (app/admin/_components/), which shows the action's result inside the form itself; parent forms use `ParentMutationForm`.
 
 ## File Classification and Patterns
 
@@ -40,14 +42,28 @@ Functions are redefined across migration files. Search all files for the functio
 
 | Function | Latest definition |
 |---|---|
-| removal steps, `parent_remove`, `lifecycle_run_core` | M073 |
+| removal steps, `parent_remove` | M073 |
 | `migration_load_family`, `migration_load_todo`, `migration_load_book` | M074 |
 | `swap_request`, `weekend_pick_step` | M075 |
 | `weekend_pick_assign` | M078 |
 | `grant_change` | M051 |
 | `todo_task_save` | M072 |
+| `duty_list` | M048 |
+| `duty_sign_up` | M053 |
+| `coordination_duty_view`, `duty_sign_up_core`, `assignment_assign_core` | M047 |
+| `duty_rota_managed` | M068 |
+| `family_archive_core`, `platform_idempotency_check` | M079 |
+| `duty_get` | M056 |
+| `cancellation_list`, `dutychanges_notify` | M059 |
+| `cancellation_decide` | M062 |
+| `cancellation_request` | M075 |
+| `notification_notify_family`, `notification_after_place_added`, `notification_after_place_removed` | M038 |
+| `notice_send`, `notice_send_core` | M050 |
+| `lifecycle_blockers` | M032 |
+| `family_restore` | M073 (M083 adds a comment only) |
+| `lifecycle_list`, `lifecycle_run`, `lifecycle_run_core`, `assignment_assign` | M084 |
 
-The newest migration is M078. A new fix starts after it.
+The newest migration is M084 (`20261084_removal_outcome_and_leaks.sql`). A new fix starts after it.
 
 ## Large Files
 

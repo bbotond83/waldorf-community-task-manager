@@ -37,3 +37,5 @@
 | eslint, prettier, jsdom, @testing-library/*, @types/react, @types/react-dom | `latest` (fixed by the lockfile) |
 
 How these are used as quality gates is in `code-quality-assessment.md`.
+
+The focused scan for intent `qa-defect-fixes` found no stack change; versions above were not re-read.

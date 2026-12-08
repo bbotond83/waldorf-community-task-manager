@@ -2,7 +2,7 @@
 
 ## Coverage Note
 
-"Deep" means every file named for the component was read and understood. All other components were skimmed. Dependencies marked as seen come from an import search or the files read.
+"Deep" means every file named for the component was read and understood. All other components were skimmed. "Deep" on a component from the data-safety-hardening run means deep at commit 1e04093 only; that coverage was not re-verified by the qa-defect-fixes run, which is why `reverse-engineering-timestamp.md` lists only this run's components as analyzed. The qa-defect-fixes revision read M073 in full again at commit 8fffe35, so Removal Database Transaction is analyzed again. Dependencies marked as seen come from an import search or the files read.
 
 ## Application Components
 
@@ -27,13 +27,25 @@ src/runtime/ outside the next component: configuration, database client, composi
 ### Production Access Resolution
 src/data/session.ts and src/runtime/production/access.ts. Reads the caller's grants and parent link and decides which area opens. Used by app/admin/_lib/session.ts. Deep.
 
+### Duty Sign-up and Detail
+app/szulo/feladatok/ (list, detail, cancellation and swap pages), app/szulo/actions.ts and src/data/parent-port.ts, over `duty_list`, `duty_get`, `coordination_duty_view` and `duty_sign_up`. Shows a family its duties and offers sign-up, swap and cancellation. Deep for the screens, actions and port, and for M047 (view and core) and M053 (wrapper with rota and standing refusals); `duty_list` (M048) and `duty_get` (M056) were read in sections. Findings QA-36-01 and QA-36-02 in `code-quality-assessment.md`.
+
+### Cancellation Requests and Approvals
+app/admin/jovahagyasok/ (list and detail), with src/data/admin-tasks.ts `listApprovals` and `decideApproval` and the database functions `cancellation_request`, `cancellation_list` and `cancellation_decide`. The parent side is in Duty Sign-up and Detail. Deep for the screens and for M059, M062 and M075, which hold the latest definitions of the three functions; the adapter was read in sections. Findings QA-36-03 and QA-36-04.
+
+### Notice Producers
+supabase/migrations/20261038_notifications_hooks.sql (U4 hooks: `notification_notify_family`, `notification_after_place_added`, `notification_after_place_removed` and the wrappers that call them) and `notice_send`/`notice_send_core` (M050), which also queue e-mail rows. M038 and M050 deep; the callers in M053 and M059 deep; `assignment_assign` (M084) read in sections. `sign_up_confirmed` and `place_removed` are already registered notice kinds. Finding QA-36-05.
+
+### Archive Restore and Data Lifecycle Screens
+app/admin/archivum/ (archive list and detail with restore), app/admin/adatvedelem/ (data lifecycle run and pending erasures) and app/admin/_components/AdminMutationForm.tsx, over `family_restore`, `lifecycle_blockers`, `lifecycle_list` and `lifecycle_run`. The run action is in app/admin/advanced-actions.ts (read in part). Deep for the screens and form, M032 (`lifecycle_blockers`) and M073 (`family_restore`); the M084 lifecycle functions and the adapters read in sections. Findings QA-36-06 and QA-36-07. The database side of removal is the Removal Database Transaction component below.
+
 ## Database Components
 
 ### Database Domain Functions
 supabase/migrations/ apart from the two components below. Tables, row-level security, commands and reads for every business area. Skimmed; some sections were read for specific findings.
 
 ### Removal Database Transaction
-M073. Family standing lock, per-domain removal steps, parent and family removal, restore, lifecycle list and run. Calls steps owned by other areas. Deep. Its screens (app/admin/) and facade were only partly read or not read.
+M073. Family standing lock, per-domain removal steps, parent and family removal, restore, lifecycle list and run. Calls steps owned by other areas. Deep (read in full again by the qa-defect-fixes revision). Later definitions in M079 and M084 replace `family_archive_core`, `platform_idempotency_check` and the lifecycle functions; those were read in sections. Its screens (app/admin/) and facade were only partly read or not read.
 
 ### Spreadsheet Load Database Interface
 M074, scripts/spreadsheet-load/loader.ts and source-keys.ts. Service-only load functions, source keys and the database call layer. Deep.

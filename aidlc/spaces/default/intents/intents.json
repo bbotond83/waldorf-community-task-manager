@@ -192,5 +192,13 @@
     "scope": "classic",
     "status": "complete",
     "request": "1e4a62bf"
+  },
+  {
+    "uuid": "01a2513e-2048-73e3-b7c1-721725cf9926",
+    "slug": "qa-defect-fixes",
+    "dirName": "261207-qa-defect-fixes",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "cb6c32cb"
   }
 ]

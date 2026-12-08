@@ -1,0 +1,39 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** not stated in the dispatch brief (no `Date for this review:` line was given)
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Minor | aidlc/spaces/default/intents/261207-qa-defect-fixes/construction/code-generation/code-summary.md > Tests run (PR 39 column) and code-generation-plan.md > Step 16 | The code now on PR 39 (`070350e`, after the rebase onto `acb5b0f`) has not passed a full check yet. `npm run verify:local` passed only before the rebase. The GitHub `Validate` jobs (checks, database-shuffled and the three browsers) were still pending when this review ran. Migration 20261085 was never applied to a fresh database, but Step 16 is ticked as done although that step includes "`npm run db:migrate` on a fresh local stack". The "Not run" section does say all of this, so nothing is hidden, but the plan checkbox claims more than was done. | Do not merge PR 39 until `Validate` is green on `070350e`, because that run is the first one that builds the database from scratch with 20261085. Either untick the fresh-stack part of Step 16 or note in the plan that CI does it instead. | New |
+| R-02 | Minor | aidlc/spaces/default/intents/261207-qa-defect-fixes/construction/code-generation/code-summary.md > Not run (independent QA harness) | Success for this work means the original failing QA cases pass on a fix build. The summary already lists a known break: `tests/independent/browser/pilots-lifecycle.spec.ts` looks for `admin-lifecycle-run-<id>-state-success`, but the QA-36-06 result now appears under `admin-lifecycle-result-message`. Until that is fixed, the QA-36-06 case in the harness will fail even though the fix works. | In Build and Test, decide whether to change the harness selector or keep the old test id. Then run the harness for QA-36-01 to QA-36-07 against the pinned fix build and record the result. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261207-qa-defect-fixes/construction/code-generation/code-summary.md > Not run (NFR2) | NFR2 requires each regression test to fail on `64fc685` and pass on the fix. The fail-on-old-build half was never run. It is only argued from what the tests check. | In Build and Test, run the new regression tests (or the matching independent QA cases) against `64fc685` and record that they fail. | New |
+| R-04 | Minor | tests/database/qa36-duty-notices.test.ts > "allowed" cases for FR5.1 to FR5.3 | The FR5 acceptance says each active parent gets one e-mail "when the normal delivery run executes". The tests only count `email_deliveries` rows with status `queued`. The new kind `assigned_by_admin` is never taken through the delivery run, which renders the e-mail from `notice_kinds` and `notice_facts_task`. The delivery code treats all kinds the same way, so the risk is low, but the end-to-end e-mail for the new kind has not been seen. | Add one case that runs the existing delivery run (or the mail-catcher path in `notices-mail-catcher.test.ts`) for a sign-up, an admin assignment and an admin removal, and checks one sent e-mail per active parent with the right wording. | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261207-qa-defect-fixes/construction/code-generation/code-summary.md > Decisions and deviations, item 2 | FR4.4's acceptance expects a started, still-open request to show as "expired" on the list or the detail. PR 38 keeps such requests off the list, as before. The no-urgent-label part holds, but "shows as expired" on the list does not. This is listed as a deviation, but the owner has not been asked to accept it. | Ask the owner at the gate to accept the deviation, or record a follow-up item. | New |
+
+### Verification performed
+
+- Migration `supabase/migrations/20261085_qa36_signup_notices_restore.sql` was read line by line and compared with the versions it replaces (20261028/20261047 `coordination_duty_view`, 20261038 hooks, 20261032 `lifecycle_blockers`, 20261073 `family_restore`) and with `duty_sign_up_core` (20261047), `duty_sign_up`/`assignment_assign` (20261053), `assignment_remove` (20261048), `duty_rota_managed` (20261068) and `notice_send_core` (20261050).
+- **FR1:** The order of block reasons (event cancelled, started, closed, rota duty, ineligible) matches FR1.2. Each reason matches a refusal the server actually makes: `DUTY_CLOSED` for status or start time, `DUTY_ROTA_MANAGED` from `origin_kind`, with `animal_slot` allowed for families, and `duty_standing_check_task` for eligibility. A full duty or the family's own place keeps its earlier state (FR1.4). The disabled button is `type="button"` and sits outside any form, so it cannot send a sign-up.
+- **FR5:** The hooks are called only from the wrappers, and only for a success that is not a replay. The only caller of the removal hook is `assignment_remove` (admin), so other ways a place is removed send no new e-mails. `notice_kinds` is a foreign key target of `notifications.kind` and `email_deliveries.kind`, so the new kind is valid. `notice_send_core` keeps only parents whose parent record and account are both active. Reminder planning (`reminder_plan`) is the same as before. The notice key (kind + place + version) avoids repeats and still gives a second notice after a sign-up, cancel and sign-up again, because a new sign-up inserts a new assignment row.
+- **FR7:** `family_in_restore_window` uses exactly the earlier grace-period expression (`archived_at > now() - interval '30 days'`). `lifecycle_blockers` and `family_restore` now share it. The restore checks the window after it locks the family row (`for update`), with `RESTORE_WINDOW_PASSED` raised through `platform_abort`/`U3R00` and recorded as a conflict in `results.ts`. `family_restore_window` checks the session, requires super scope, stays within the caller's community and reveals only a true/false value.
+- **Rights:** Every replaced or new function starts with `revoke all` from public, anon, authenticated and service_role. Only `family_restore` and `family_restore_window` are granted to authenticated, which matches the earlier grants (20261032 kept `lifecycle_blockers` ungranted, and no app code calls the internal functions). `identity-catalogue.test.ts` lists the two new functions.
+- `traceability.json`: all 46 file references resolve.
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| `node --experimental-strip-types --test src/data/copy.test.ts src/data/parent-port.test.ts src/data/admin-port.test.ts src/data/results.test.ts src/data/notification-use-cases.test.ts` (at `070350e`) | PASS: 116 passed, 0 failed | The adapter, copy and result mappings changed in PR 39 behave as claimed. |
+| `gh pr checks 39` (head `070350e`) | CodeQL and Analyze pass; Validate parts (checks, database-shuffled, browser chromium/firefox/mobile-chrome) pending | The full suite has not passed on the final code yet. See the first finding. |
+| Path check of `traceability.json` | PASS: 46/46 paths exist | No broken references. |
+| Database tests and `npm run verify:local` | Not run by the reviewer | The brief excluded them because they can touch the main local database. The database behaviour was checked by reading the code. |
+
+### Summary
+
+The migration does what FR1, FR5 and FR7 ask. Rights follow the revoke-then-grant pattern, refusals go through `U3R00`, and the restore checks the shared 30-day window after locking the family row. I found no defects in the code. What remains is missing verification, and the summary discloses all of it: CI has not passed on the rebased code, the migration has not been applied to a fresh database, the tests have not been shown to fail on `64fc685`, and the independent QA harness has a known selector mismatch. Build and Test must close these gaps before PR 39 merges.
