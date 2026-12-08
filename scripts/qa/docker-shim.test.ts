@@ -23,6 +23,37 @@ it("adds explicit loopback binding to QA container creation, including when a ne
   ]);
   assert.equal(args[4], "55322:5432");
 });
+const oneOff = [
+  "run",
+  "--rm",
+  "--network",
+  "waldorf-independent-qa",
+  "-e",
+  "GOTRUE_DB_DATABASE_URL",
+  "--label",
+  "com.supabase.cli.project=waldorf-independent-qa",
+  "public.ecr.aws/supabase/gotrue:v2.197.0",
+  "gotrue",
+  "migrate",
+];
+it("allows the CLI's unnamed one-off setup task on the QA network when it publishes no port", () => {
+  assert.deepEqual(loopbackDockerArguments(oneOff), oneOff);
+});
+it("refuses a one-off task that publishes a port, leaves the QA network or project, or is not a Supabase image", () => {
+  const variants = [
+    [...oneOff.slice(0, 2), "-p", "55322:5432", ...oneOff.slice(2)],
+    [...oneOff.slice(0, 2), "--publish-all", ...oneOff.slice(2)],
+    oneOff.map((arg) => (arg === "waldorf-independent-qa" ? "bridge" : arg)),
+    oneOff.map((arg) =>
+      arg === "com.supabase.cli.project=waldorf-independent-qa"
+        ? "com.supabase.cli.project=waldorf-community-task-manager"
+        : arg,
+    ),
+    oneOff.map((arg) => (arg.startsWith("public.ecr.aws/supabase/") ? "alpine" : arg)),
+    oneOff.filter((arg) => arg !== "--rm"),
+  ];
+  for (const args of variants) assert.throws(() => loopbackDockerArguments(args));
+});
 it("refuses creating a developer container and publishing a developer or arbitrary port", () => {
   assert.throws(() =>
     loopbackDockerArguments([

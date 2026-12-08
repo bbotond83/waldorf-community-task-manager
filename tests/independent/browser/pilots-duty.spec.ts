@@ -324,6 +324,9 @@ test("IQA-02-06 optional reason permits submitting an empty input", async ({ bro
       .getByTestId("cancellation-reason-input")
       .evaluate((el) => (el as HTMLTextAreaElement).required);
     await a.page.getByTestId("cancellation-request-form-submit-button").click();
+    // Wait for the server's answer before reading the database: the count is otherwise read
+    // while the request is still being stored.
+    await expect(a.page.getByTestId("cancellation-request-form-state-success")).toBeVisible();
     const n = (
       await one(db, "select count(*)::int as n from change_requests where source_task_id=$1", [
         t.id,
