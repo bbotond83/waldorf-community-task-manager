@@ -8,6 +8,7 @@ export function loopbackDockerArguments(input) {
   if (!["create", "run"].includes(args[0])) return args;
   const nameIndex = args.indexOf("--name");
   const name = nameIndex >= 0 ? args[nameIndex + 1] : undefined;
+  if (isQaOneOffTask(args, name)) return args;
   if (!/^supabase_(db|auth|rest|kong|inbucket|mailpit)_waldorf-independent-qa$/.test(name ?? "")) {
     throw new Error("QA_DOCKER_CREATE_REFUSED: only dedicated QA service containers are allowed");
   }
@@ -21,6 +22,27 @@ export function loopbackDockerArguments(input) {
     index++;
   }
   return args;
+}
+
+/** A fresh QA database also needs the CLI's one-off setup task (`gotrue migrate`), started with
+ * `docker run --rm` and no name. It is allowed only on the QA network, labelled for the QA
+ * project, from a Supabase image, and without publishing any port, so nothing new is reachable. */
+function isQaOneOffTask(args, name) {
+  if (args[0] !== "run" || name !== undefined || !args.includes("--rm")) return false;
+  const value = (flag) => {
+    const index = args.indexOf(flag);
+    return index >= 0 ? args[index + 1] : undefined;
+  };
+  const publishes = args.some(
+    (arg) =>
+      ["-p", "--publish", "-P", "--publish-all"].includes(arg) || arg.startsWith("--publish="),
+  );
+  const labelled = args.some(
+    (arg, index) =>
+      arg === "--label" && args[index + 1] === "com.supabase.cli.project=waldorf-independent-qa",
+  );
+  const supabaseImage = args.some((arg) => arg.startsWith("public.ecr.aws/supabase/"));
+  return !publishes && value("--network") === "waldorf-independent-qa" && labelled && supabaseImage;
 }
 
 export function main(args) {

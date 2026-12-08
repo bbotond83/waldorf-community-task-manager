@@ -186,10 +186,14 @@ async function finalise(page: Page, family: string) {
   await submit(page, `admin-lifecycle-run-${family}-submit-button`);
   // The candidate is invalidated as soon as the mutation commits. Verify the committed state
   // separately so missing feedback does not prevent the workbook regression from running.
-  const successVisible = await page
-    .getByTestId(`admin-lifecycle-run-${family}-state-success`)
-    .isVisible();
-  expect.soft(successVisible, "finalisation shows an explicit outcome to the operator").toBe(true);
+  // QA-36-06: the outcome is shown in the page-level result region, because the family's own form
+  // disappears with the candidate.
+  await expect
+    .soft(
+      page.getByTestId("admin-lifecycle-result-message"),
+      "finalisation shows an explicit outcome to the operator",
+    )
+    .toBeVisible();
 }
 
 test("IQA-03-01 removes future manual place and blocks the old account", async ({ browser }) => {
