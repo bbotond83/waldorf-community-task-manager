@@ -426,8 +426,14 @@ test("IQA-02-08 sign-up and rejection mail in the isolated catcher", async ({ br
       pathToFileURL(join(APP, "scripts/timed-run.ts")).href
     )) as typeof import("../../../scripts/timed-run.ts");
     const logs: string[] = [];
-    // One pass sends at most 50 emails, oldest first, so older queue entries can sit ahead of
-    // this test's own two. Keep delivering (bounded) until both are sent.
+    // One pass sends at most 50 emails, oldest first, and earlier tests of the same run leave
+    // hundreds waiting. Cancel those (they belong to finished tests) so this test's own two are
+    // first in line, then keep delivering (bounded) until both are sent.
+    await db.query(
+      "update email_deliveries set status='cancelled', finished_at=now() " +
+        "where status in ('queued','retry_wait') and target_id not in ($1,$2)",
+      [t.id, r.id],
+    );
     const delivery = await deliverUntilSent({
       deliverPass: () =>
         timed.main(["--mode", "deliver", "--schema", "worker_1"], {
