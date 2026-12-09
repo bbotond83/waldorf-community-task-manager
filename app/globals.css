@@ -686,6 +686,32 @@ nav a:hover {
   align-items: center;
   min-height: 44px;
 }
+.teacher-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.teacher-pagination span,
+.teacher-pagination a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  padding-inline: 1rem;
+  font-weight: 600;
+}
+.teacher-pagination span {
+  color: var(--color-muted);
+}
+.teacher-pagination a {
+  color: var(--color-primary-dark);
+}
+.teacher-pagination span[aria-current="page"] {
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+}
 .admin-form fieldset {
   display: grid;
   gap: 0.5rem;

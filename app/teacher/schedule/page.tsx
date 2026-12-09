@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { ScheduleCollection } from "./_components/ScheduleCollection.tsx";
 import { ScheduleFilter } from "./_components/ScheduleFilter.tsx";
+import { SchedulePager } from "./_components/SchedulePager.tsx";
+import { paginateSchedule, parseSchedulePage } from "../_lib/paging.ts";
 import { TeacherStatePanel } from "../_components/TeacherStatePanel.tsx";
 import {
   parseTeacherFilters,
@@ -24,10 +26,13 @@ export default async function TeacherSchedulePage({
   ]);
   if (!facade || !workingGroups) return null;
   const { applicationSession, scope } = session.data;
+  const params = await searchParams;
   const filters = parseTeacherFilters(
-    await searchParams,
+    params,
     await teacherGroupOptions(workingGroups, applicationSession, scope),
   );
+  const requestedPage = parseSchedulePage(params.page);
+  const filterQuery = teacherFilterQuery(filters);
   const result = await readTeacherSchedule(facade, applicationSession, scope, filters);
 
   return (
@@ -44,10 +49,24 @@ export default async function TeacherSchedulePage({
         result.state === "validation") && <ScheduleFilter filters={filters} />}
       <TeacherStatePanel
         result={result}
-        retryHref={teacherScheduleHref(teacherFilterQuery(filters))}
+        retryHref={teacherScheduleHref(filterQuery)}
         testId="teacher-schedule"
       >
-        {(model) => <ScheduleCollection entries={model.entries} filters={filters} />}
+        {(model) => {
+          // One page at a time keeps the page, and its accessibility scan, small however long the list is.
+          const shown = paginateSchedule(model.entries, requestedPage);
+          return (
+            <>
+              <ScheduleCollection entries={shown.items} filters={filters} />
+              <SchedulePager
+                page={shown.page}
+                pageCount={shown.pageCount}
+                total={shown.total}
+                filterQuery={filterQuery}
+              />
+            </>
+          );
+        }}
       </TeacherStatePanel>
     </section>
   );
