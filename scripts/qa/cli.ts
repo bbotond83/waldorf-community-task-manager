@@ -17,7 +17,9 @@ import {
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createServer } from "node:net";
+import pg from "pg";
 import { parseEnvFile } from "../db/common.ts";
+import { retireQueuedMail } from "./retire-queued-mail.ts";
 import {
   assessSmoke,
   fileHash,
@@ -303,6 +305,26 @@ async function startApp(): Promise<void> {
   throw new Error("QA_APP_START_TIMEOUT: see .qa/runtime/app-server.log");
 }
 
+async function resetMailQueue(values: Record<string, string>): Promise<void> {
+  const client = new pg.Client({
+    connectionString: values.DATABASE_URL,
+    application_name: "waldorf-independent-qa-reset",
+  });
+  await client.connect();
+  try {
+    const retired = await retireQueuedMail(client);
+    console.log(`[qa] Cancelled waiting test emails: ${JSON.stringify(retired)}`);
+  } finally {
+    await client.end();
+  }
+}
+
+async function reset(): Promise<void> {
+  state();
+  assertRunningStack();
+  await resetMailQueue(qaEnvironment());
+}
+
 async function prepare(): Promise<void> {
   safeRuntime();
   verifyVendoredSkills(ROOT);
@@ -441,6 +463,7 @@ async function prepare(): Promise<void> {
       { cwd: APP, env, log: `migrate-${schema}.log` },
     );
   }
+  await resetMailQueue(values);
   run(
     process.execPath,
     ["--experimental-strip-types", "scripts/db/seed.ts", "--schema", CONFIG.schema],
@@ -593,15 +616,16 @@ function stop(): void {
 
 export async function main(argv: string[]): Promise<void> {
   const [command] = argv;
-  if (argv.length !== 1)
-    throw new Error("Usage: npm run qa:<prepare|status|start|stop|context|evidence>");
+  const usage = "Usage: npm run qa:<prepare|status|start|stop|context|evidence|reset>";
+  if (argv.length !== 1) throw new Error(usage);
   if (command === "prepare") await prepare();
+  else if (command === "reset") await reset();
   else if (command === "status") await status();
   else if (command === "start") await startApp();
   else if (command === "stop") stop();
   else if (command === "context") context();
   else if (command === "evidence") await evidence();
-  else throw new Error("Usage: npm run qa:<prepare|status|start|stop|context|evidence>");
+  else throw new Error(usage);
 }
 
 if (import.meta.main) {

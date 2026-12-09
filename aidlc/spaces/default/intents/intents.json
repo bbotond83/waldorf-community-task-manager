@@ -200,5 +200,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "cb6c32cb"
+  },
+  {
+    "uuid": "01a259a9-5dcd-7e14-8a35-d91323993ee7",
+    "slug": "qa-retest-findings",
+    "dirName": "261209-qa-retest-findings",
+    "scope": "bugfix",
+    "status": "complete",
+    "request": "aa83e328"
   }
 ]

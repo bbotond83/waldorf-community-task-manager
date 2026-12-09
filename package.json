@@ -65,6 +65,7 @@
     "qa:prepare": "node --experimental-strip-types scripts/qa/cli.ts prepare",
     "qa:status": "node --experimental-strip-types scripts/qa/cli.ts status",
     "qa:start": "node --experimental-strip-types scripts/qa/cli.ts start",
+    "qa:reset": "node --experimental-strip-types scripts/qa/cli.ts reset",
     "qa:stop": "node --experimental-strip-types scripts/qa/cli.ts stop",
     "qa:test": "node --experimental-strip-types --test \"scripts/qa/*.test.ts\"",
     "qa:smoke": "node --experimental-strip-types scripts/qa/run-browser.ts --smoke",

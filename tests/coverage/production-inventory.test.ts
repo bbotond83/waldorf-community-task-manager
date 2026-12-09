@@ -163,7 +163,9 @@ describe("honest executable denominator", () => {
     // Independent QA adds six executable tooling files under scripts/qa: 422 + 6.
     // The QA-36 screen fixes add the approval urgency rule (src/application/approval-urgency.ts), the urgent mark and
     // the page-level result line of the data protection page (app/admin/_components: 2): 428 + 3.
-    expect(inventory.length).toBe(431);
+    // The QA retest fixes add the bounded mail-delivery wait and the queued-mail retirement (scripts/qa: 2) and the
+    // schedule paging rule and pager (app/teacher/_lib/paging.ts, SchedulePager.tsx): 431 + 4.
+    expect(inventory.length).toBe(435);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "scripts/qa/cli.ts",

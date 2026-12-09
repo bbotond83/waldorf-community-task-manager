@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { APP, assertRunningStack, qaEnvironment } from "../../../scripts/qa/cli.ts";
+import { deliverUntilSent } from "../../../scripts/qa/deliver-until.ts";
 import { actor, messages, pilotDb, session, submit } from "../support/pilot-target.ts";
 import {
   decideCancellation,
@@ -425,12 +426,39 @@ test("IQA-02-08 sign-up and rejection mail in the isolated catcher", async ({ br
       pathToFileURL(join(APP, "scripts/timed-run.ts")).href
     )) as typeof import("../../../scripts/timed-run.ts");
     const logs: string[] = [];
-    const code = await timed.main(["--mode", "deliver", "--schema", "worker_1"], {
-      ...timed.defaultTimedRunDeps(),
-      environment: values,
-      readFile: () => undefined,
-      log: (line) => logs.push(line),
+    // One pass sends at most 50 emails, oldest first, and earlier tests of the same run leave
+    // hundreds waiting. Cancel those (they belong to finished tests) so this test's own two are
+    // first in line, then keep delivering (bounded) until both are sent.
+    await db.query(
+      "update email_deliveries set status='cancelled', finished_at=now() " +
+        "where status in ('queued','retry_wait') and target_id not in ($1,$2)",
+      [t.id, r.id],
+    );
+    const delivery = await deliverUntilSent({
+      deliverPass: () =>
+        timed.main(["--mode", "deliver", "--schema", "worker_1"], {
+          ...timed.defaultTimedRunDeps(),
+          environment: values,
+          readFile: () => undefined,
+          log: (line) => logs.push(line),
+        }),
+      progress: async () => {
+        const own = await one(
+          db,
+          "select count(*) filter (where status <> 'sent')::int as unsent from email_deliveries " +
+            "where parent_id=$1 and target_id in ($2,$3)",
+          [m.id, t.id, r.id],
+        );
+        const others = await one(
+          db,
+          "select count(*)::int as ahead from email_deliveries " +
+            "where status in ('queued','retry_wait') and target_id not in ($1,$2)",
+          [t.id, r.id],
+        );
+        return { unsent: Number(own.unsent), ahead: Number(others.ahead) };
+      },
     });
+    const code = delivery.code;
     const data = await db.query(
       "select kind,status from email_deliveries where parent_id=$1 " +
         "and target_id in ($2,$3) order by kind",
@@ -447,6 +475,10 @@ test("IQA-02-08 sign-up and rejection mail in the isolated catcher", async ({ br
       ),
     });
     expect(code).toBe(0);
+    expect(
+      delivery.unsent,
+      `own emails unsent after ${delivery.passes} passes; ${delivery.ahead} older emails still waiting`,
+    ).toBe(0);
     expect(data.rows).toHaveLength(2);
     expect(data.rows.every((row) => row.status === "sent")).toBe(true);
     expect(inbox).toHaveLength(2);
