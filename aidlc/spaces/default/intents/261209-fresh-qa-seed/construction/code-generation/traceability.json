@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1", "FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR2", "FR2.1", "FR3", "FR3.1", "FR3.2", "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"],
+  "coverage": [
+    { "id": "FR1", "status": "OK", "target": "scripts/qa/seed-plan.ts" },
+    { "id": "FR1.1", "status": "OK", "target": "scripts/qa/seed-plan.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "scripts/qa/seed-plan.test.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "scripts/qa/seed-check.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "scripts/qa/seed-check.test.ts" },
+    { "id": "FR2", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "FR2.1", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "FR3", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "FR3.1", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "FR3.2", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "NFR1", "status": "OK", "target": "aidlc/spaces/default/intents/261209-fresh-qa-seed/construction/code-generation/code-summary.md" },
+    { "id": "NFR2", "status": "OK", "target": "scripts/qa/seed-plan.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "scripts/qa/seed-check.test.ts" },
+    { "id": "NFR4", "status": "OK", "target": "scripts/qa/cli.ts" },
+    { "id": "NFR5", "status": "OK", "target": "scripts/qa/seed-check.test.ts" }
+  ]
+}

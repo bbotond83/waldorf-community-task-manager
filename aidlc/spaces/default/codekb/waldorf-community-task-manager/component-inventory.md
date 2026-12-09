@@ -2,67 +2,52 @@
 
 ## Coverage Note
 
-"Deep" means every file named for the component was read and understood. All other components were skimmed. "Deep" on a component from the data-safety-hardening run means deep at commit 1e04093 only; that coverage was not re-verified by the qa-defect-fixes run, which is why `reverse-engineering-timestamp.md` lists only this run's components as analyzed. The qa-defect-fixes revision read M073 in full again at commit 8fffe35, so Removal Database Transaction is analyzed again. Dependencies marked as seen come from an import search or the files read.
+Built from the full rescan of 2026-12-09 (commit fee83a1), extended by a focused scan of the QA harness at commit f46ab04 (intent 261209-fresh-qa-seed); only the QA Retest Harness entry changed. Depth per component is given in each entry: "Read" means files opened and understood; "Structure" means file lists, names and targeted search only. Full detail is in `reverse-engineering-timestamp.md` and the scan's Scan Coverage. Dependencies marked as seen come from imports read or an import search.
 
 ## Application Components
 
 ### Web Delivery
-app/. Screens, server actions, route handlers, Hungarian copy. Uses facades, data ports, identity and runtime. Skimmed.
+app/ (250 files): routes for the parent, coordinator, teacher and sign-in areas, 21 server-action files, Hungarian copy, globals.css, and proxy.ts (nonce content security policy, session cookie renewal). Uses facades, data ports, identity and runtime. Read: proxy.ts, app/teacher/schedule/. Structure: the rest.
 
 ### Application Facades
-src/application/. Authorization, input checks, result translation and formatting. Imports Access Policy. Skimmed.
+src/application/ (67 files): `FacadePipeline` (authorize, validate, invoke, project), 16 facades (admin, animal care, checklist, directory, event, information, library, parent, recurring, removal, rota, teacher, todo, working group and others), result mapping, idempotency, approval urgency, formatting. Imports Access Policy. Read: facade-pipeline.ts (head), teacher-facade.ts, approval-urgency.ts (exports). Structure: the rest.
 
 ### Data Ports
-src/data/. Calls to database functions and reads, error mapping, shared texts. Imports application types, access types and the runtime database client. Skimmed except `session.ts`.
+src/data/ (51 files): one port per area over `DataGateway.call` (a named database function) or table reads, error mapping, shared texts, session reading. Imports application types, access types and the database client. Read: gateway.ts, session.ts (head), teacher-port.ts, notifications.ts. Structure: the rest.
 
 ### Access Policy
-src/access/. Role policy and adapters. The import search found no import into another src module. Skimmed.
+src/access/ (17 files): current roles (parent, group_admin, kindergarten_teacher, super_admin), scopes, grants, access service, adapters. Read: role-policy.ts (head). Structure: the rest.
 
 ### Identity
-src/identity/. Sign-in, invitations, accounts, password and e-mail change, session cookies, mail. Imports application and runtime. Skimmed.
+src/identity/ (36 files): sign-in service (8 s service timeout), invitations, accounts, password and e-mail change, session cookies and refresh, mail (SMTP transport and notice mailer), erasures. Imports application and runtime. Structure only; scripts/timed-run.ts uses its mail and admin client.
 
 ### Runtime Composition
-src/runtime/ outside the next component: configuration, database client, composition, shared UI. Skimmed.
+src/runtime/ (30 files): configuration validation, database client and redaction, composition, production services (per-request facades on a client acting as the signed-in person), production access resolution, shared screens (shell, navigation, status badge). Read: composition.ts, production/composition.ts and services.ts (heads). Structure: the rest.
 
-### Production Access Resolution
-src/data/session.ts and src/runtime/production/access.ts. Reads the caller's grants and parent link and decides which area opens. Used by app/admin/_lib/session.ts. Deep.
+### Notice Delivery and Timed Run
+scripts/timed-run.ts (+ test), and in M050 the `email_deliveries` table, its due index, `notice_email_claim`, `notice_email_sweep`, `notice_email_record` and `email_delivery_record`; the notice producers `notice_send` (M050) and the in-app hooks (M038, redefined in M085). src/data/notifications.ts reads the parent's notice list and the super admin's delivery problems; it sends nothing. Read: timed-run.ts and the M050 delivery section. Structure: the producers.
 
-### Duty Sign-up and Detail
-app/szulo/feladatok/ (list, detail, cancellation and swap pages), app/szulo/actions.ts and src/data/parent-port.ts, over `duty_list`, `duty_get`, `coordination_duty_view` and `duty_sign_up`. Shows a family its duties and offers sign-up, swap and cancellation. Deep for the screens, actions and port, and for M047 (view and core) and M053 (wrapper with rota and standing refusals); `duty_list` (M048) and `duty_get` (M056) were read in sections. Findings QA-36-01 and QA-36-02 in `code-quality-assessment.md`.
-
-### Cancellation Requests and Approvals
-app/admin/jovahagyasok/ (list and detail), with src/data/admin-tasks.ts `listApprovals` and `decideApproval` and the database functions `cancellation_request`, `cancellation_list` and `cancellation_decide`. The parent side is in Duty Sign-up and Detail. Deep for the screens and for M059, M062 and M075, which hold the latest definitions of the three functions; the adapter was read in sections. Findings QA-36-03 and QA-36-04.
-
-### Notice Producers
-supabase/migrations/20261038_notifications_hooks.sql (U4 hooks: `notification_notify_family`, `notification_after_place_added`, `notification_after_place_removed` and the wrappers that call them) and `notice_send`/`notice_send_core` (M050), which also queue e-mail rows. M038 and M050 deep; the callers in M053 and M059 deep; `assignment_assign` (M084) read in sections. `sign_up_confirmed` and `place_removed` are already registered notice kinds. Finding QA-36-05.
-
-### Archive Restore and Data Lifecycle Screens
-app/admin/archivum/ (archive list and detail with restore), app/admin/adatvedelem/ (data lifecycle run and pending erasures) and app/admin/_components/AdminMutationForm.tsx, over `family_restore`, `lifecycle_blockers`, `lifecycle_list` and `lifecycle_run`. The run action is in app/admin/advanced-actions.ts (read in part). Deep for the screens and form, M032 (`lifecycle_blockers`) and M073 (`family_restore`); the M084 lifecycle functions and the adapters read in sections. Findings QA-36-06 and QA-36-07. The database side of removal is the Removal Database Transaction component below.
+### Teacher Schedule
+app/teacher/ (27 files), `TeacherApplicationFacade.getSchedule` and `getScheduleEntry`, `DatabaseTeacherPort` over `schedule_get` (M073). The list renders every entry as a table row and as a card. Read: schedule page, ScheduleCollection, filters, facade, port. Structure: the other teacher pages.
 
 ## Database Components
 
 ### Database Domain Functions
-supabase/migrations/ apart from the two components below. Tables, row-level security, commands and reads for every business area. Skimmed; some sections were read for specific findings.
-
-### Removal Database Transaction
-M073. Family standing lock, per-domain removal steps, parent and family removal, restore, lifecycle list and run. Calls steps owned by other areas. Deep (read in full again by the qa-defect-fixes revision). Later definitions in M079 and M084 replace `family_archive_core`, `platform_idempotency_check` and the lifecycle functions; those were read in sections. Its screens (app/admin/) and facade were only partly read or not read.
-
-### Spreadsheet Load Database Interface
-M074, scripts/spreadsheet-load/loader.ts and source-keys.ts. Service-only load functions, source keys and the database call layer. Deep.
+supabase/migrations/ (79 files, 44,410 lines, 539 functions, 90 tables): access and roles, audit, idempotency, identity, directory, coordination, kernel sign-up and swaps, schedule, lifecycle, notifications, import, community foundation, rotas and weekend picks, working groups, events, library, swaps and duty changes, recurring duties, checklists, animal care, to-do, removal and anonymisation, spreadsheet load, fingerprint, sign-in erasure, restore re-invite, QA-36 fixes. Read: M050 delivery section, M073 `schedule_get`, M085 header. Structure: headers and function names of every file.
 
 ## Tooling Components
 
-### Spreadsheet Load Script
-scripts/spreadsheet-load/ apart from the files above: workbook reading, file gate, layout check, planners, runner, report. Skimmed.
-
 ### Database Tooling
-scripts/db/: stack start and stop, migrate, seed, reset, worker schemas, shuffled and moved-clock runs. Skimmed.
+scripts/db/ (35 files): stack start and stop, migrate and runner, seed (small: 6 families; large: 30 families), reset, worker schemas, local guard, shuffled and moved-clock runs. Read: migrate.ts and runner.ts (heads), seed data comments.
+
+### Spreadsheet Load Script
+scripts/spreadsheet-load/ (32 files): silent shell, workbook reading, file gate, layout check, planners, loader, report. Read: main.ts (head). Structure: the rest.
 
 ### Verification Pipeline
-scripts/verification/ and .github/workflows/ci.yml. The workflow was read; the scripts were skimmed.
+scripts/verification/ and .github/workflows/ci.yml, independent-qa.yml: step list, parts (`checks`, `database-shuffled`, `browser`), privacy, secret, SAST and no-deploy scans, evidence. Read: parts.ts, the step list, ci.yml (head).
 
-### Data Safety Database Tests
-Deep. These files in tests/database/: animal-slot-races, checklist-claims-races, checklist-removal, events-removal, events-signups-races, kernel-race, library-races, lifecycle, removal-commands, removal-duties, removal-lifecycle, removal-races, removal-reads, removal-same-moment, removal-texts, swaps-races, todo-races, todo-removal, weekend-picks-races and working-groups-races (each `.test.ts`), with the helpers relative-dates.ts and removal-support.ts. They cover removal, lifecycle, two-at-once cases and the clock-change helper. The other support files they import were not read in full.
+### QA Retest Harness
+scripts/qa/ (QA stack: ports, schema `worker_1`, seeding, mail catcher, evidence), playwright.independent.config.ts, tests/independent/ (specs and `support/` with `pilot-target.ts`, `pilot-fixtures.ts`, `full-target.ts`). Read: the config, support files, `pilots-duty` and `complete-visible` specs, and the parts of cli.ts naming ports and seeding. Focused scan of 2026-12-09 (f46ab04) also read cli.ts `prepare` (about lines 328-492), verification/independent/config.json and the seed-dependent parts of `complete-visible` and `complete-routes`. The seed size and the checks that depend on it are in `code-quality-assessment.md`, Fresh QA Seed Findings.
 
 ### Test Suites
-tests/ apart from the component above, and colocated tests. Skimmed; some cases were read in excerpt.
+tests/ and colocated tests: unit (22), integration (52), coverage (24), database (189, real local stack), browser (70 Playwright specs, own schema and server per project). Read: the three teacher specs and timed-run.test.ts. Structure: the rest.

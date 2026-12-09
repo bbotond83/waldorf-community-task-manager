@@ -4,59 +4,38 @@
 
 | Route | Behaviour |
 |---|---|
-| `app/api/readiness/route.ts` (GET) | 200 `ready` with a local marker, or 503 `not-ready` with a configuration code |
+| `app/api/readiness/route.ts` (GET) | 200 `ready` or 503 `not-ready` with a configuration code; used as the web-server health URL by Playwright |
 | `app/munkatars/beosztas/route.ts` (GET) | 307 redirect to the teacher area, keeping the query |
-| `app/munkatars/beosztas/[id]/route.ts` | Not opened |
+| `app/munkatars/beosztas/[id]/route.ts` | Redirect to a teacher schedule entry (not opened) |
 
-There is no public REST or GraphQL API of the application's own. Screens change data through Next.js server actions: 21 files under app/ start with a `use server` directive.
+There is no public REST or GraphQL API of the application's own. Screens change data through Next.js server actions: 21 files with a `use server` directive (app/szulo/, app/admin/, app/_events, _checklists, _library, _todo, _recurring, _animal, _info, _identity, sign-in, password reset, invitation, e-mail confirmation).
 
 ## Database Function API
 
-This is the real write contract. Application roles read through row-level security and change data only through named functions (team rule). The full function list was not counted or catalogued.
-
-Command contract (as seen in the functions read):
+The real write contract: application roles read through row-level security and change data only through named functions (team rule). The migrations define 539 distinct function names and 90 tables. Command contract:
 
 - First argument is an idempotency key; commands on versioned records take an expected version.
-- Answer is an envelope with a state (for example success, denied, validation, conflict, invalidated), a reference id and a code.
+- Answer is an envelope (`platform_result`): `state` (success, denied, validation, conflict, invalidated, empty), `reference`, `code`, plus extra fields. The data port parses it in src/data/gateway.ts; unexpected failures become a retryable or terminal data failure.
 - A repeated key with the same content replays; with other content it answers `idempotency_key_reused`.
+- Expected refusals travel through SQLSTATE `U3R00`; every function ends with `revoke all` and an explicit `grant execute`.
 
-## Functions Central to Data Safety
-
-| Function | Purpose | Latest definition |
-|---|---|---|
-| `parent_remove(key, parent, version)` | Remove one parent | M073:684-774 |
-| `family_archive` via `family_archive_core` | Remove a family | core M073:781-883 |
-| `family_restore(key, family, version)` | Restore an archived family (M083 adds only a comment) | M073:909-972 |
-| `lifecycle_list(state)` | Archived families with delete or anonymise label, after a trial run | M084:219-283 |
-| `lifecycle_run(...)` | Delete or anonymise; takes the outcome the screen showed; a repeated key returns the stored outcome with code `replayed` | M084:526-561, core 320-524 |
-| `lifecycle_blockers(family)` | Internal: `grace_period` (removed under 30 days ago) and `hold` | M032:8-19 |
-| `weekend_pick_assign(key, week, slot, version, expected_family)` | Admin weekend pick | M078:17-101 |
-| `weekend_unpicked_list()` | Open and missed picks, with family id | M078:108-166 |
-| `event_get(event)` | Event with sign-ups and notes | M056:1359-1438 |
-| `checklist_get(event)` | Checklist with claims and notes | M067:2560-2655 |
-
-## Functions on the QA Defect Paths
-
-Scanned for intent `qa-defect-fixes`. Defects and root causes are in `code-quality-assessment.md`.
+## Notice Delivery and Schedule Functions (scanned in this run)
 
 | Function | Purpose | Latest definition |
 |---|---|---|
-| `duty_list()`, `duty_get(task)` | Parent's duty list and detail; both pass through the duty view | M048:1367-1388; M056:1704-1743 |
-| `coordination_duty_view(task, family)` | Internal: duty fields, `signup_open`, `state` (available, full, assigned, swap-pending, cancellation-pending) | M047:1718-1743 |
-| `duty_sign_up(key, task, version)` | Parent sign-up; refuses `DUTY_ROTA_MANAGED` and `DUTY_INELIGIBLE` in the wrapper, then `DUTY_CLOSED` when not open or started (core M047:1865) | M053:309-331 |
-| `assignment_assign(key, task, family, version)` | Admin assignment; same notice hook as sign-up | M084:569-604 |
-| `cancellation_request(key, place, version, reason)` | Parent cancellation request; reason optional, stored trimmed or null | M075:271-366 |
-| `cancellation_list()` | Cancellation requests an admin may decide, with reason, request time and duty start | M059:1484-1517 |
-| `cancellation_decide(key, request, approve, version)` | Admin decision; notice and e-mail through `notice_send` | M062:131 |
-| `notice_send(parents, kind, target_type, target, once_key)` | Internal: in-app notice plus queued e-mail delivery | M050:383-391, core 306-381 |
-| `notification_after_place_added(place)` | Internal: sign-up confirmation through the older in-app-only helper | M038:60-72 |
+| `notice_email_claim(p_limit)` | Service only. 1 to 50 due emails (`queued` or `retry_wait`, `next_attempt_at <= now()`), `order by next_attempt_at, id`, `for update skip locked`; counts the try; cancels rows of inactive parents; returns addresses for this call only | M050:741-785 |
+| `notice_email_sweep()` | Service only. Records tries claimed over 10 minutes ago as failed `claim_expired` | M050:787-811 |
+| `notice_email_record(delivery, round, attempt, outcome, reason)` | Service only. Records `sent` or `failed`; a stale or repeated record is ignored | M050:813-840 |
+| `email_delivery_record(...)` | Internal. Moves a delivery to `sent`, `retry_wait` (next try in 15 minutes) or `failed` after 3 tries | M050, about lines 710-739 |
+| `notice_send(parents, kind, target_type, target, once_key)` | Internal. In-app notice plus queued e-mail row | M050 |
+| `schedule_get(scope, group, from, to)` | Teacher schedule: every task of the organisation (not animal slots), ordered by start, no limit or paging; the window is capped at 31 days only when both dates are given | M073, about lines 164-240 |
+| `coordination_duty_view(task, family)` | Duty fields, `signup_open`, `signup_block`, `state` (available only when a sign-up would succeed) | M085 |
+| `family_restore`, `family_restore_window`, `family_in_restore_window` | Restore only strictly before archived_at plus 30 days; refusal `RESTORE_WINDOW_PASSED` | M085 |
 
-Server actions on these paths: app/szulo/actions.ts (`signUpAction`, `requestCancellationAction`), app/admin/actions.ts (`decideApprovalAction`, `restoreRecordAction`), app/admin/advanced-actions.ts (`runLifecycleAction`). The approval screens read `cancellation_list` through src/data/admin-tasks.ts `listApprovals`; the archive detail reads the `families` table directly (src/data/admin-records.ts).
+Other families of functions (not catalogued one by one): directory, coordination and kernel (sign-up, swaps), rotas and weekend picks, events, library, recurring, checklists, animal care, to-do, removal and lifecycle, spreadsheet load (`migration_load_*`, service only).
 
-## Service-only Load Functions
-
-`migration_load_family`, `migration_load_todo`, `migration_load_book`, `migration_find_parent`, `migration_record_run` (M074). All are executable by the service role only (M074:430-446). scripts/spreadsheet-load/loader.ts:45-51 is the caller. A database or driver error becomes a fixed code and its message goes no further.
+Application side: `TeacherApplicationFacade.getSchedule` and `getScheduleEntry` (src/application/teacher-facade.ts), `DatabaseTeacherPort.getSchedule` (src/data/teacher-port.ts). src/data/notifications.ts: `listNotifications` (one page of 50), `markNotificationRead`, `listDeliveryProblems`, `retryDeliveries`.
 
 ## Command-line Interfaces
 
-npm scripts in package.json: `db:start`, `db:stop`, `db:migrate`, `db:seed`, `db:reset`, `db:worker`, `db:first-super-admin`, `timed:run`, `migration:load`, `verify:local` and the test and scan commands.
+`npm run timed:run -- --mode <daily|friday_noon|deliver> [--schema <name>]`: one pass takes at most 50 emails in batches of 10 and starts no new batch after 2 minutes; exit code 0 means no failed check or mail, not that the queue is empty. `qa:prepare` migrates schemas public and worker_1..worker_4, seeds worker_1 (small size today) and writes `actors.json`; `qa:reset` only clears the mail queue. Others in package.json: `db:start`, `db:stop`, `db:migrate`, `db:worker`, `db:seed`, `db:seed:large`, `db:reset`, `db:first-super-admin`, `migration:load`, `fingerprint-key:*`, `qa:*`, `verify:*`, `scan:*`, `smoke:start`, and the test commands.

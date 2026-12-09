@@ -20,6 +20,8 @@ import { createServer } from "node:net";
 import pg from "pg";
 import { parseEnvFile } from "../db/common.ts";
 import { retireQueuedMail } from "./retire-queued-mail.ts";
+import { checkSeedData } from "./seed-check.ts";
+import { QA_SEED_SIZE, actorsFor, seedArguments } from "./seed-plan.ts";
 import {
   assessSmoke,
   fileHash,
@@ -319,6 +321,22 @@ async function resetMailQueue(values: Record<string, string>): Promise<void> {
   }
 }
 
+async function checkSeededData(values: Record<string, string>, parentEmail: string): Promise<void> {
+  const client = new pg.Client({
+    connectionString: values.DATABASE_URL,
+    application_name: "waldorf-independent-qa-seed-check",
+  });
+  await client.connect();
+  try {
+    const { activeFamilies } = await checkSeedData(client, CONFIG.schema, parentEmail);
+    console.log(
+      `[qa] Seed check passed: ${activeFamilies} active families, a future published week`,
+    );
+  } finally {
+    await client.end();
+  }
+}
+
 async function reset(): Promise<void> {
   state();
   assertRunningStack();
@@ -464,21 +482,13 @@ async function prepare(): Promise<void> {
     );
   }
   await resetMailQueue(values);
-  run(
-    process.execPath,
-    ["--experimental-strip-types", "scripts/db/seed.ts", "--schema", CONFIG.schema],
-    { cwd: APP, env, log: "seed.log" },
-  );
+  const seedStarted = Date.now();
+  run(process.execPath, seedArguments(CONFIG.schema), { cwd: APP, env, log: "seed.log" });
+  console.log(`[qa] Seeded the ${QA_SEED_SIZE} set in ${Date.now() - seedStarted} ms`);
   const fixture = await import(pathToFileURL(join(APP, "scripts/db/seed/index.ts")).href);
-  privateJson(
-    join(RUNTIME, "actors.json"),
-    Object.fromEntries(
-      ["parent-1", "parent-2", "group-admin-1", "teacher-1", "super-admin"].map((tag) => [
-        tag,
-        fixture.seedAccount(CONFIG.schema, tag, "small"),
-      ]),
-    ),
-  );
+  const actors = actorsFor(fixture, CONFIG.schema);
+  privateJson(join(RUNTIME, "actors.json"), actors);
+  await checkSeededData(values, (actors["parent-1"] as { email: string }).email);
   if (!existsSync(join(APP, ".next/BUILD_ID"))) {
     console.log("[qa] Building the frozen application in its own directory");
     rmSync(join(APP, ".next"), { recursive: true, force: true });
@@ -555,7 +565,7 @@ async function writeReadyEvidence(): Promise<void> {
     sourceTree: current.sourceTree,
     lockfileSha256: current.lockfileSha256,
     build: "next build",
-    fixture: { kind: "fictitious", size: "small", schema: CONFIG.schema },
+    fixture: { kind: "fictitious", size: QA_SEED_SIZE, schema: CONFIG.schema },
     loopbackOnly: true,
     containers,
     appReady,

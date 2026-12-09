@@ -1,14 +1,14 @@
 # Architecture
 
-Migration shorthand used across this knowledge base: `Mnnn` is the file in `supabase/migrations/` whose name starts with `20261nnn` (`M073` is `20261073_removal_and_anonymisation.sql`).
+Migration shorthand: `Mnnn` is the file in `supabase/migrations/` whose name starts with `20261nnn` (`M050` is `20261050_notices_and_timed_run.sql`).
 
 ## System Overview
 
-One Next.js application over one Supabase stack (Postgres, sign-in service, data API, local mail catcher). Business rules live in Postgres as named `security definer` functions behind row-level security. TypeScript layers authorize, translate and present.
+One Next.js application over one Supabase stack (Postgres, sign-in service, data API, local mail catcher). Business rules live in Postgres as named `security definer` functions behind row-level security. TypeScript layers authorize, translate and present. A separate command-line job (`npm run timed:run`) sends notice e-mail. A second, isolated copy of the stack and app (ports 3200, 55321 to 55325) serves the independent QA retest.
 
 ## Architectural Style
 
-A layered monolith with the database as the domain layer. Evidence: one npm package, one runtime composition (src/runtime/composition.ts), and writes through database functions.
+A layered monolith with the database as the domain layer. Evidence: one npm package, one runtime composition (src/runtime/composition.ts), and writes through named database functions.
 
 ## Component Relationships
 
@@ -20,183 +20,136 @@ flowchart TD
   Web --> Prod[src/runtime/production]
   Web --> Identity[src/identity]
   Facades --> Policy[src/access]
-  Web --> Ports[src/data]
+  Prod --> Facades
+  Prod --> Ports[src/data]
   Ports --> DB[(Postgres functions and RLS)]
-  Prod --> Ports
   Identity --> DB
   Identity --> Mail[Mail server]
+  Timed[scripts/timed-run.ts] --> DB
+  Timed --> Mail
   Load[scripts/spreadsheet-load] --> DB
   Tools[scripts/db] --> DB
 ```
 
-Text fallback: the browser passes through proxy.ts to the Next.js routes and server actions. These use application facades (which use the access policy), data ports, production access resolution and identity. Data ports and identity reach Postgres. The spreadsheet load and database tools reach Postgres directly. This is a simplified view; the exact wiring of ports into facades was not traced.
+Text fallback: the browser passes through proxy.ts to the Next.js routes and server actions. These use application facades (which use the access policy), data ports built per request by the production services, and identity. Data ports and identity reach Postgres. The timed run, the spreadsheet load and the database tools reach Postgres directly; the timed run and identity also reach the mail server.
 
 ## Data Flow
 
-1. `proxy.ts` sets a nonce-based content security policy and renews or clears session cookies.
-2. A page or server action resolves who the caller is, then calls an application facade.
-3. A data port calls a named database function through the Supabase client (src/data/gateway.ts).
-4. The function checks the session and caller, applies the rule, and returns a result envelope. Expected refusals travel through SQLSTATE `U3R00`.
+1. `proxy.ts` sets a nonce-based content security policy and renews or clears the session cookies.
+2. A page or server action resolves the caller (src/data/session.ts reads the authorization version, grants and parent link as the person), then calls a facade.
+3. `FacadePipeline.invoke` authorizes against the matrix row, validates, calls the data port, and projects the result.
+4. The port calls a named function through `DataGateway.call`; the function checks the session and caller, applies the rule and returns an envelope. Expected refusals travel through SQLSTATE `U3R00`.
 
 ## Access Model
 
-- `readAccessContext` (src/data/session.ts:61-107) reads session state, grants and the linked parent. `parent` is set only for an active parent in an active family.
-- The parent area also needs a `parent` grant on that family (`holdsParentRole`, src/runtime/production/access.ts:94-106, used at 144).
-- The coordinator area needs a `group_admin` grant plus the linked parent, with no parent grant (`usableGroupGrants`, access.ts:109-114; `resolveAdminAccess`, 167-205).
-- The database applies the same coordinator condition (`has_current_role_scope`, M047:164-172; `has_core_scope`, 175-179). Personal commands use `current_parent_id`, which does need the parent grant (M047:146-156).
+- Roles: parent (family scope), group_admin (group scope), kindergarten_teacher and super_admin (organization scope) (src/access/role-policy.ts).
+- The authorization version is read per call, so a role change takes effect on the next request (src/data/session.ts).
+- The database applies the same reach rules (`has_current_role_scope`, `has_core_scope`, `has_super_scope`); `schedule_get` lets a teacher or super admin read everything and a coordinator only a group they reach.
 
 ## Concurrency and Idempotency
 
-- Commands take an idempotency key. `platform_idempotency_check` returns replay or conflict for a repeated key.
-- The same entry takes a shared "family standing" lock for the caller's own family (M073:78-101; `swap.respond` exempt). A removal takes it exclusively for the person or family being removed (M073:107-139). It does not protect a command that only names another person or family.
-- Some commands instead share-lock the named family row and recheck status (`todo_task_save` M072:88; `migration_load_book` M074:391-398; `assignment_assign_core` M047:1926-1927).
-- Team rule for bulk work: family row, then task rows ascending, then assignment rows ascending. Where code departs from it is in `code-quality-assessment.md`, as are the tests that limit new locks.
-- A project rule says not to add row locks in wrapper functions only to check standing.
+- Commands take an idempotency key checked by `platform_idempotency_check` (latest M079), which also takes a shared family standing lock for the caller's own family; a removal takes it exclusively.
+- Team rule for bulk work: family row, then task rows ascending, then assignment rows ascending. Project rule: add no row lock in a wrapper only to check standing.
+- Notice claiming uses `for update skip locked` so two passes never take the same row.
 
 ## Key Design Decisions
 
-- Forward-only migrations: a function changes by being redefined in a new file, so only its latest definition counts.
-- Removal is one transaction that runs per-domain clean-up steps in a fixed order (M073:631-649): rota planning, duty changes, duties, checklists, to-do, library, events, recurring duties, notifications, working groups, directory.
-- Sign-in accounts are deactivated, not deleted, so their e-mail address stays reserved and stored. Tests record this as a documented exception for anonymisation (BR35.2; see `code-quality-assessment.md`).
-- Notices are saved first and e-mail is sent later by `npm run timed:run`; nothing schedules it yet (README.md).
-- Two notice producers coexist. The U4 helper `notification_notify_family` (M038:45-57) writes only the in-app notice; the U5 `notice_send` (M050:306-391) writes the notice and a queued e-mail row in `email_deliveries` in the same transaction. Sign-up confirmation, admin assignment and admin place removal still use the U4 helper (see `code-quality-assessment.md`, QA-36-05).
-- Screens decide which actions to offer from read models (for example the duty `state`, the archive record), while the commands re-check the rule. When a read model lacks a field the command uses, the screen offers an action the command then refuses (QA-36-01, QA-36-07).
+- Forward-only migrations: a function changes by being redefined in a new file; only the latest definition counts. The runner refuses a changed applied file.
+- Removal is one transaction of per-domain clean-up steps in a fixed order (M073); restore is limited to 30 days (M085).
+- Notices are saved first and e-mail is sent later by the timed run; nothing schedules the run yet.
+- The notice queue is one shared table drained oldest-first by a bounded pass (`notice_email_claim`: 50 per pass, 2-minute window). In the QA environment it is never reset, so a test that needs its own rows sent depends on the whole backlog (IQA-02-08).
+- The teacher schedule is one unpaged read of the whole community (`schedule_get`), validated and projected row by row in the facade and rendered twice (table and cards) with CSS choosing which shows (COMP-A11Y).
+- Tests: the main Playwright suite starts one server and one seeded schema per browser project; the QA retest suite runs against one long-lived stack and schema `worker_1`.
 
 ## Interaction Diagrams
 
-### A parent command meeting a removal
+### Timed run delivering queued e-mail
 
 ```mermaid
 sequenceDiagram
-  participant P as Parent screen
-  participant F as Command function
-  participant L as Family standing lock
-  participant R as Removal
-  R->>L: take exclusive lock for removed family
-  P->>F: command with idempotency key
-  F->>L: ask for shared lock for own family
-  Note over F,L: waits while the removal holds the lock
-  R->>R: run clean-up steps and commit
-  L-->>F: lock granted
-  F->>F: read caller again
-  F-->>P: refused, nothing written
-```
-
-Text fallback: a removed person's own command waits at the shared entry, then reads the caller after the removal committed and is refused. A command by another person that names the removed one does not wait here.
-
-### Removing a family and later delete or anonymise
-
-```mermaid
-sequenceDiagram
-  participant A as Super admin
-  participant W as Admin screens
-  participant D as Database
-  participant S as Sign-in service
-  A->>W: remove family
-  W->>D: family_archive
-  D->>D: lock rows, run 11 steps, deactivate accounts
-  D-->>W: report with ended account ids
-  W->>S: end sessions after commit
-  A->>W: open data lifecycle page
-  W->>D: lifecycle_list
-  D-->>W: label delete or anonymise, computed before steps
-  A->>W: confirm run
-  W->>D: lifecycle_run
-  D->>D: run steps again, then check references
-  alt still referenced
-    D->>D: anonymise rows and keep load record
-  else nothing references the family
-    D->>D: delete family rows and load record
+  participant J as timed-run deliver
+  participant D as Database (service role)
+  participant M as Mail server
+  J->>D: notice_email_sweep
+  loop until 50 taken or 2 minutes pass
+    J->>D: notice_email_claim(min(10, 50 - taken))
+    D-->>J: oldest due rows first, or none
+    J->>M: send each notice
+    J->>D: notice_email_record sent or failed
   end
-  D-->>W: outcome
+  J-->>J: log counts, exit 0 if no failure
 ```
 
-Text fallback: removal archives the family and ends sign-ins. The list labels each archived family before the clean-up steps run; the run decides again after them, so a family labelled anonymise can be deleted.
+Text fallback: the job sweeps stuck tries, then claims up to 10 due emails at a time, oldest `next_attempt_at` first, sends and records each, and stops after 50 rows or 2 minutes. New rows join the end of the order, so a backlog of older due rows is served before them.
 
-### One-off spreadsheet load
+### Teacher schedule read and render
 
 ```mermaid
 sequenceDiagram
-  participant O as Operator
-  participant S as Load script
-  participant D as Database
-  O->>S: run load
-  S->>D: migration_load_family with source key
-  alt load record exists
-    D-->>S: replayed or key conflict
-  else no load record
-    D->>D: check addresses, insert family and load record
-    D-->>S: created
-  end
-  S->>D: load to-dos and books by source key
-  S->>D: record run counts
+  participant B as Teacher browser
+  participant P as schedule page
+  participant F as TeacherApplicationFacade
+  participant T as DatabaseTeacherPort
+  participant S as schedule_get
+  B->>P: GET /teacher/schedule (filters optional)
+  P->>F: getSchedule(scope, view, from, to)
+  F->>T: getSchedule
+  T->>S: one call, no limit
+  S-->>T: every task as one array
+  T-->>F: entries
+  F->>F: check each row, scope, duplicate ids, project
+  F-->>P: all entries
+  P-->>B: table row and card for every entry
 ```
 
-Text fallback: a family row is skipped only while its load record exists. To-dos and books are recognised by a source key stored on the record itself.
+Text fallback: the page asks for the whole schedule; an open date range has no limit, a closed one is capped at 31 days. Every entry becomes a table row and a card in the same HTML, so the DOM grows with the number of tasks and the accessibility scan reads both.
 
-### Duty sign-up and its confirmation
+### A signed-in request through the layers
 
 ```mermaid
 sequenceDiagram
-  participant P as Parent duty detail
-  participant A as signUpAction
-  participant D as duty_sign_up
-  participant C as duty_sign_up_core
-  participant N as notification_after_place_added
-  participant Q as notice_send
-  P->>P: show form when state is available
-  P->>A: submit
-  A->>D: call with key and version
-  D->>C: run checks
-  C-->>D: refused DUTY_CLOSED when not open or started
-  C-->>D: success with place id
-  D->>N: confirm place
-  N->>N: insert in-app notice only
-  Note over N,Q: notice_send would also queue the e-mail row
+  participant B as Browser
+  participant X as proxy.ts
+  participant A as Page or action
+  participant F as Facade pipeline
+  participant G as DataGateway
+  participant D as Database function
+  B->>X: request with session cookies
+  X->>X: renew or clear tokens, set CSP nonce
+  X->>A: forward
+  A->>F: invoke(session, matrix row, scope)
+  F->>F: authorize, validate
+  F->>G: call named function with key
+  G->>D: rpc
+  D-->>G: envelope
+  G-->>F: outcome
+  F-->>A: result state
+  A-->>B: page or form result
 ```
 
-Text fallback: the detail page offers the form from the view's `state`, which ignores `signup_open`. The command refuses a closed or started duty. A successful sign-up writes the confirmation through the in-app-only helper; the e-mail queue is written only by `notice_send`, which the cancellation decision uses.
+Text fallback: the proxy renews the session, the page or action calls a facade, the facade authorizes and calls a data port, the port calls one named function and the envelope travels back as a result state.
 
-### Cancellation request and approval
+### QA stack preparation and seed-dependent checks
 
 ```mermaid
 sequenceDiagram
-  participant P as Parent cancellation page
-  participant A as requestCancellationAction
-  participant D as cancellation_request
-  participant L as cancellation_list
-  participant T as listApprovals adapter
-  participant W as Approval detail
-  P->>A: submit reason (form requires it)
-  A->>A: reject blank reason
-  A->>D: call with optional reason
-  D->>D: store trimmed reason or null, place pending
-  W->>T: list approvals
-  T->>L: read
-  L-->>T: reason, created_at, task_starts_at, status
-  T-->>W: id, title, state, version only
-  W->>W: fixed privacy text, no reason, no urgency
+  participant Op as Operator
+  participant C as scripts/qa/cli.ts prepare
+  participant S as scripts/db/seed.ts
+  participant DB as QA database worker_1
+  participant T as tests/independent specs
+  Op->>C: npm run qa:prepare
+  C->>DB: migrate public and worker_1..worker_4
+  C->>S: seed --schema worker_1 (no --large)
+  S->>DB: small set, 6 families, draft rota plan
+  C->>DB: seedAccount(tag, "small") x5, write actors.json
+  Op->>T: run independent specs
+  T->>DB: COMP-NFR needs 20 active families
+  T->>DB: COMP-ROUTE needs published future rota week
 ```
 
-Text fallback: the database accepts a blank reason, but the form and the server action require one. The approval list function returns the reason and both times needed for an urgency label; the adapter keeps only id, title, state and version, and the detail page shows a fixed privacy text.
-
-### Restore and data lifecycle
-
-```mermaid
-flowchart TD
-  Archived[Archived family] --> Age{Removed 30 days ago or more}
-  Age -->|no| Grace[lifecycle_blockers: grace_period]
-  Age -->|yes| Eligible[lifecycle_list: eligible]
-  Archived --> Restore[family_restore]
-  Restore --> Check{archived and not anonymised}
-  Check -->|yes| Active[Family active again, at any age]
-  Eligible --> Run[lifecycle_run from the data lifecycle page]
-  Run --> Gone[Family leaves the list; page revalidates]
-  Gone --> Lost[Result message unmounts with the list item]
-```
-
-Text fallback: the 30-day window and the `hold` blocker are applied only by `lifecycle_blockers`. `family_restore` checks status and anonymisation, not age, so a family past the window can still be restored. After a lifecycle run the page re-renders without that family, and the result message inside its form goes with it. A repeated run returns the stored outcome with code `replayed`.
+Text fallback: `prepare` migrates, seeds worker_1 at the small size and writes actor accounts; the later COMP-NFR and COMP-ROUTE checks read counts and a published rota week that the small seed does not hold (see `code-quality-assessment.md`, Fresh QA Seed Findings).
 
 ## Improvement Opportunities
 
-See the item list in `code-quality-assessment.md`. Structurally: a single way to lock and recheck a named person or family, and one full sorted lock pass for removals.
+For the retest findings (options in `code-quality-assessment.md`, Retest Findings): a way to claim only the caller's own rows or to reset the QA queue, and a bounded or paged schedule read with a lighter DOM. Either production change needs a new forward-only migration and a decision on product behaviour. Structurally: one way to lock and recheck a named person or family (from earlier knowledge, not re-verified).

@@ -10,49 +10,44 @@ Current state: it runs on a developer machine against a local Supabase stack. Th
 
 | Role (code name) | Meaning |
 |---|---|
-| `parent` | Member of a family. Takes duties, signs up, borrows, claims tasks |
+| `parent` | Member of a family. Takes duties, signs up, swaps, cancels, borrows, claims tasks |
 | `group_admin` | Coordinator of one or more working groups |
-| `kindergarten_teacher` | Reads community information |
-| `super_admin` | Manages the community: records, school year, rotas, removals |
+| `kindergarten_teacher` | Reads the community's schedule and information, read only |
+| `super_admin` | Manages the community: records, school year, rotas, approvals, removals, data lifecycle |
 
-How a request's role is resolved is in `architecture.md` (Access Model).
+Scopes are organization, group and family (src/access/role-policy.ts). How a request's role is resolved is in `architecture.md` (Access Model).
 
 ## Key Business Functions
 
-This list comes from table names, screen folders and README.md. Only the functions marked in `reverse-engineering-timestamp.md` were studied deeply.
+From the app/ route folders, the migration headers and README.md.
 
-- Family and parent directory with invitations, sign-in, profile and e-mail change
-- Working groups and coordinators
-- School calendar, four rotas and weekend animal-care picks
-- Duties, sign-ups, swaps and cancellations
-- Events with sign-ups, roles, food offers, checklists and templates
-- To-do list and recurring duties
-- Lending library
-- Animal care slots and an information page
-- Notices with queued e-mail, sent by a command-line timed run (not by web pages)
-- Removal of a parent or family, restore within the archive period, later deletion or anonymisation
-- One-off load of families, to-dos and books from a spreadsheet
+- Family and parent directory with invitations, sign-in, profile and e-mail change (`bejelentkezes`, `meghivas`, `szulo/fiokom`)
+- Working groups and coordinators (`munkacsoportok`)
+- School year, four rotas and weekend animal-care picks (`beosztas`, `tanev`)
+- Duties (`feladatok`), sign-ups, swaps (`cserek`) and cancellation requests with approvals (`jovahagyasok`)
+- Events with sign-ups, roles, food offers, checklists and templates (`esemenyek`, `sablonok`)
+- To-do list and recurring duties (`teendok`, `ismetlodo`)
+- Lending library (`konyvtar`)
+- Animal care slots and an information page (`allatok`, `informacio`)
+- Notices with queued e-mail, sent by a command-line timed run, not by web pages (`ertesitesek`, `emlekeztetok`, delivery problems for the super admin)
+- Removal of a parent or family, restore within 30 days, later deletion or anonymisation (`archivum`, `adatvedelem`)
+- One-off load of families, to-dos and books from a spreadsheet (scripts/spreadsheet-load)
+- Teacher area: read-only schedule and community information (`app/teacher/`)
 
-## Business Rules Relevant to Data Safety
+## Business Rules
 
-- A family's last active parent cannot be removed alone; the whole family is removed.
-- A removed family can be restored until it is deleted or anonymised. Sign-ins, claims and freed places do not come back.
-- A later lifecycle run deletes a family only when no history record still points at it; otherwise it anonymises it.
-- A parent removed alone is renamed to a fixed anonymised label at once and cannot be restored.
-- A deactivated sign-in account keeps its e-mail address; tests record this as a documented exception for anonymisation.
-- The texts a removed person wrote are emptied; texts of others and of shared work stay (removal-texts.test.ts).
-- The real workbook and real names or contact details stay out of the repository (team rule).
+- A family's last active parent cannot be removed alone; the whole family is removed. A removed family can be restored only strictly before 30 days after removal; after that the data lifecycle deletes or anonymises it (M085 `family_in_restore_window`).
+- A parent can sign up for a duty only while it is open and has not started; the duty view now says why a sign-up would be refused (M085).
+- A cancellation request keeps the place until an administrator decides; a request within 48 hours before the start is marked urgent ("Sürgős", src/application/approval-urgency.ts).
+- A successful sign-up, an administrator's assignment and an administrator's removal of a place are told to the family as an in-app notice and a queued e-mail (M085, `notice_send`).
+- Notice e-mail goes out only through `npm run timed:run`; one pass sends at most 50 emails; a failed try is retried after 15 minutes, up to 3 tries per round.
+- A teacher reads the whole community's schedule. The unfiltered view has no date limit (comment W6, app/teacher/_lib/filters.ts); a date window over 31 days is refused.
+- The real workbook and any real person's name or contact details stay out of the repository (team rule).
 
-Open gaps against these rules are recorded in `code-quality-assessment.md`.
+## Open Findings (retest of 2026-12-09, and fresh QA seed of 2026-12-09)
 
-## Business Rules Relevant to the QA Defect Fixes
+A fresh QA stack fails four independent checks because of seed size: COMP-NFR (3 projects) and COMP-ROUTE. Details in `code-quality-assessment.md`, Fresh QA Seed Findings.
 
-Studied in the focused scan for intent `qa-defect-fixes` (independent QA report, defects QA-36-01 to QA-36-07). Where the code departs from a rule is in `code-quality-assessment.md` (QA-36 Defect Findings).
+Earlier retest findings:
 
-- A parent can sign up for a duty only while it is open and has not started; the sign-up command refuses otherwise.
-- A parent asks to cancel a held place with an optional reason; the place stays held until an administrator decides.
-- The deciding administrator (a super admin, or a coordinator within reach for non-rota duties) may see the stored reason; other roles may not.
-- A cancellation submitted within 48 hours before the duty start (boundary included) is to be marked urgent for the deciding administrator. This rule comes from an owner confirmation recorded in the QA material on 2026-12-07; it has no rule ID in the code.
-- A successful sign-up confirms the place to the family as an in-app notice and a queued e-mail.
-- Finalising an archived family (delete or anonymise) must tell the operator which of the two happened.
-- A removed family can be restored only within 30 days of its removal (BR207.1, owner decision Q7 option A); after that it goes to the data lifecycle instead. The lifecycle uses the same 30 days as its grace period.
+IQA-02-08 (mail not delivered in one pass because of an accumulated queue) and COMP-A11Y (unfiltered teacher schedule too heavy for the axe scan within 30 seconds). Details in `code-quality-assessment.md`, Retest Findings.
