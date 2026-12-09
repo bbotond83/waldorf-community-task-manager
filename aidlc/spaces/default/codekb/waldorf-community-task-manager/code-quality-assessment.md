@@ -100,6 +100,36 @@ The helper limit lives only in the claim commands (M067:2162, 2240); the table (
 ### #12 Clock changes: still present
 Of the data safety tests read in full, only weekend-picks-races.test.ts:337-381 uses a clock change, in spring only. No boundary test was found for checklist dates or animal-care time limits and reminder windows. Reuse `tests/database/relative-dates.ts`: `nextClockChange` (spring and autumn), `assertClockChange`, `mondayBefore`, `ordinaryWeek` as the control, and `runningSchoolYear`.
 
+## QA-36 Defect Findings
+
+From the focused scan for intent `qa-defect-fixes` at commit 8fffe35 (independent QA report of 2026-12-07). Reading only; the QA report reproduced each defect in the browser. Page paths are under app/.
+
+### QA-36-01 Sign-up offered after start or closure
+`coordination_duty_view` (M047:1718-1743) computes `signup_open` (1727) but sets `state = 'available'` without it (1735). `duty_get` (M056:1704-1743) and `duty_list` (M048:1367-1388) pass the view through; src/data/parent-port.ts `toDetail`/`toListItem` (58-85) drop `signup_open`; szulo/feladatok/[id]/page.tsx:74 offers the form for `available`. The command refuses with `DUTY_CLOSED` (M047:1865-1866). The `ineligible` state in the model is never produced. Full reading: the wrapper (M053:309-331) also refuses `DUTY_ROTA_MANAGED` and `DUTY_INELIGIBLE` before the core, and the view reflects neither; a closed or started duty that is full shows `full`; tasks of a cancelled event are `closed` and so are also offered.
+
+### QA-36-02 Blank cancellation reason refused
+szulo/feladatok/[id]/lemondas/page.tsx:76 marks the textarea `required`; szulo/actions.ts:139 with `validateProtectedReason` (275-278, `normalizeRequiredText`) refuses a blank reason on the server too. `cancellation_request` (M075:271-366) already stores a blank reason as null (319) and refuses only a reason over 500 characters; no database change is needed. The swap request shares the helper (actions.ts:35) and its page also marks the reason required.
+
+### QA-36-03 Approver does not see the reason
+`cancellation_list` (M059:1484-1517) returns `reason` (1510) to super admins and in-reach coordinators and denies everyone else; M059:86 states the reason is meant for the two families and administrators. src/data/admin-tasks.ts `listApprovals` (312-336) keeps only id, title, state and version; `AdminItemModel` (src/application/contracts.ts:1219-1227) has no field for it. admin/jovahagyasok/[id]/page.tsx:60-63 shows a fixed "no personal data" text, and the list header says protected reasons are hidden: earlier design wording that the fix must change.
+
+### QA-36-04 No urgent label
+Not implemented: no urgency field or label exists in app/, src/ or the migrations. `cancellation_list` already returns `created_at` and `task_starts_at` (M059:1508-1510); the adapter drops them. An open request whose duty has started is listed as `expired`, so the label applies only to open requests not yet started. Rule (QA O-09, owner-confirmed 2026-12-07): submitted before start and within 48 hours of it, 48 hours inclusive.
+
+### QA-36-05 Sign-up confirmation has no e-mail row
+`duty_sign_up` (M053:309-331) → `notification_after_place_added` (M038:60-72) → `notification_notify_family` (M038:45-57), which inserts into `notifications` only. Only `notice_send_core` writes `email_deliveries` (M050:374-377); the cancellation decision uses it through `dutychanges_notify` (M059:417-426). Same gap: `assignment_assign` (M084:569-604) and admin place removal (`notification_after_place_removed`, M038:75-87). The two producers use different dedupe keys, and `notice_send_core` also requires an active parent and account (M050:349-353). Full reading: `sign_up_confirmed` and `place_removed` are already registered notice kinds (M050:66, 70), and M053 already calls `notice_send(rota_notice_parents(family), kind, 'task', task, once_key)` for rota and weekend-pick notices, so a fix needs no new kind. `notification_after_place_added` also plans reminders; that call must stay.
+
+### QA-36-06 Finalisation result not shown
+admin/advanced-actions.ts `runLifecycleAction` (68-108) builds an outcome message (89-94) but first calls `revalidatePath("/admin/adatvedelem")` (88). The page renders each candidate's `LifecycleRunForm` inside its list item (admin/adatvedelem/page.tsx:47-66) and `AdminMutationForm` shows the result inside the form (admin/_components/AdminMutationForm.tsx:77-109). The run removes the family from `lifecycle_list`, so the item and its message unmount. A replayed key gets the stored answer with no wording that marks it as a repeat. Full reading: `lifecycle_run_core` stores `{outcome, audit_event_id, steps}` and returns it with code `replayed` on a repeat (M073 result details; live M084:359-360, 515-518), so the fix is a screen change.
+
+### QA-36-07 Restore after the 30-day window
+`family_restore` (M073:909-972) refuses only when the family is not archived or is anonymised (954-955) and clears `archived_at` (961); it never checks age. The 30-day rule lives only in `lifecycle_blockers` (M032:8-19, `archived_at > now() - interval '30 days'`). admin/archivum/[id]/page.tsx:78-96 offers restore to any super admin regardless of age, and the record read has no `archived_at` (src/data/admin-records.ts:38). A new refusal code needs a mapping in src/data/results.ts (`RESTORE_CONFLICT` at 19) and Hungarian copy. Full reading: restore also ignores the `hold` blocker and takes no standing lock; archiving has already run the eleven removal steps, whose cleared data restore does not bring back. The restore tests found (removal-commands, restore-reinvite, kernel-family, lifecycle, notifications-handoff) restore shortly after archiving.
+
+### Constraints for the fixes
+- Database changes are new migrations after M084 with `revoke all` and explicit grants; new database functions extend tests/database/identity-catalogue.test.ts and, for notice producers, src/data/notification-use-cases.test.ts (project rules).
+- Each database rule change needs the six-case test list; new test files go into the `test:database:*` scripts by hand.
+- Screen changes keep the existing class names and `data-testid` hooks or change the matching browser specs in the same pull request (team rule).
+
 ## Tests That Pin or Constrain a Fix
 
 | Tests | Effect |
@@ -115,6 +145,9 @@ Of the data safety tests read in full, only weekend-picks-races.test.ts:337-381 
 | removal-same-moment.test.ts:339-362 | Every command reads the caller after the shared entry (U14 R-09 says it misses some violations) |
 | lifecycle.test.ts:546-567 | No function deletes places or requests |
 | removal-reads.test.ts:340-618 | Removal operations under 2 seconds |
+| kernel-signup.test.ts (duty view fields include `signup_open`) | Changing the duty view's fields or states (QA-36-01) |
+| notices-send.test.ts; notifications-adapters.test.ts; notifications-handoff.test.ts (sign-up notices) | Moving sign-up to `notice_send` changes notice dedupe keys and adds delivery rows (QA-36-05) |
+| identity-catalogue.test.ts:252-253 | Lists `notification_notify_family` and `notification_after_place_added` as internal |
 
 ## Technical Debt
 

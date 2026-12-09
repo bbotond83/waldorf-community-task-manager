@@ -59,6 +59,8 @@ Text fallback: the browser passes through proxy.ts to the Next.js routes and ser
 - Removal is one transaction that runs per-domain clean-up steps in a fixed order (M073:631-649): rota planning, duty changes, duties, checklists, to-do, library, events, recurring duties, notifications, working groups, directory.
 - Sign-in accounts are deactivated, not deleted, so their e-mail address stays reserved and stored. Tests record this as a documented exception for anonymisation (BR35.2; see `code-quality-assessment.md`).
 - Notices are saved first and e-mail is sent later by `npm run timed:run`; nothing schedules it yet (README.md).
+- Two notice producers coexist. The U4 helper `notification_notify_family` (M038:45-57) writes only the in-app notice; the U5 `notice_send` (M050:306-391) writes the notice and a queued e-mail row in `email_deliveries` in the same transaction. Sign-up confirmation, admin assignment and admin place removal still use the U4 helper (see `code-quality-assessment.md`, QA-36-05).
+- Screens decide which actions to offer from read models (for example the duty `state`, the archive record), while the commands re-check the rule. When a read model lacks a field the command uses, the screen offers an action the command then refuses (QA-36-01, QA-36-07).
 
 ## Interaction Diagrams
 
@@ -131,6 +133,69 @@ sequenceDiagram
 ```
 
 Text fallback: a family row is skipped only while its load record exists. To-dos and books are recognised by a source key stored on the record itself.
+
+### Duty sign-up and its confirmation
+
+```mermaid
+sequenceDiagram
+  participant P as Parent duty detail
+  participant A as signUpAction
+  participant D as duty_sign_up
+  participant C as duty_sign_up_core
+  participant N as notification_after_place_added
+  participant Q as notice_send
+  P->>P: show form when state is available
+  P->>A: submit
+  A->>D: call with key and version
+  D->>C: run checks
+  C-->>D: refused DUTY_CLOSED when not open or started
+  C-->>D: success with place id
+  D->>N: confirm place
+  N->>N: insert in-app notice only
+  Note over N,Q: notice_send would also queue the e-mail row
+```
+
+Text fallback: the detail page offers the form from the view's `state`, which ignores `signup_open`. The command refuses a closed or started duty. A successful sign-up writes the confirmation through the in-app-only helper; the e-mail queue is written only by `notice_send`, which the cancellation decision uses.
+
+### Cancellation request and approval
+
+```mermaid
+sequenceDiagram
+  participant P as Parent cancellation page
+  participant A as requestCancellationAction
+  participant D as cancellation_request
+  participant L as cancellation_list
+  participant T as listApprovals adapter
+  participant W as Approval detail
+  P->>A: submit reason (form requires it)
+  A->>A: reject blank reason
+  A->>D: call with optional reason
+  D->>D: store trimmed reason or null, place pending
+  W->>T: list approvals
+  T->>L: read
+  L-->>T: reason, created_at, task_starts_at, status
+  T-->>W: id, title, state, version only
+  W->>W: fixed privacy text, no reason, no urgency
+```
+
+Text fallback: the database accepts a blank reason, but the form and the server action require one. The approval list function returns the reason and both times needed for an urgency label; the adapter keeps only id, title, state and version, and the detail page shows a fixed privacy text.
+
+### Restore and data lifecycle
+
+```mermaid
+flowchart TD
+  Archived[Archived family] --> Age{Removed 30 days ago or more}
+  Age -->|no| Grace[lifecycle_blockers: grace_period]
+  Age -->|yes| Eligible[lifecycle_list: eligible]
+  Archived --> Restore[family_restore]
+  Restore --> Check{archived and not anonymised}
+  Check -->|yes| Active[Family active again, at any age]
+  Eligible --> Run[lifecycle_run from the data lifecycle page]
+  Run --> Gone[Family leaves the list; page revalidates]
+  Gone --> Lost[Result message unmounts with the list item]
+```
+
+Text fallback: the 30-day window and the `hold` blocker are applied only by `lifecycle_blockers`. `family_restore` checks status and anonymisation, not age, so a family past the window can still be restored. After a lifecycle run the page re-renders without that family, and the result message inside its form goes with it. A repeated run returns the stored outcome with code `replayed`.
 
 ## Improvement Opportunities
 
