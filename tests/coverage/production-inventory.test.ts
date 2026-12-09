@@ -165,7 +165,9 @@ describe("honest executable denominator", () => {
     // the page-level result line of the data protection page (app/admin/_components: 2): 428 + 3.
     // The QA retest fixes add the bounded mail-delivery wait and the queued-mail retirement (scripts/qa: 2) and the
     // schedule paging rule and pager (app/teacher/_lib/paging.ts, SchedulePager.tsx): 431 + 4.
-    expect(inventory.length).toBe(435);
+    // The fresh QA seed fix adds the seed-size source (scripts/qa/seed-plan.ts) and the seed data check
+    // (scripts/qa/seed-check.ts): 435 + 2.
+    expect(inventory.length).toBe(437);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "scripts/qa/cli.ts",

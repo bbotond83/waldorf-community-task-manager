@@ -1,8 +1,8 @@
 # Local Acceptance Report
 
-- Git SHA: `fee83a1fc15ab56b87c19cf12fd40c7614bdb768`
+- Git SHA: `9396435add685de3fb5aca19c484808e1dca5322`
 - Manifest: `waldorf-scenarios-v1` (SHA-256 `4f59e9de71ece3e8a67d70090abbfd4a1107fa70c523e7c5a3e9faac1b33e5d7`)
-- Generated from evidence completed at: `2026-12-09T09:33:08.828Z`
+- Generated from evidence completed at: `2026-12-09T13:14:09.220Z`
 - Results: 31 PASS, 0 FAIL, 6 OUTSTANDING
 
 | Scenario | Target | Result | Tool | Artifact |
