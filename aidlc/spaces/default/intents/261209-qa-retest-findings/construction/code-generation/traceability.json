@@ -1,0 +1,31 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1", "FR1.2", "FR1.3", "FR1.4", "FR2.1", "FR2.2", "FR2.3", "FR2.4", "FR3.1", "FR3.2", "FR3.3", "FR4.1", "FR4.2", "FR4.3", "FR4.4", "FR4.5", "FR5.1", "FR5.2", "FR5.3", "NFR1", "NFR2", "NFR3", "NFR4", "NFR5"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "scripts/qa/deliver-until.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "tests/independent/browser/pilots-duty.spec.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "scripts/qa/deliver-until.test.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "scripts/qa/deliver-until.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "scripts/qa/retire-queued-mail.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "scripts/qa/cli.ts" },
+    { "id": "FR2.3", "status": "OK", "target": "scripts/qa/retire-queued-mail.ts" },
+    { "id": "FR2.4", "status": "OK", "target": "scripts/qa/retire-queued-mail.test.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "aidlc/spaces/default/intents/261209-qa-retest-findings/construction/code-generation/schedule-measurement.md" },
+    { "id": "FR3.2", "status": "OK", "target": "aidlc/spaces/default/intents/261209-qa-retest-findings/construction/code-generation/schedule-measurement.md" },
+    { "id": "FR3.3", "status": "OK", "target": "aidlc/spaces/default/intents/261209-qa-retest-findings/construction/code-generation/schedule-measurement.md" },
+    { "id": "FR4.1", "status": "OK", "target": "tests/integration/teacher-schedule-paging.test.tsx" },
+    { "id": "FR4.2", "status": "OK", "target": "app/teacher/schedule/page.tsx" },
+    { "id": "FR4.3", "status": "OK", "target": "app/teacher/_lib/paging.ts" },
+    { "id": "FR4.4", "status": "OK", "target": "app/teacher/schedule/_components/SchedulePager.tsx" },
+    { "id": "FR4.5", "status": "OK", "target": "app/teacher/schedule/page.tsx" },
+    { "id": "FR5.1", "status": "OK", "target": "verification/reports/local-acceptance.json" },
+    { "id": "FR5.2", "status": "OK", "target": "tests/integration/teacher-schedule-paging.test.tsx" },
+    { "id": "FR5.3", "status": "OK", "target": "aidlc/spaces/default/intents/261209-qa-retest-findings/construction/code-generation/code-summary.md" },
+    { "id": "NFR1", "status": "OK", "target": "scripts/timed-run.ts" },
+    { "id": "NFR2", "status": "OK", "target": "tests/coverage/production-inventory.test.ts" },
+    { "id": "NFR3", "status": "OK", "target": "tests/integration/teacher-schedule-paging.test.tsx" },
+    { "id": "NFR4", "status": "OK", "target": "scripts/verification/privacy-allowlist.json" },
+    { "id": "NFR5", "status": "OK", "target": "package.json" }
+  ],
+  "reverse": []
+}
