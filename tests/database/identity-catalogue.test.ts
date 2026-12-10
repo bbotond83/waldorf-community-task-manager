@@ -29,10 +29,7 @@ import { root } from "./stack-support.ts";
  * a later unit must append its own functions here. Internal helpers are executable by nobody.
  */
 const INTERNAL = "internal";
-export const ELEVATED: Record<
-  string,
-  "authenticated" | "service_role" | "auth_admin" | typeof INTERNAL
-> = {
+export const ELEVATED: Record<string, "authenticated" | "service_role" | typeof INTERNAL> = {
   // U1 building blocks and holds
   platform_actor_account: INTERNAL,
   platform_actor_role: INTERNAL,
@@ -78,8 +75,8 @@ export const ELEVATED: Record<
   account_find_by_email: "authenticated",
   scope_probe: "authenticated",
   // U2: admin access (the service-role key), before or outside a session
-  sign_in_lockout_check: "service_role",
-  sign_in_attempt_record: "service_role",
+  sign_in_attempt_reserve: "service_role",
+  sign_in_attempt_release: "service_role",
   sign_in_attempt_clear: "service_role",
   invitation_lookup: "service_role",
   invitation_reserve: "service_role",
@@ -91,8 +88,6 @@ export const ELEVATED: Record<
   identity_ban_mismatches: "service_role",
   // U2: the operator's command only (the schema owner)
   operator_first_super_admin: INTERNAL,
-  // U2: the password-verification hook, executable only by the sign-in service's own database role
-  password_verification_hook: "auth_admin",
   // U3 Directory and Settings: the reach helpers the policies call, the actor's family (internal), the
   // optional profile read, and the checked change functions of signed-in admins (BR32.6)
   directory_actor_family: INTERNAL,

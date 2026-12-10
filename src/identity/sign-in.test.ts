@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import {
   ACCOUNT_ID,
+  ATTEMPT_ID,
   envelope,
   fakeAdmin,
   fakeDatabase,
@@ -38,9 +39,9 @@ function setup(
   } = {},
 ) {
   const service = fakeService(options.service);
-  const admin = fakeAdmin({
-    sign_in_lockout_check: () => options.lockout ?? envelope("success", "open"),
-  });
+  const admin = fakeAdmin(
+    options.lockout ? { sign_in_attempt_reserve: () => options.lockout! } : {},
+  );
   const database = fakeDatabase({ active: options.active ?? true });
   const events = recordingEvents();
   const deps = {
@@ -60,7 +61,7 @@ const names = (calls: { name: string }[]) => calls.map((call) => call.name);
 describe("sign-in (W1; BR2.1 to BR2.3)", () => {
   beforeEach(() => resetHousekeepingClockForTests());
 
-  it("checks the lockout first, then the credentials, and on success clears the attempts and returns the tokens", async () => {
+  it("reserves the attempt first, then checks the credentials, and on success clears the attempts and returns the tokens", async () => {
     const { deps, service, admin, events } = setup();
     const result = await signIn({ email: "  Person@Example.test ", password: "password-1x" }, deps);
     assert.equal(result.state, "success");
@@ -68,8 +69,9 @@ describe("sign-in (W1; BR2.1 to BR2.3)", () => {
       assert.equal(result.data.accountId, ACCOUNT_ID);
       assert.ok(result.data.accessToken && result.data.refreshToken);
     }
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check", "sign_in_attempt_clear"]);
+    assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve", "sign_in_attempt_clear"]);
     assert.deepEqual(admin.calls[0]!.args, [{ p_email_hash: HASH }]);
+    assert.deepEqual(admin.calls[1]!.args, [{ p_email_hash: HASH }]);
     assert.deepEqual(service.calls[0]!.args, [EMAIL, "password-1x"]);
     assert.deepEqual(
       events.events.map((entry) => entry.event),
@@ -83,33 +85,30 @@ describe("sign-in (W1; BR2.1 to BR2.3)", () => {
     assert.equal(result.state, "denied");
     assert.equal(result.code, SIGN_IN_LOCKED);
     assert.equal(service.calls.length, 0);
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check"]);
+    assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve"]);
     assert.deepEqual(
       events.events.map((entry) => entry.event),
       ["lockout"],
     );
   });
 
-  it("answers a wrong password, an unknown address and a banned account with the same generic result and records one attempt each", async () => {
+  it("answers a wrong password, an unknown address and a banned account with the same generic result; the reservation is the one record, so one database call", async () => {
     for (const code of ["invalid_credentials", "user_not_found", "user_banned"]) {
       const { deps, admin } = setup({ service: { passwordSignIn: async () => rejected(code) } });
       const result = await signIn({ email: EMAIL, password: "password-1x" }, deps);
       assert.equal(result.state, "denied", code);
       assert.equal(result.code, SIGN_IN_INVALID, code);
-      assert.deepEqual(
-        names(admin.calls),
-        ["sign_in_lockout_check", "sign_in_attempt_record"],
-        code,
-      );
+      assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve"], code);
     }
   });
 
-  it("answers a rate-limited service with its own retryable code and records no attempt, so a burst never counts toward a lock", async () => {
+  it("answers a rate-limited service with its own retryable code and gives the attempt back, so a burst never counts toward a lock", async () => {
     const { deps, admin, events } = setup({ service: { passwordSignIn: async () => rateLimited } });
     const result = await signIn({ email: EMAIL, password: "password-1x" }, deps);
     assert.equal(result.state, "dependency-failure-retryable");
     assert.equal(result.code, SIGN_IN_RATE_LIMITED);
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check"]);
+    assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve", "sign_in_attempt_release"]);
+    assert.deepEqual(admin.calls[1]!.args, [{ p_email_hash: HASH, p_attempt_id: ATTEMPT_ID }]);
     assert.deepEqual(
       events.events.map((entry) => entry.event),
       ["sign_in_failure"],
@@ -121,7 +120,7 @@ describe("sign-in (W1; BR2.1 to BR2.3)", () => {
     const result = await signIn({ email: EMAIL, password: "password-1x" }, deps);
     assert.equal(result.code, SIGN_IN_INVALID);
     assert.deepEqual(names(service.calls), ["passwordSignIn", "signOut"]);
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check", "sign_in_attempt_record"]);
+    assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve"]);
   });
 
   it("answers malformed input like a wrong password without any call", async () => {
@@ -137,25 +136,16 @@ describe("sign-in (W1; BR2.1 to BR2.3)", () => {
     }
   });
 
-  it("returns a retryable result, creating no session and recording no attempt, when a dependency is down", async () => {
+  it("returns a retryable result, creating no session and keeping no attempt, when a dependency is down", async () => {
     const down = setup({ service: { passwordSignIn: async () => unavailable } });
     assert.equal(
       (await signIn({ email: EMAIL, password: "password-1x" }, down.deps)).state,
       "dependency-failure-retryable",
     );
-    assert.deepEqual(names(down.admin.calls), ["sign_in_lockout_check"]);
-
-    const lockoutDown = setup();
-    lockoutDown.deps.admin.callFunction = async () => ({ ok: false, kind: "unavailable" });
-    assert.equal(
-      (await signIn({ email: EMAIL, password: "password-1x" }, lockoutDown.deps)).state,
-      "dependency-failure-retryable",
-    );
-    assert.equal(
-      lockoutDown.service.calls.length,
-      0,
-      "nothing is checked when the lockout cannot be",
-    );
+    assert.deepEqual(names(down.admin.calls), [
+      "sign_in_attempt_reserve",
+      "sign_in_attempt_release",
+    ]);
 
     const dbDown = setup({ active: "unavailable" });
     assert.equal(
@@ -167,6 +157,103 @@ describe("sign-in (W1; BR2.1 to BR2.3)", () => {
       ["passwordSignIn", "signOut"],
       "the session that was just issued is ended",
     );
+    assert.deepEqual(
+      names(dbDown.admin.calls),
+      ["sign_in_attempt_reserve", "sign_in_attempt_release"],
+      "a failed session-active check is no fault of the person",
+    );
+  });
+
+  it("refuses the sign-in when the reserve step cannot be reached or answers something unexpected, and never calls the sign-in service (fail closed)", async () => {
+    const unreachable = setup();
+    unreachable.deps.admin.callFunction = async () => ({ ok: false, kind: "unavailable" });
+    const first = await signIn({ email: EMAIL, password: "password-1x" }, unreachable.deps);
+    assert.equal(first.state, "dependency-failure-retryable");
+    assert.equal(
+      unreachable.service.calls.length,
+      0,
+      "nothing is checked when the lockout cannot be",
+    );
+    assert.deepEqual(
+      unreachable.events.events.map((entry) => [entry.event, entry.code]),
+      [["lockout_step_failed", "reserve"]],
+    );
+
+    for (const answer of [
+      envelope("denied", "admin_access_required"),
+      envelope("success", "odd"),
+    ]) {
+      const odd = setup({ lockout: answer });
+      const result = await signIn({ email: EMAIL, password: "password-1x" }, odd.deps);
+      assert.equal(result.state, "dependency-failure-retryable");
+      assert.equal(odd.service.calls.length, 0);
+    }
+  });
+
+  it("keeps the sign-in when the clear fails after a correct password, and says so in one event line", async () => {
+    const { deps, events } = setup();
+    deps.admin.callFunction = async (name) =>
+      name === "sign_in_attempt_clear"
+        ? { ok: false, kind: "unavailable" }
+        : envelope("success", "reserved", null, { attempt_id: ATTEMPT_ID });
+    const result = await signIn({ email: EMAIL, password: "password-1x" }, deps);
+    assert.equal(result.state, "success");
+    assert.deepEqual(
+      events.events.map((entry) => [entry.event, entry.code]),
+      [
+        ["lockout_step_failed", "clear"],
+        ["sign_in_success", undefined],
+      ],
+    );
+  });
+
+  it("answers as before when the release fails after a service outage, and says so in one event line", async () => {
+    const { deps, events } = setup({ service: { passwordSignIn: async () => unavailable } });
+    deps.admin.callFunction = async (name) =>
+      name === "sign_in_attempt_release"
+        ? { ok: false, kind: "unavailable" }
+        : envelope("success", "reserved", null, { attempt_id: ATTEMPT_ID });
+    const result = await signIn({ email: EMAIL, password: "password-1x" }, deps);
+    assert.equal(result.state, "dependency-failure-retryable");
+    assert.deepEqual(
+      events.events.map((entry) => [entry.event, entry.code]),
+      [["lockout_step_failed", "release"]],
+    );
+  });
+
+  it("lets only as many simultaneous wrong guesses reach the sign-in service as the lock allows (NFR1.1)", async () => {
+    // A reserve step that behaves like the database one: serialised, five attempts then locked. Four are already counted.
+    let counted = 4;
+    const { deps, service } = setup({
+      service: { passwordSignIn: async () => rejected("invalid_credentials") },
+    });
+    deps.admin.callFunction = async (name) => {
+      if (name !== "sign_in_attempt_reserve") return envelope("success", "ok");
+      await Promise.resolve();
+      if (counted >= 5) return envelope("success", "locked");
+      counted += 1;
+      return envelope("success", "reserved", null, { attempt_id: ATTEMPT_ID });
+    };
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () => signIn({ email: EMAIL, password: "wrong-guess-1" }, deps)),
+    );
+    assert.equal(service.calls.length, 1, "exactly one guess is checked");
+    assert.equal(results.filter((result) => result.code === SIGN_IN_LOCKED).length, 9);
+    assert.equal(results.filter((result) => result.code === SIGN_IN_INVALID).length, 1);
+  });
+
+  it("never writes the address into the lockout_step_failed line", async () => {
+    const lines: string[] = [];
+    const { deps } = setup();
+    deps.admin.callFunction = async () => ({ ok: false, kind: "unavailable" });
+    await signIn(
+      { email: EMAIL, password: "password-1x" },
+      { ...deps, events: createEventEmitter({ secret: SECRET, sink: (line) => lines.push(line) }) },
+    );
+    assert.equal(lines.length, 1);
+    assert.equal(JSON.parse(lines[0]!).event, "lockout_step_failed");
+    assert.equal(JSON.parse(lines[0]!).code, "reserve");
+    assert.equal(lines[0]!.includes(EMAIL) || lines[0]!.includes("example.test"), false);
   });
 
   it("never writes the address, the password or a token into an event line", async () => {

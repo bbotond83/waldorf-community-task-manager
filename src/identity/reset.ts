@@ -10,6 +10,7 @@ import type { AdminAccess } from "./admin-client.ts";
 import type { TokenPair } from "./cookies.ts";
 import { isPlausibleEmail, keyedHash, normalizeEmail } from "./crypto.ts";
 import type { EventEmitter } from "./events.ts";
+import { clearAttempts } from "./lockout.ts";
 import { checkPassword } from "./password.ts";
 import type { SignInService } from "./service.ts";
 
@@ -99,11 +100,9 @@ export async function completePasswordReset(
 
   // The lockout ends as soon as the password has changed, before the other sessions are touched: a person who
   // was locked out must be able to sign in with the new password even when ending the other sessions fails
-  // below (review R-12). The result is ignored on purpose; a failed clear never changes the outcome of the reset.
-  await deps.admin.callFunction("sign_in_attempt_clear", {
-    p_email_hash: keyedHash(normalizeEmail(session.email), deps.emailKeySecret, "email"),
-    p_user_id: session.userId,
-  });
+  // below (review R-12). A failed clear never changes the outcome of the reset; it is reported as an event line.
+  const resetEmail = normalizeEmail(session.email);
+  await clearAttempts(deps, resetEmail, keyedHash(resetEmail, deps.emailKeySecret, "email"));
 
   // Every other session of the account ends (BR2.12); the person's new session stays.
   let removed = false;

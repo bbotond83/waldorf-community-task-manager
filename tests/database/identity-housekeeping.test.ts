@@ -70,11 +70,12 @@ for (const schema of IDENTITY_SCHEMAS) {
         "insert into sign_in_attempts (email_hash, attempted_at) select $1, now() - make_interval(secs => s) from unnest(array[930, 90, 85, 80, 75]) as s",
         [hash],
       );
-      const before = await callAs(db, schema, asServiceRole, "sign_in_lockout_check($1)", [hash]);
-      assert.equal(before.code, "locked");
+      const isLocked = async () =>
+        (await db.query("select identity_sign_in_locked($1) as locked", [hash])).rows[0]
+          .locked as boolean;
+      assert.equal(await isLocked(), true);
       await housekeeping();
-      const after = await callAs(db, schema, asServiceRole, "sign_in_lockout_check($1)", [hash]);
-      assert.equal(after.code, "locked");
+      assert.equal(await isLocked(), true);
       assert.equal(await count(db, "sign_in_attempts"), 5);
     });
 

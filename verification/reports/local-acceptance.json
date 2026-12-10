@@ -1,9 +1,9 @@
 {
   "schemaVersion": "waldorf-acceptance-report-v1",
-  "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+  "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
   "manifestVersion": "waldorf-scenarios-v1",
   "manifestSha256": "4f59e9de71ece3e8a67d70090abbfd4a1107fa70c523e7c5a3e9faac1b33e5d7",
-  "generatedAt": "2026-12-09T13:14:09.220Z",
+  "generatedAt": "2026-12-09T18:39:46.766Z",
   "counts": {
     "pass": 31,
     "fail": 0,
@@ -30,12 +30,12 @@
       "tool": "npm run verify:manifests",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:08:11.720Z",
-      "finishedAt": "2026-12-09T12:08:11.872Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T17:43:59.199Z",
+      "finishedAt": "2026-12-09T17:43:59.322Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/manifests.log",
       "exitCode": 0,
-      "durationMs": 152
+      "durationMs": 123
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -59,12 +59,12 @@
       "tool": "npm run smoke:start",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:13.850Z",
-      "finishedAt": "2026-12-09T12:44:16.465Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:41.016Z",
+      "finishedAt": "2026-12-09T18:11:43.605Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/smoke.log",
       "exitCode": 0,
-      "durationMs": 2615
+      "durationMs": 2589
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -89,12 +89,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -118,12 +118,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -150,12 +150,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -179,12 +179,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -209,12 +209,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -236,12 +236,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -263,12 +263,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -292,12 +292,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -324,12 +324,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -353,12 +353,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -381,12 +381,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -409,12 +409,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -437,12 +437,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -465,12 +465,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -493,12 +493,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -524,12 +524,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -555,12 +555,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -582,12 +582,12 @@
       "tool": "npm test",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:08:34.241Z",
-      "finishedAt": "2026-12-09T12:08:48.523Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T17:44:17.919Z",
+      "finishedAt": "2026-12-09T17:44:29.870Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/tests.log",
       "exitCode": 0,
-      "durationMs": 14282
+      "durationMs": 11951
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -614,12 +614,12 @@
       "tool": "npm run verify:security",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:06.591Z",
-      "finishedAt": "2026-12-09T12:44:08.717Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:34.342Z",
+      "finishedAt": "2026-12-09T18:11:36.426Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/security.log",
       "exitCode": 0,
-      "durationMs": 2126
+      "durationMs": 2084
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -643,12 +643,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:08:11.597Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T17:43:59.104Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/aggregate.log",
       "exitCode": 0,
-      "durationMs": 3957608
+      "durationMs": 3347649
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -670,12 +670,12 @@
       "tool": "npm run verify:no-deploy",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:06.591Z",
-      "finishedAt": "2026-12-09T12:44:08.717Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:34.342Z",
+      "finishedAt": "2026-12-09T18:11:36.426Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/security.log",
       "exitCode": 0,
-      "durationMs": 2126
+      "durationMs": 2084
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -696,12 +696,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -722,12 +722,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -748,12 +748,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -775,12 +775,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -801,12 +801,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -830,12 +830,12 @@
       "tool": "npm run verify:manifests",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:08:11.720Z",
-      "finishedAt": "2026-12-09T12:08:11.872Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T17:43:59.199Z",
+      "finishedAt": "2026-12-09T17:43:59.322Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/manifests.log",
       "exitCode": 0,
-      "durationMs": 152
+      "durationMs": 123
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -856,12 +856,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -882,12 +882,12 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "chromium,firefox,mobile-chrome",
       "result": "PASS",
-      "startedAt": "2026-12-09T12:44:16.465Z",
-      "finishedAt": "2026-12-09T13:14:09.216Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:11:43.605Z",
+      "finishedAt": "2026-12-09T18:39:46.762Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/browser.log",
       "exitCode": 0,
-      "durationMs": 1792751
+      "durationMs": 1683157
     },
     {
       "schemaVersion": "waldorf-evidence-v1",
@@ -910,9 +910,9 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "safari-desktop",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     },
@@ -937,9 +937,9 @@
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "browser": "mobile-safari",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     },
@@ -962,9 +962,9 @@
       "tool": "future linked-target suite",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     },
@@ -987,9 +987,9 @@
       "tool": "future linked-target suite",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     },
@@ -1012,9 +1012,9 @@
       "tool": "future linked-target suite",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     },
@@ -1036,9 +1036,9 @@
       "tool": "future approved deployment workflow",
       "toolVersion": "node=v24.22.0;npm=11.19.1",
       "result": "OUTSTANDING",
-      "startedAt": "2026-12-09T13:14:09.220Z",
-      "finishedAt": "2026-12-09T13:14:09.220Z",
-      "gitSha": "9396435add685de3fb5aca19c484808e1dca5322",
+      "startedAt": "2026-12-09T18:39:46.766Z",
+      "finishedAt": "2026-12-09T18:39:46.766Z",
+      "gitSha": "7646f3263ac64a6dec21ff3ac0059b6db4c5d913",
       "artifactPath": ".verification/logs/outstanding.log",
       "durationMs": 0
     }

@@ -57,14 +57,6 @@ minimum_password_length = 8
 
 password_requirements = "letters_digits"
 
-# The password-verification hook (U2 owner decision, BR2.3): the sign-in service calls this database
-# function for every password attempt, so five wrong passwords in 15 minutes lock the account for direct
-# calls to the service too. The hook can name one schema; the default schema is wired (worker schemas hold
-# the same function for tests of their own).
-[auth.hook.password_verification_attempt]
-enabled = true
-uri = "pg-functions://postgres/public/password_verification_hook"
-
 [auth.sessions]
 inactivity_timeout = "720h"
 

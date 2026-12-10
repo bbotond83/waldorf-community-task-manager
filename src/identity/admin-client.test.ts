@@ -92,14 +92,14 @@ describe("the server-only admin access (BR2.16, BR2.23)", () => {
 
   it("calls only the named admin-access functions, in the configured schema", async () => {
     const { admin, seen } = adminWith(() =>
-      json(200, { state: "success", reference: null, code: "open", extra: 5 }),
+      json(200, { state: "success", reference: null, code: "reserved", extra: 5 }),
     );
-    const result = await admin.callFunction("sign_in_lockout_check", { p_email_hash: "h" });
+    const result = await admin.callFunction("sign_in_attempt_reserve", { p_email_hash: "h" });
     assert.deepEqual(result, {
       ok: true,
-      value: { state: "success", reference: null, code: "open", fields: { extra: 5 } },
+      value: { state: "success", reference: null, code: "reserved", fields: { extra: 5 } },
     });
-    assert.equal(seen[0]!.url, "http://127.0.0.1:54321/rest/v1/rpc/sign_in_lockout_check");
+    assert.equal(seen[0]!.url, "http://127.0.0.1:54321/rest/v1/rpc/sign_in_attempt_reserve");
     const headers = seen[0]!.init.headers as Record<string, string>;
     assert.equal(headers["Content-Profile"], "worker_2");
     assert.equal(headers["Accept-Profile"], "worker_2");

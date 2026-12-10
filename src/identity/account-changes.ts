@@ -11,6 +11,7 @@ import type { DatabaseClient } from "../runtime/database/client.ts";
 import type { AdminAccess, AdminFunctionResult } from "./admin-client.ts";
 import { generateToken, hashToken, isPlausibleEmail, keyedHash, normalizeEmail } from "./crypto.ts";
 import type { EventEmitter } from "./events.ts";
+import { clearAttempts, releaseAttempt, reserveAttempt } from "./lockout.ts";
 import type { AccountMailer, InvitationMailer } from "./mail.ts";
 import { checkPassword } from "./password.ts";
 import type { ServiceOutcome, SignInService } from "./service.ts";
@@ -92,23 +93,27 @@ export async function verifyCurrentPassword(
   const email = normalizeEmail(caller.email);
   const emailHash = keyedHash(email, deps.emailKeySecret, "email");
 
-  const lockout = await deps.admin.callFunction("sign_in_lockout_check", {
-    p_email_hash: emailHash,
-  });
-  if (!lockout.ok || lockout.value.state !== "success") return retryableFailure(retry);
-  if (lockout.value.code === "locked") {
+  // The same one-step reserve as the sign-in screen, so this check cannot be used to guess faster (FR2).
+  const reservation = await reserveAttempt(deps, email, emailHash);
+  if (reservation.kind === "failed") return retryableFailure(retry);
+  if (reservation.kind === "locked") {
     deps.events.emit("lockout", { account: caller.accountId });
     return denied(PASSWORD_LOCKED);
   }
 
   const verified = await deps.service.passwordSignIn(email, password);
   if (!verified.ok) {
-    if (verified.kind !== "rejected") return retryableFailure(retry);
-    await deps.admin.callFunction("sign_in_attempt_record", { p_email_hash: emailHash });
+    if (verified.kind !== "rejected") {
+      await releaseAttempt(deps, email, emailHash, reservation.attemptId);
+      return retryableFailure(retry);
+    }
+    // The reservation stays counted: it is the failure record.
     return validation({ currentPassword: "wrong" }, PASSWORD_CURRENT_WRONG);
   }
   // The check opened a throwaway session of its own; it is closed so no extra sign-in is left behind.
   await deps.service.signOut(verified.value.accessToken);
+  // A correct current password never counts against the person (five correct confirmations must not lock).
+  await clearAttempts(deps, email, emailHash);
   return undefined;
 }
 
@@ -130,8 +135,6 @@ export async function changePassword(
   if (input.newPassword === input.currentPassword) {
     return validation({ newPassword: "same" }, PASSWORD_SAME);
   }
-  const email = normalizeEmail(caller.email);
-  const emailHash = keyedHash(email, deps.emailKeySecret, "email");
   const checked = await verifyCurrentPassword(caller, input.currentPassword, deps, retry);
   if (checked) return checked as ApplicationResult<PasswordChangeData>;
 
@@ -141,10 +144,6 @@ export async function changePassword(
       ? validation({ newPassword: "rejected" }, PASSWORD_REJECTED)
       : retryableFailure(retry);
   }
-  await deps.admin.callFunction("sign_in_attempt_clear", {
-    p_email_hash: emailHash,
-    p_user_id: caller.accountId,
-  });
 
   let removed = false;
   for (let attempt = 0; attempt < REMOVE_ATTEMPTS && !removed; attempt += 1) {

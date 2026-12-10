@@ -47,21 +47,6 @@ test("COMP-ID-LOCK five wrong passwords block the valid password, then the ordin
     (await one(qa.db, "select identity_sign_in_locked($1) as blocked", [attempt.email_hash]))
       .blocked,
   ).toBe(false);
-  const auth = await one(
-    qa.db,
-    "select encode(sha256(convert_to('hook:'||id::text,'UTF8')),'hex') as digest from auth.users where email=$1",
-    [person.email],
-  );
-  const hookAttempts = await one(
-    qa.db,
-    "select count(*)::int as n from public.sign_in_attempts where email_hash=$1 and attempted_at>=$2",
-    [auth.digest, instant],
-  );
-  expect(hookAttempts.n).toBe(5);
-  await qa.db.query(
-    "update public.sign_in_attempts set attempted_at=now()-interval '16 minutes' where email_hash=$1 and attempted_at>=$2",
-    [auth.digest, instant],
-  );
   const reopened = await qa.as(person);
   await reopened.goto("/szulo/fiokom");
   await expect(reopened.getByTestId("account-page")).toBeVisible();

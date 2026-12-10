@@ -78,7 +78,7 @@ describe("CI workflow configuration (BR10.2, FR10.3)", () => {
       "probe",
       "housekeeping",
       "catalogue",
-      "hook",
+      "password-rule",
       "operator",
       "server",
       "config",

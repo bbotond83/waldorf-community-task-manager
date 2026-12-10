@@ -18,6 +18,16 @@ describe("structured security event lines (NFR1.17, NFR1.18)", () => {
     assert.deepEqual(JSON.parse(lines[0]!), { event: "sign_out", at: "2026-10-13T10:00:00.000Z" });
   });
 
+  it("writes the lockout_step_failed line with the reason code and only a keyed hash of the address (NFR2.5)", () => {
+    lines.length = 0;
+    emitter.emit("lockout_step_failed", { address: "Person@Example.test" }, "reserve");
+    const line = JSON.parse(lines[0]!);
+    assert.equal(line.event, "lockout_step_failed");
+    assert.equal(line.code, "reserve");
+    assert.match(line.subject, /^[a-f0-9]{64}$/);
+    assert.equal(lines[0]!.toLowerCase().includes("example.test"), false);
+  });
+
   it("identifies an account or an address only by a keyed hash, never by the value", () => {
     lines.length = 0;
     emitter.emit("sign_in_success", { account: "11111111-1111-4111-8111-111111111111" });

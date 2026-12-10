@@ -96,6 +96,9 @@ export const envelope = (
   fields: Record<string, unknown> = {},
 ): ServiceOutcome<AdminFunctionResult> => ({ ok: true, value: { state, code, reference, fields } });
 
+/** The id the fake lockout reserve step hands out for a reserved attempt. */
+export const ATTEMPT_ID = "5e1f0a52-7d0c-4d63-9d3a-0a4c9a1b2c3d";
+
 export type FakeAdmin = AdminAccess & { calls: Call[] };
 
 export function fakeAdmin(
@@ -124,7 +127,12 @@ export function fakeAdmin(
     async callFunction(name, args) {
       calls.push({ name, args: [args] });
       const handler = handlers[name];
-      return handler ? handler(args as Record<string, unknown>) : envelope("success", "ok");
+      if (handler) return handler(args as Record<string, unknown>);
+      // The lockout's reserve step answers "reserved" with an attempt id unless a test says otherwise.
+      if (name === "sign_in_attempt_reserve") {
+        return envelope("success", "reserved", null, { attempt_id: ATTEMPT_ID });
+      }
+      return envelope("success", "ok");
     },
   };
 }

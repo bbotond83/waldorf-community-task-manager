@@ -216,5 +216,13 @@
     "scope": "bugfix",
     "status": "complete",
     "request": "b9432290"
+  },
+  {
+    "uuid": "01a25b3e-b274-739f-a932-329bb7fc3da6",
+    "slug": "app-side-lockout",
+    "dirName": "261209-app-side-lockout",
+    "scope": "security-patch",
+    "status": "complete",
+    "request": "4e13ca70"
   }
 ]

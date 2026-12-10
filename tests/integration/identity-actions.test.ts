@@ -86,10 +86,7 @@ function install(
   } = {},
 ) {
   const service = fakeService(parts.service);
-  const admin = fakeAdmin(
-    { sign_in_lockout_check: () => envelope("success", "open"), ...parts.admin },
-    parts.users,
-  );
+  const admin = fakeAdmin(parts.admin, parts.users);
   const events = recordingEvents();
   state.runtime = {
     settings: {
@@ -146,7 +143,7 @@ describe("signInAction (W1)", () => {
   });
 
   it("returns the locked message for a locked address and the temporary message when the service is down", async () => {
-    install({ admin: { sign_in_lockout_check: () => envelope("success", "locked") } });
+    install({ admin: { sign_in_attempt_reserve: () => envelope("success", "locked") } });
     expect(
       (await signInAction(idle, form({ email: "person@example.test", password: "x1xxxxxx" })))
         .message,
