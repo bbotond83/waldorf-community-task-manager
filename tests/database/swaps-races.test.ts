@@ -223,7 +223,9 @@ for (const schema of DIRECTORY_SCHEMAS) {
           1,
           `run ${run}: ${JSON.stringify(answers)}`,
         );
-        assert.ok(["applied", "declined"].includes(String((await requestRow(db, id)).status)));
+        // A refusal ends the request as "rejected" (reason "declined"); either side may win the race.
+        const status = String((await requestRow(db, id)).status);
+        assert.ok(["applied", "rejected"].includes(status), `run ${run}: ${status}`);
         await assertConsistent(`run ${run}`);
       }
     });
