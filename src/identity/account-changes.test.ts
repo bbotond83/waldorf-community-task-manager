@@ -107,8 +107,9 @@ describe("changing the own password (BR33)", () => {
     assert.equal(result.state, "success");
     assert.deepEqual(names(service.calls), ["passwordSignIn", "signOut", "updatePassword"]);
     assert.equal(service.calls[2]!.args[0], caller.accessToken);
+    // The clear happens once, inside the current-password check (no second clear after the update).
     assert.deepEqual(names(admin.calls), [
-      "sign_in_lockout_check",
+      "sign_in_attempt_reserve",
       "sign_in_attempt_clear",
       "sessions_remove",
       "account_password_changed",
@@ -137,13 +138,17 @@ describe("changing the own password (BR33)", () => {
     const result = await changePassword(caller, { currentPassword: OLD, newPassword: NEW }, deps);
     assert.equal(result.state, "validation");
     assert.equal(result.code, PASSWORD_CURRENT_WRONG);
-    assert.ok(names(admin.calls).includes("sign_in_attempt_record"));
+    assert.deepEqual(
+      names(admin.calls),
+      ["sign_in_attempt_reserve"],
+      "the reservation is the record",
+    );
     assert.equal(names(service.calls).includes("updatePassword"), false);
   });
 
   it("is refused while the address is locked, without calling the sign-in service", async () => {
     const { deps, service, events } = setup({
-      handlers: { sign_in_lockout_check: () => envelope("success", "locked") },
+      handlers: { sign_in_attempt_reserve: () => envelope("success", "locked") },
     });
     const result = await changePassword(caller, { currentPassword: OLD, newPassword: NEW }, deps);
     assert.equal(result.state, "denied");
@@ -160,10 +165,51 @@ describe("changing the own password (BR33)", () => {
       { ...a.deps, admin: a.admin },
     );
     assert.equal(first.state, "dependency-failure-retryable");
+    assert.equal(
+      a.service.calls.length,
+      0,
+      "nothing is checked when the lockout cannot be reserved",
+    );
+    assert.deepEqual(
+      a.events.events.map((entry) => [entry.event, entry.code]),
+      [["lockout_step_failed", "reserve"]],
+    );
     const b = setup({ service: { passwordSignIn: async () => unavailable } });
     const second = await changePassword(caller, { currentPassword: OLD, newPassword: NEW }, b.deps);
     assert.equal(second.state, "dependency-failure-retryable");
     assert.equal(names(b.service.calls).includes("updatePassword"), false);
+    assert.deepEqual(
+      names(b.admin.calls),
+      ["sign_in_attempt_reserve", "sign_in_attempt_release"],
+      "an outage of the sign-in service is given back",
+    );
+  });
+
+  it("never lets five correct confirmations in a row count against the person", async () => {
+    const { deps, admin } = setup();
+    for (let round = 0; round < 5; round += 1) {
+      const result = await changePassword(
+        caller,
+        { currentPassword: OLD, newPassword: `${NEW}${round}` },
+        deps,
+      );
+      assert.equal(result.state, "success");
+    }
+    const lockoutCalls = names(admin.calls).filter((name) => name.startsWith("sign_in_attempt_"));
+    assert.deepEqual(
+      lockoutCalls,
+      Array.from({ length: 5 }, () => ["sign_in_attempt_reserve", "sign_in_attempt_clear"]).flat(),
+    );
+  });
+
+  it("keeps the change when the clear fails after a correct current password, with one event line", async () => {
+    const { deps, events } = setup({ handlers: { sign_in_attempt_clear: () => unavailable } });
+    const result = await changePassword(caller, { currentPassword: OLD, newPassword: NEW }, deps);
+    assert.equal(result.state, "success");
+    assert.deepEqual(
+      events.events.map((entry) => [entry.event, entry.code]),
+      [["lockout_step_failed", "clear"]],
+    );
   });
 
   it("reports a password the service refuses and a service that is down", async () => {
@@ -467,20 +513,24 @@ describe("asking for a new address needs the current password (BR34.1)", () => {
     const result = await requestEmailChangeChecked(caller, input, deps);
     assert.equal(result.state, "success");
     assert.deepEqual(names(service.calls), ["passwordSignIn", "signOut"]);
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check", "email_change_request"]);
+    assert.deepEqual(names(admin.calls), [
+      "sign_in_attempt_reserve",
+      "sign_in_attempt_clear",
+      "email_change_request",
+    ]);
   });
 
-  it("counts a wrong password towards the lockout and never reaches the database command", async () => {
+  it("counts a wrong password towards the lockout (the reservation stays) and never reaches the database command", async () => {
     const { deps, admin } = setup({ service: { passwordSignIn: async () => rejected() } });
     const result = await requestEmailChangeChecked(caller, input, deps);
     assert.equal(result.state, "validation");
     assert.equal(result.code, PASSWORD_CURRENT_WRONG);
-    assert.deepEqual(names(admin.calls), ["sign_in_lockout_check", "sign_in_attempt_record"]);
+    assert.deepEqual(names(admin.calls), ["sign_in_attempt_reserve"]);
   });
 
   it("refuses a locked address before the service is asked", async () => {
     const { deps, service } = setup({
-      handlers: { sign_in_lockout_check: () => envelope("success", "locked") },
+      handlers: { sign_in_attempt_reserve: () => envelope("success", "locked") },
     });
     const result = await requestEmailChangeChecked(caller, input, deps);
     assert.equal(result.state, "denied");

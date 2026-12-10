@@ -129,7 +129,6 @@ describe("using a reset link (BR2.4, BR2.12)", () => {
     assert.deepEqual(admin.calls[0]!.args, [
       {
         p_email_hash: keyedHash("person@example.test", SECRET, "email"),
-        p_user_id: ACCOUNT_ID,
       },
     ]);
     assert.deepEqual(admin.calls[1], {
@@ -235,6 +234,17 @@ describe("using a reset link (BR2.4, BR2.12)", () => {
     const succeeded = await completePasswordReset(input, clearFails.deps);
     assert.equal(succeeded.state, "success");
     assert.ok(names(clearFails.admin.calls).includes("sessions_remove"), "the sessions still end");
+    assert.deepEqual(
+      clearFails.events.events.filter((entry) => entry.event === "lockout_step_failed"),
+      [
+        {
+          event: "lockout_step_failed",
+          subject: { address: "person@example.test" },
+          code: "clear",
+        },
+      ],
+      "the failed clear is reported as one event line",
+    );
 
     // Both the clear and the session removal fail: the terminal result is the same as when only the removal fails.
     const bothFail = setup({

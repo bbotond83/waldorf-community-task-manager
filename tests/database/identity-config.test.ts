@@ -139,18 +139,10 @@ describe("sign-in service configuration read back from the running stack", () =>
     }
   });
 
-  it("registers the password-verification hook and the password character rule with the sign-in service", async () => {
+  it("registers the password character rule with the sign-in service and no password-verification hook (the lockout is in the app)", async () => {
     const env = await authEnvironment();
-    assert.equal(tomlValue("auth.hook.password_verification_attempt", "enabled"), "true");
-    assert.equal(
-      tomlValue("auth.hook.password_verification_attempt", "uri"),
-      "pg-functions://postgres/public/password_verification_hook",
-    );
-    assert.equal(env.GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED, "true");
-    assert.equal(
-      env.GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_URI,
-      "pg-functions://postgres/public/password_verification_hook",
-    );
+    assert.equal(tomlValue("auth.hook.password_verification_attempt", "enabled"), undefined);
+    assert.equal(env.GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED, undefined);
     assert.equal(tomlValue("auth", "password_requirements"), "letters_digits");
     assert.match(
       env.GOTRUE_PASSWORD_REQUIRED_CHARACTERS ?? "",

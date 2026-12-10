@@ -36,8 +36,8 @@ export interface AdminAccess {
 
 /** The admin-access functions of the elevated list (BR2.23); the privilege test keeps the database in step. */
 export const ADMIN_FUNCTIONS = [
-  "sign_in_lockout_check",
-  "sign_in_attempt_record",
+  "sign_in_attempt_reserve",
+  "sign_in_attempt_release",
   "sign_in_attempt_clear",
   "account_recovery_check",
   "invitation_lookup",

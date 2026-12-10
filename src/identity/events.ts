@@ -9,6 +9,8 @@ export type SecurityEventCode =
   | "sign_in_success"
   | "sign_in_failure"
   | "lockout"
+  // A step of the app-side lockout failed: the reason code is reserve, release or clear.
+  | "lockout_step_failed"
   | "sign_out"
   | "invitation_created"
   | "invitation_resent"

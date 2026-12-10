@@ -8,6 +8,7 @@ import { filterFamilies, normalizeForSearch } from "../../src/runtime/directory-
 import { ACCOUNT_IDS, requestWorld } from "../support/request-world.ts";
 import { DIRECTORY_FIXTURE, removedParent } from "../support/port-doubles.ts";
 import {
+  ATTEMPT_ID,
   envelope,
   fakeAdmin,
   fakeDatabase,
@@ -490,7 +491,11 @@ describe("the account panels of Fiókom", () => {
 
     const failing = installIdentity({});
     failing.admin.callFunction = async (name) =>
-      name === "sessions_remove" ? envelope("terminal") : envelope("success", "ok");
+      name === "sessions_remove"
+        ? envelope("terminal")
+        : name === "sign_in_attempt_reserve"
+          ? envelope("success", "reserved", null, { attempt_id: ATTEMPT_ID })
+          : envelope("success", "ok");
     const partial = await changePasswordAction({ state: "initial" }, form(fields));
     expect(partial.state).toBe("success");
     expect(partial.message).toContain("többi bejelentkezést nem sikerült kijelentkeztetni");

@@ -36,7 +36,7 @@ export const HELP = `Usage: npm run test:database:moved-clock -- <YYYY-MM-DD> [o
   --wipe-app-data        accepts that the run may empty or change the local app data. It is required
                          unless the pattern is exactly "in worker_1" to "in worker_4" AND test files
                          are named, none of them seed, reset, identity-config, identity-email-change
-                         or identity-hook (these work on the app data)
+                         or identity-password-rule (these work on the app data)
   --cleanup              only remove a pretend clock left by a killed run
   --override-lock        only after a run was killed: take over the lock it left behind. Never use
                          it while another run is still going
@@ -174,7 +174,7 @@ export const APP_DATA_FILES: readonly string[] = [
   "reset",
   "identity-config",
   "identity-email-change",
-  "identity-hook",
+  "identity-password-rule",
 ].map((name) => `tests/database/${name}.test.ts`);
 
 const WORKER_COPY_PATTERN = /^in worker_[1-4]$/;

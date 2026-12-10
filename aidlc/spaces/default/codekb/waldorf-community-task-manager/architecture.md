@@ -1,6 +1,6 @@
 # Architecture
 
-Migration shorthand: `Mnnn` is the file in `supabase/migrations/` whose name starts with `20261nnn` (`M050` is `20261050_notices_and_timed_run.sql`).
+Migration shorthand: `Mnnn` is the file in `supabase/migrations/` whose name starts with `20261nnn` (`M020` is `20261020_identity_password_hook.sql`).
 
 ## System Overview
 
@@ -23,7 +23,9 @@ flowchart TD
   Prod --> Facades
   Prod --> Ports[src/data]
   Ports --> DB[(Postgres functions and RLS)]
-  Identity --> DB
+  Identity --> Auth[Sign-in service GoTrue]
+  Identity -->|admin key, named functions| DB
+  Auth -->|password hook| DB
   Identity --> Mail[Mail server]
   Timed[scripts/timed-run.ts] --> DB
   Timed --> Mail
@@ -31,20 +33,41 @@ flowchart TD
   Tools[scripts/db] --> DB
 ```
 
-Text fallback: the browser passes through proxy.ts to the Next.js routes and server actions. These use application facades (which use the access policy), data ports built per request by the production services, and identity. Data ports and identity reach Postgres. The timed run, the spreadsheet load and the database tools reach Postgres directly; the timed run and identity also reach the mail server.
+Text fallback: the browser passes through proxy.ts to the Next.js routes and server actions. These use application facades (which use the access policy), data ports built per request by the production services, and identity. Data ports reach Postgres. Identity calls the sign-in service over HTTP with the public key, and Postgres functions over HTTP with the service-role key (named admin functions only). The sign-in service itself calls the password-verification hook in Postgres. The timed run, the spreadsheet load and the database tools reach Postgres directly; the timed run and identity also reach the mail server.
 
 ## Data Flow
 
-1. `proxy.ts` sets a nonce-based content security policy and renews or clears the session cookies.
+1. `proxy.ts` sets a nonce-based content security policy and renews or clears the session cookies (src/identity/refresh.ts).
 2. A page or server action resolves the caller (src/data/session.ts reads the authorization version, grants and parent link as the person), then calls a facade.
 3. `FacadePipeline.invoke` authorizes against the matrix row, validates, calls the data port, and projects the result.
 4. The port calls a named function through `DataGateway.call`; the function checks the session and caller, applies the rule and returns an envelope. Expected refusals travel through SQLSTATE `U3R00`.
+
+## Sign-in and Identity
+
+Sign-in is outside the facade path: the sign-in service (GoTrue) owns passwords and sessions; the app stores its two tokens in httpOnly cookies (`wb_access`, `wb_refresh`, 30 days; src/identity/cookies.ts).
+
+- `createSignInService` (src/identity/service.ts) is a small HTTP client with the public key and an 8-second timeout. Every call answers one of four outcomes: accepted, rejected (with the service's error code), rate limited (HTTP 429) or unavailable (network, timeout, 5xx).
+- `createAdminAccess` (src/identity/admin-client.ts) uses the service-role key, read only by src/identity/admin-runtime.ts (marked server-only). It manages sign-in users and calls 22 allow-listed pre-session database functions (`ADMIN_FUNCTIONS`) through the data API in the configured schema. The privilege test and identity-catalogue test keep the list and the database in step.
+- `getIdentityRuntime` (src/identity/runtime.ts) composes service, admin access, database client, mailers and event emitter lazily; the keyed-hash secret is the session secret.
+- Security events are one JSON line each with a keyed hash of the account or address, never the address itself (src/identity/events.ts).
+
+### Sign-in Lockout (two places today)
+
+The same rule (five wrong passwords in 15 minutes, locked 15 minutes from the fifth attempt, BR2.3) is enforced in two places that write one table, `sign_in_attempts` (M014):
+
+| Place | Key | Covers | Where |
+|---|---|---|---|
+| App | HMAC-SHA-256 of the normalised e-mail (`keyedHash(email, secret, "email")`) | The sign-in screen (`signIn`) and the two checks of the current password (password change, e-mail change: `verifyCurrentPassword`) | src/identity/sign-in.ts:53-117, account-changes.ts:86-115 |
+| Database hook | SHA-256 of `hook:` plus the account id (unkeyed) | Every password attempt the sign-in service receives, including direct calls that skip the app | M020 `password_verification_hook`, wired in supabase/config.toml:60-66 to schema `public` only |
+
+The app's steps are separate calls with the service call between them: `sign_in_lockout_check` (before the password), the service call, then `sign_in_attempt_record` on a rejection or an inactive account, or `sign_in_attempt_clear(p_email_hash, p_user_id)` on success (M016). Neither function takes a lock, so parallel attempts can all pass the check. The hook takes `pg_advisory_xact_lock` per account and so counts exactly five under parallel attempts (tested in identity-hook.test.ts). `sign_in_attempt_clear` also removes the account's hook rows when given the user id; reset.ts and account-changes.ts call it after a password change. A hook rejection reaches the app as a rejected service call, so the app records an attempt on its own key (unless that key is already locked) and shows the generic invalid answer, not the locked answer. The doc comment in sign-in.ts says the app's lockout "is advisory and covers this screen only".
 
 ## Access Model
 
 - Roles: parent (family scope), group_admin (group scope), kindergarten_teacher and super_admin (organization scope) (src/access/role-policy.ts).
 - The authorization version is read per call, so a role change takes effect on the next request (src/data/session.ts).
-- The database applies the same reach rules (`has_current_role_scope`, `has_core_scope`, `has_super_scope`); `schedule_get` lets a teacher or super admin read everything and a coordinator only a group they reach.
+- The database applies the same reach rules (`has_current_role_scope`, `has_core_scope`, `has_super_scope`).
+- A session is valid only if `current_session_is_active()` answers true for the request's token; sign-in checks it too and ends a session the service issued for a deactivated account.
 
 ## Concurrency and Idempotency
 
@@ -54,55 +77,48 @@ Text fallback: the browser passes through proxy.ts to the Next.js routes and ser
 
 ## Key Design Decisions
 
-- Forward-only migrations: a function changes by being redefined in a new file; only the latest definition counts. The runner refuses a changed applied file.
+- Forward-only migrations: a function changes by being redefined in a new file; only the latest definition counts. The runner refuses a changed applied file. Dropping the hook therefore needs a new migration after M085.
+- Pre-session functions are callable only by the service-role key and the schema owner (`platform_caller_is_system()`, revoke-all then explicit grant).
 - Removal is one transaction of per-domain clean-up steps in a fixed order (M073); restore is limited to 30 days (M085).
-- Notices are saved first and e-mail is sent later by the timed run; nothing schedules the run yet.
-- The notice queue is one shared table drained oldest-first by a bounded pass (`notice_email_claim`: 50 per pass, 2-minute window). In the QA environment it is never reset, so a test that needs its own rows sent depends on the whole backlog (IQA-02-08).
-- The teacher schedule is one unpaged read of the whole community (`schedule_get`), validated and projected row by row in the facade and rendered twice (table and cards) with CSS choosing which shows (COMP-A11Y).
-- Tests: the main Playwright suite starts one server and one seeded schema per browser project; the QA retest suite runs against one long-lived stack and schema `worker_1`.
+- Notices are saved first and e-mail is sent later by the timed run; nothing schedules the run yet. The notice queue is drained oldest-first by a bounded pass (50 rows, 2 minutes).
+- The teacher schedule is now paged in the app (50 per page, app/teacher/_lib/paging.ts); `schedule_get` is still one unpaged read (M073) and each page renders table and cards.
+- Tests: the main Playwright suite starts one server and one seeded schema per browser project; the QA retest suite runs against one long-lived stack and schema `worker_1`, which `qa:prepare` now seeds with the large set.
 
 ## Interaction Diagrams
 
-### Timed run delivering queued e-mail
+### Password sign-in with the lockout (today)
 
 ```mermaid
 sequenceDiagram
-  participant J as timed-run deliver
-  participant D as Database (service role)
-  participant M as Mail server
-  J->>D: notice_email_sweep
-  loop until 50 taken or 2 minutes pass
-    J->>D: notice_email_claim(min(10, 50 - taken))
-    D-->>J: oldest due rows first, or none
-    J->>M: send each notice
-    J->>D: notice_email_record sent or failed
+  participant B as Browser
+  participant A as signInAction
+  participant S as signIn (sign-in.ts)
+  participant D as Database (admin functions)
+  participant G as Sign-in service
+  participant H as password_verification_hook
+  B->>A: email and password
+  A->>S: signIn(input, deps)
+  S->>D: sign_in_lockout_check(HMAC of email)
+  D-->>S: open or locked
+  alt locked
+    S-->>B: SIGN_IN_LOCKED
+  else open
+    S->>G: POST /token grant_type=password
+    G->>H: event(user_id, valid)
+    H-->>G: continue or reject (own count, advisory lock)
+    G-->>S: session, rejection, 429 or unavailable
+    alt rejected
+      S->>D: sign_in_attempt_record(HMAC of email)
+      S-->>B: SIGN_IN_INVALID
+    else accepted
+      S->>D: current_session_is_active (as the person)
+      S->>D: sign_in_attempt_clear(hash, user id)
+      S-->>B: tokens into cookies, redirect to /
+    end
   end
-  J-->>J: log counts, exit 0 if no failure
 ```
 
-Text fallback: the job sweeps stuck tries, then claims up to 10 due emails at a time, oldest `next_attempt_at` first, sends and records each, and stops after 50 rows or 2 minutes. New rows join the end of the order, so a backlog of older due rows is served before them.
-
-### Teacher schedule read and render
-
-```mermaid
-sequenceDiagram
-  participant B as Teacher browser
-  participant P as schedule page
-  participant F as TeacherApplicationFacade
-  participant T as DatabaseTeacherPort
-  participant S as schedule_get
-  B->>P: GET /teacher/schedule (filters optional)
-  P->>F: getSchedule(scope, view, from, to)
-  F->>T: getSchedule
-  T->>S: one call, no limit
-  S-->>T: every task as one array
-  T-->>F: entries
-  F->>F: check each row, scope, duplicate ids, project
-  F-->>P: all entries
-  P-->>B: table row and card for every entry
-```
-
-Text fallback: the page asks for the whole schedule; an open date range has no limit, a closed one is capped at 31 days. Every entry becomes a table row and a card in the same HTML, so the DOM grows with the number of tasks and the accessibility scan reads both.
+Text fallback: the action calls signIn, which first asks the database whether the address hash is locked. If not, it calls the sign-in service; the service runs the hook, which counts or rejects per account. A rejection makes the app record one attempt on the address key (unless already locked) and answer generically; an accepted session is checked as active, the counts for both keys are cleared, and the tokens go into cookies. A rate-limited or unavailable service records nothing and is retryable.
 
 ### A signed-in request through the layers
 
@@ -129,27 +145,27 @@ sequenceDiagram
 
 Text fallback: the proxy renews the session, the page or action calls a facade, the facade authorizes and calls a data port, the port calls one named function and the envelope travels back as a result state.
 
-### QA stack preparation and seed-dependent checks
+### Timed run delivering queued e-mail
 
 ```mermaid
 sequenceDiagram
-  participant Op as Operator
-  participant C as scripts/qa/cli.ts prepare
-  participant S as scripts/db/seed.ts
-  participant DB as QA database worker_1
-  participant T as tests/independent specs
-  Op->>C: npm run qa:prepare
-  C->>DB: migrate public and worker_1..worker_4
-  C->>S: seed --schema worker_1 (no --large)
-  S->>DB: small set, 6 families, draft rota plan
-  C->>DB: seedAccount(tag, "small") x5, write actors.json
-  Op->>T: run independent specs
-  T->>DB: COMP-NFR needs 20 active families
-  T->>DB: COMP-ROUTE needs published future rota week
+  participant J as timed-run deliver
+  participant D as Database (service role)
+  participant M as Mail server
+  J->>D: notice_email_sweep
+  loop until 50 taken or 2 minutes pass
+    J->>D: notice_email_claim(min(10, 50 - taken))
+    D-->>J: oldest due rows first, or none
+    J->>M: send each notice
+    J->>D: notice_email_record sent or failed
+  end
+  J-->>J: log counts, exit 0 if no failure
 ```
 
-Text fallback: `prepare` migrates, seeds worker_1 at the small size and writes actor accounts; the later COMP-NFR and COMP-ROUTE checks read counts and a published rota week that the small seed does not hold (see `code-quality-assessment.md`, Fresh QA Seed Findings).
+Text fallback: the job sweeps stuck tries, then claims up to 10 due emails at a time, oldest first, sends and records each, and stops after 50 rows or 2 minutes.
 
 ## Improvement Opportunities
 
-For the retest findings (options in `code-quality-assessment.md`, Retest Findings): a way to claim only the caller's own rows or to reset the QA queue, and a bounded or paged schedule read with a lighter DOM. Either production change needs a new forward-only migration and a decision on product behaviour. Structurally: one way to lock and recheck a named person or family (from earlier knowledge, not re-verified).
+- Lockout: one enforcement place with one atomic check-and-record step, and one key; today two keys, two places and a non-atomic app path (see Sign-in Lockout).
+- A way to claim only the caller's own notice rows or to reset the QA queue; a paged `schedule_get`. Either needs a new forward-only migration.
+- One way to lock and recheck a named person or family (from earlier knowledge, not re-verified).

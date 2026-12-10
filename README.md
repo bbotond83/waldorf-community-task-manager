@@ -408,18 +408,18 @@ npm run test:database:moved-clock -- 2027-07-06 --name-pattern "in worker_3" tes
 A run without file names covers every file of the `test:database:*` lists. The command refuses to start without
 `--wipe-app-data` (your agreement that the run may empty or change `public`) unless both of these hold: the name pattern
 is exactly `in worker_1`, `in worker_2`, `in worker_3` or `in worker_4`, and you name the test files. Even then it
-refuses `seed.test`, `reset.test`, `identity-config.test`, `identity-email-change.test` and `identity-hook.test`, which
+refuses `seed.test`, `reset.test`, `identity-config.test`, `identity-email-change.test` and `identity-password-rule.test`, which
 work on the app data. That list is kept by hand: before you name a new file without the flag, check that it stays on a
 worker copy.
 
 **What a run leaves behind in your app data.** The cleanup removes the pretend clock, the trigger and future-dated test
 sign-in sessions. It does not remove other rows written under the pretend date.
 
-- **After a worker-copy run:** the sign-in service's password hook always writes to `public.sign_in_attempts`, so wrong
-  password attempts made by test users stay there, dated in the future. From the code: each row is keyed to one sign-in
-  user; it can only lock that user (five within 15 minutes would keep that test user locked until the pretend date), not
-  the app's seeded accounts, which have other ids; no daily check reads the table, it only deletes old rows from it. You
-  can keep using the app. To remove the rows, reset the app data as below (this also removes everything else in it).
+- **After a worker-copy run:** the app's own sign-in lockout writes to `sign_in_attempts` in the schema it runs against,
+  so wrong-password attempts made by test users can stay there, dated in the future. They can only lock that test
+  address (five within 15 minutes), not the app's seeded accounts; the daily check only deletes old rows from the
+  table. You can keep using the app. To remove the rows, reset the app data as below (this also removes everything else
+  in it).
 - **After a run with `--wipe-app-data`:** `public` holds whatever the last tests wrote, and any of those rows may be dated
   in the future, including the records of the daily checks, reminders and emails. Their effect on the app was not
   checked. Reset before you use the app again: `npm run db:reset -- --yes`, then `npm run db:seed`. **This empties your

@@ -5,12 +5,13 @@ import type { AdminAccess } from "./admin-client.ts";
 import type { TokenPair } from "./cookies.ts";
 import { isPlausibleEmail, keyedHash, normalizeEmail } from "./crypto.ts";
 import type { EventEmitter } from "./events.ts";
+import { clearAttempts, releaseAttempt, reserveAttempt } from "./lockout.ts";
 import type { SignInService } from "./service.ts";
 
 /**
  * Sign-in (W1; BR2.1, BR2.2, BR2.3, NFR1.22). One generic answer for every failure: wrong data, unknown
  * address and deactivated account look alike; a locked address is told to try later, and that answer is the
- * same for unknown addresses. The lockout is advisory and covers this screen only.
+ * same for unknown addresses. The lockout (lockout.ts) covers this screen and the current-password check.
  */
 export type SignInInput = Readonly<{ email: string; password: string }>;
 export type SignInData = Readonly<TokenPair & { accountId: string }>;
@@ -62,32 +63,35 @@ export async function signIn(
   }
   const emailHash = keyedHash(email, deps.emailKeySecret, "email");
 
-  const lockout = await deps.admin.callFunction("sign_in_lockout_check", {
-    p_email_hash: emailHash,
-  });
-  if (!lockout.ok || lockout.value.state !== "success") {
-    return retryableFailure<SignInData>(RETRY);
-  }
-  if (lockout.value.code === "locked") {
+  // One database step decides "locked or allowed" and counts this attempt; when it cannot be reached the
+  // sign-in is refused (fail closed), so an outage never opens unlimited guessing.
+  const reservation = await reserveAttempt(deps, email, emailHash);
+  if (reservation.kind === "failed") return retryableFailure<SignInData>(RETRY);
+  if (reservation.kind === "locked") {
     deps.events.emit("lockout", { address: email });
     return denied<SignInData>(SIGN_IN_LOCKED);
   }
+  const giveBack = () => releaseAttempt(deps, email, emailHash, reservation.attemptId);
 
   const outcome = await deps.service.passwordSignIn(email, input.password);
   if (!outcome.ok && outcome.kind === "rate_limited") {
-    // A burst from the server's one address is neither a wrong password (no attempt is recorded) nor an outage.
+    // A burst from the server's one address is neither a wrong password nor an outage: the attempt is given back.
     deps.events.emit("sign_in_failure", { address: email }, "rate_limited");
+    await giveBack();
     return retryableFailure<SignInData>(RETRY, SIGN_IN_RATE_LIMITED);
   }
-  if (!outcome.ok && outcome.kind === "unavailable") return retryableFailure<SignInData>(RETRY);
+  if (!outcome.ok && outcome.kind === "unavailable") {
+    await giveBack();
+    return retryableFailure<SignInData>(RETRY);
+  }
 
-  const recordFailure = async (code: string): Promise<ApplicationResult<SignInData>> => {
+  // The reservation made before the check is the failure record: no second database call is needed.
+  const failure = (code: string): ApplicationResult<SignInData> => {
     deps.events.emit("sign_in_failure", { address: email }, code);
-    await deps.admin.callFunction("sign_in_attempt_record", { p_email_hash: emailHash });
     return denied<SignInData>(SIGN_IN_INVALID);
   };
 
-  if (!outcome.ok) return recordFailure("rejected");
+  if (!outcome.ok) return failure("rejected");
 
   // The database refuses a deactivated account even if the sign-in service still issued a session
   // (for example when its ban call failed): end that session and answer like a wrong password (BR2.2).
@@ -96,17 +100,15 @@ export async function signIn(
     .read<boolean>((client) => client.rpc("current_session_is_active") as never, RETRY);
   if (active.state === "dependency-failure-retryable") {
     await deps.service.signOut(outcome.value.accessToken);
+    await giveBack();
     return retryableFailure<SignInData>(RETRY);
   }
   if (active.state !== "success" || active.data !== true) {
     await deps.service.signOut(outcome.value.accessToken);
-    return recordFailure("inactive");
+    return failure("inactive");
   }
 
-  await deps.admin.callFunction("sign_in_attempt_clear", {
-    p_email_hash: emailHash,
-    p_user_id: outcome.value.userId,
-  });
+  await clearAttempts(deps, email, emailHash);
   deps.events.emit("sign_in_success", { account: outcome.value.userId });
   await maybeHousekeep(deps, housekeepingState);
   return success({

@@ -103,16 +103,6 @@ for (const schema of IDENTITY_SCHEMAS) {
       from: "noreply@example.test",
     });
     const email = (tag: string) => `${schema}.${tag}@example.test`;
-    // The password hook is wired to the default schema, so its attempts live in public whatever the schema under test.
-    const hookKey = (id: string) => `encode(sha256(convert_to('hook:${id}', 'UTF8')), 'hex')`;
-    const hookAttempts = async (id: string) =>
-      (
-        await db.query(
-          `select count(*)::int as n from public.sign_in_attempts where email_hash = ${hookKey(id)}`,
-        )
-      ).rows[0].n as number;
-    const clearHookAttempts = (id: string) =>
-      db.query(`delete from public.sign_in_attempts where email_hash = ${hookKey(id)}`);
     const appAttempts = (address: string) =>
       count(
         db,
@@ -390,11 +380,9 @@ for (const schema of IDENTITY_SCHEMAS) {
           "an unknown address is locked the same way",
         );
         await db.query("delete from sign_in_attempts");
-        await clearHookAttempts(who.id);
         const ok = await signIn({ email: who.address, password: who.password }, signInDeps());
         assert.equal(ok.state, "success");
         assert.equal(await appAttempts(who.address), 0, "success clears the attempts");
-        assert.equal(await hookAttempts(who.id), 0, "and the account's count in the hook");
       });
 
       it("stays inside the sign-in time budget (NFR4.1, reported, fails above 5000 ms)", async () => {
@@ -995,7 +983,6 @@ for (const schema of IDENTITY_SCHEMAS) {
         for (let attempt = 0; attempt < 3; attempt += 1)
           await signIn({ email: who.address, password: `wrong-password-${attempt}` }, signInDeps());
         assert.equal(await appAttempts(who.address), 3);
-        assert.equal(await hookAttempts(who.id), 3, "the sign-in service's own count");
         await requestPasswordReset(who.address, resetDeps());
         const tokenHash = hashFromMail((await mailTo(who.address))[0]!);
         const newPassword = secret();
@@ -1006,15 +993,6 @@ for (const schema of IDENTITY_SCHEMAS) {
         assert.equal(result.state, "success");
         assert.ok(result.state === "success");
         assert.equal(await appAttempts(who.address), 0);
-        // The hook counts in the default schema (the one it is wired to); the admin function that clears it
-        // runs in the schema under test, so this part is checked where both are the same.
-        if (schema === "public") {
-          assert.equal(
-            await hookAttempts(who.id),
-            0,
-            "the reset clears the sign-in service's count too",
-          );
-        }
         assert.equal(
           await count(db, "auth.sessions", `user_id = '${who.id}'`),
           1,
