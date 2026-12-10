@@ -195,12 +195,15 @@ for (const schema of IDENTITY_SCHEMAS) {
       }
     });
 
-    it("the sign-in service's database role no longer has access to the schema (R-01)", async () => {
+    it("the sign-in service's database role no longer has its own grant on the schema (R-01)", async () => {
+      // Checks the role's own grant, not effective access: the public schema also gives usage to everyone.
       const row = await db.query(
-        "select has_schema_privilege('supabase_auth_admin', $1, 'usage') as allowed",
+        `select count(*)::int as grants
+           from pg_namespace n, aclexplode(coalesce(n.nspacl, '{}')) a
+          where n.nspname = $1 and a.grantee = 'supabase_auth_admin'::regrole`,
         [schema],
       );
-      assert.equal(row.rows[0].allowed, false);
+      assert.equal(row.rows[0].grants, 0);
     });
 
     it("refuses a malformed hash without storing anything", async () => {
