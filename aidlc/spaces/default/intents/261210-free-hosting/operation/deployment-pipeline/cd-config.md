@@ -27,7 +27,7 @@ The files are written and not yet committed. They stay off until the repository 
 | Approval | The owner approves `hosted-release` | GitHub default |
 | Refuse a commit not on `main` or older than the deployed one | Otherwise stop | 2 min |
 | Apply database migrations | A failure stops before the deploy | 10 min |
-| Deploy to Vercel production (CLI 48.12.0) | A build failure leaves the old version live | 15 min |
+| Deploy to Vercel production (CLI 69.2.0) | A build failure leaves the old version live | 15 min |
 | Check the latest migration is applied | Otherwise the run fails | 2 min |
 | Hosted smoke check | Otherwise the run fails and GitHub e-mails the owner | 5 min |
 

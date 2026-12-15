@@ -6,7 +6,7 @@ import { checkWorkflows, main, readWorkflows } from "./workflow-rules.ts";
 const SHA = "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0";
 const PIN = `actions/checkout@${SHA}`;
 // Built from parts so this file does not trip the no-deployment scan.
-const DEPLOY = `npx --yes ${["ver", "cel"].join("")}@48.12.0 ${["dep", "loy"].join("")} --prod --meta githubCommitSha=$X`;
+const DEPLOY = `npx --yes ${["ver", "cel"].join("")}@69.2.0 ${["dep", "loy"].join("")} --prod --meta githubCommitSha=$X`;
 
 const RELEASE = `name: Hosted release
 on:
@@ -171,10 +171,9 @@ describe("workflow rules (NFR2.9, NFR2.13, FR10.2)", () => {
     assert.deepEqual(checkWorkflows({ ...GOOD, "hosted-release.yml": swapped }), [
       "hosted-release.yml: the migrations do not run before the deploy",
     ]);
-    assert.deepEqual(
-      checkWorkflows(mutate("hosted-release.yml", "@48.12.0", "@latest")).slice(-1),
-      ["hosted-release.yml: the Vercel command line tool is not pinned to an exact version"],
-    );
+    assert.deepEqual(checkWorkflows(mutate("hosted-release.yml", "@69.2.0", "@latest")).slice(-1), [
+      "hosted-release.yml: the Vercel command line tool is not pinned to an exact version",
+    ]);
   });
 
   it("fails a timed workflow outside hosted-scheduled or without its time gate, and a first-admin workflow that is not by hand", () => {

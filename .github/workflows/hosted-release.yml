@@ -89,7 +89,7 @@ jobs:
           DATABASE_CA_CERT: ${{ vars.DATABASE_CA_CERT }}
       - name: Deploy the app to production
         timeout-minutes: 15
-        run: npx --yes vercel@48.12.0 deploy --prod --meta githubCommitSha=$RELEASE_COMMIT --token="$VERCEL_TOKEN"
+        run: npx --yes vercel@69.2.0 deploy --prod --meta githubCommitSha=$RELEASE_COMMIT --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}

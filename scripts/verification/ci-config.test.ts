@@ -345,7 +345,7 @@ describe("CI workflow configuration (BR10.2, FR10.3)", () => {
 // Built from parts so this file does not trip the no-deployment scan it tests.
 const VERCEL = ["ver", "cel"].join("");
 const CURL = ["cur", "l"].join("");
-const DEPLOY = `${VERCEL}@48.12.0 ${["dep", "loy"].join("")}`;
+const DEPLOY = `${VERCEL}@69.2.0 ${["dep", "loy"].join("")}`;
 const GOOD_DEPLOY = `npx --yes ${DEPLOY} --prod --meta githubCommitSha=$RELEASE_COMMIT`;
 
 /** Scans a temporary repository holding only the given files. */
