@@ -193,7 +193,7 @@ jobs:
       # the session secret is generated below. The values are not secrets and point nowhere.
       APP_PUBLIC_URL: https://app.example.invalid
       SUPABASE_URL: https://app.example.invalid
-      SUPABASE_ANON_KEY: build-only-placeholder-public-key
+      SUPABASE_ANON_KEY: ci-marker-supabase-public-key-4f9a2c71
       SMTP_HOST: 127.0.0.1
       SMTP_PORT: "54325"
       SMTP_FROM: no-reply@example.test
@@ -216,6 +216,9 @@ jobs:
           echo "APP_SESSION_SECRET=$secret" >> "$GITHUB_ENV"
       - name: Rebuild the validated commit
         run: npm run build
+      # The placeholder public key above is a unique marker: it must not appear in any browser file.
+      - name: Scan the browser files for keys
+        run: npm run verify:client-keys
       - name: Generate CycloneDX SBOM
         run: npm sbom --sbom-format=cyclonedx --sbom-type=application > sbom.cdx.json
       - name: Archive the Next.js build

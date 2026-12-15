@@ -9,6 +9,10 @@ import { GET } from "../../app/api/readiness/route";
 import { requestWorld, type RoleKey } from "../support/request-world.ts";
 
 vi.mock("server-only", () => ({}));
+// The readiness route asks the database; the route's own test covers the answers, this one only the shape.
+vi.mock("../../src/runtime/database/readiness-probe", () => ({
+  getReadinessProbe: () => ({ check: async () => "ok" }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 // next/font/local is a build-time transform; outside the Next.js build the call is replaced by the class it would give.
 vi.mock("next/font/local", () => ({
@@ -107,7 +111,7 @@ it("renders a safe configuration error that names the setting and never a value"
 
 it("returns the readiness status without a mode, and safe error codes", async () => {
   const ready = await (await GET()).json();
-  expect(ready).toEqual({ status: "ready", marker: "waldorf-local-ready" });
+  expect(ready).toEqual({ status: "ready", marker: "waldorf-local-ready", database: "ok" });
   stubRuntime({ APP_SESSION_SECRET: "short" });
   const response = await GET();
   expect(response.status).toBe(503);

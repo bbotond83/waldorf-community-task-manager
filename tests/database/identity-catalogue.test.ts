@@ -29,7 +29,12 @@ import { root } from "./stack-support.ts";
  * a later unit must append its own functions here. Internal helpers are executable by nobody.
  */
 const INTERNAL = "internal";
-export const ELEVATED: Record<string, "authenticated" | "service_role" | typeof INTERNAL> = {
+/** Callable before sign-in as well: only the hosted readiness question, which answers one boolean (20261088). */
+const SIGNED_OUT_TOO = "anon_and_authenticated";
+export const ELEVATED: Record<
+  string,
+  "authenticated" | "service_role" | typeof INTERNAL | typeof SIGNED_OUT_TOO
+> = {
   // U1 building blocks and holds
   platform_actor_account: INTERNAL,
   platform_actor_role: INTERNAL,
@@ -88,6 +93,7 @@ export const ELEVATED: Record<string, "authenticated" | "service_role" | typeof 
   identity_ban_mismatches: "service_role",
   // U2: the operator's command only (the schema owner)
   operator_first_super_admin: INTERNAL,
+  operator_first_organization: INTERNAL,
   // U3 Directory and Settings: the reach helpers the policies call, the actor's family (internal), the
   // optional profile read, and the checked change functions of signed-in admins (BR32.6)
   directory_actor_family: INTERNAL,
@@ -542,6 +548,8 @@ export const ELEVATED: Record<string, "authenticated" | "service_role" | typeof 
   directory_address_answer: INTERNAL,
   // Data safety U2, FR4 (restore and re-invitation): whether a reuse acceptance may still be repeated is internal.
   invitation_reuse_repeatable: INTERNAL,
+  // Free hosting: the readiness address asks whether the migrations reached the schema (platform-readiness.test.ts).
+  platform_readiness: SIGNED_OUT_TOO,
 };
 
 /** Tables with row-level security and the test that covers each (NFR1.2): fails when one has no entry. */
@@ -771,14 +779,14 @@ for (const schema of IDENTITY_SCHEMAS) {
       }
     });
 
-    it("makes no elevated function executable by anon or by everyone, and only by the roles named for it", async () => {
+    it("makes no elevated function executable by everyone, by anon only the readiness question, and each only by the roles named for it", async () => {
       for (const row of await functions(true)) {
-        assert.equal(row.anon, false, `${row.proname} executable by anon`);
-        assert.equal(row.public, false, `${row.proname} executable by everyone`);
         const who = ELEVATED[row.proname];
+        assert.equal(row.anon, who === SIGNED_OUT_TOO, `${row.proname} executable by anon`);
+        assert.equal(row.public, false, `${row.proname} executable by everyone`);
         assert.equal(
           row.authenticated,
-          who === "authenticated",
+          who === "authenticated" || who === SIGNED_OUT_TOO,
           `${row.proname} for authenticated`,
         );
         assert.equal(row.service_role, who === "service_role", `${row.proname} for service_role`);

@@ -1,0 +1,58 @@
+name: Timed run Friday noon
+
+# Scheduled run of the notice system on the hosted site (free hosting). GitHub schedules are in UTC, so each Budapest
+# time has a winter and a summer line; the time gate lets only the matching one through. Runs by hand always go on.
+on:
+  schedule:
+    - cron: "3 11 * * 5"
+    - cron: "3 10 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timed-friday-noon
+  cancel-in-progress: false
+
+jobs:
+  run:
+    # Off until the hosted site exists: the same switch as the release.
+    if: vars.HOSTED_RELEASE_ENABLED == 'true'
+    name: Timed run (friday_noon)
+    runs-on: ubuntu-latest
+    environment: hosted-scheduled
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out main
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Time gate
+        id: gate
+        run: npm run hosted:time-gate -- --mode friday_noon --line "$LINE"
+        env:
+          LINE: ${{ github.event_name != 'schedule' && 'manual' || (github.event.schedule == '3 11 * * 5' && 'winter' || 'summer') }}
+      - name: Install locked dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci
+      - name: Run the notice system
+        if: steps.gate.outputs.run == 'true'
+        run: npm run timed:run -- --mode friday_noon
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          DATABASE_SCHEMA: ${{ vars.DATABASE_SCHEMA }}

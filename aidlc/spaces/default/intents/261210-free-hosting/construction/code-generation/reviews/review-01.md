@@ -1,0 +1,46 @@
+## Review
+
+**Verdict:** NOT-READY
+**Reviewer:** aidlc-architecture-reviewer-agent
+**Date:** 2026-12-14T13:13:01Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+**Prior findings**
+
+| ID | Now | Severity | Note |
+|---|---|---|---|
+
+**New findings**
+
+| Severity | Location | Finding | Required action |
+|---|---|---|---|
+| Critical | .github/workflows/hosted-release.yml > step "Deploy the app to production" | The deploy cannot sign in to Vercel. The step runs `vercel@48.12.0` and passes the token only as the `VERCEL_TOKEN` environment variable. That version's command line source does not read the variable (it accepts `--token` only; support for the variable arrived in 50.x). Every release would apply the database migrations and then fail at the deploy with "No existing credentials found". No test can notice this, because the tests only match the command text. | Either pin a version that reads `VERCEL_TOKEN` (50.42.0 or later, checked against its source or release notes), or pass `--token="$VERCEL_TOKEN"` after `deploy` on the same line. If a flag is put between `vercel@x` and `deploy`, update the patterns in `scan-core.ts` and `workflow-rules.ts`, which expect them side by side. Add a workflow rule that fails if the chosen way of signing in is missing. |
+| Critical | .github/workflows/hosted-first-admin.yml > step "Mask the address" | The owner's address is published in the public run log. GitHub prints a step's `env:` values in the log header before the step's command runs, so `FIRST_ADMIN_EMAIL` appears in clear text just before `::add-mask::` takes effect. This breaks NFR3.1, the cicd-pipeline "address (masked)" rule and the runbook's statement that the address is masked. | In the masking step, do not put the address in `env:`. Read it from the event file (for example `jq -r .inputs.email "$GITHUB_EVENT_PATH"`) and mask it there; only later steps may then take it through `env:`. Add a workflow rule or test for this. |
+| Critical | .github/workflows/timed-deliver.yml, timed-daily.yml, timed-friday-noon.yml > `SMTP_FROM` and `SMTP_USER` taken from `vars` | Personal contact details would be published every hour. Repository and environment variables are not masked and are printed in each step's log header, and the repository is public. `SMTP_FROM` is the owner's own mailbox (FR1.3), and the Brevo login name is normally an account address. This breaks NFR3.1 and the rule that no real person's contact details appear in run output. The approved secret-placement table has the same flaw. | Keep `SMTP_FROM` and `SMTP_USER` as `hosted-scheduled` environment secrets and read them with `secrets.*`. Update the runbook table and the secret placement in the security design, and add a workflow rule that refuses `vars.SMTP_FROM` and `vars.SMTP_USER`. |
+| Critical | scripts/db/first-super-admin.ts > `--hosted` path; docs/hosting-runbook.md > section 4 step 3 | The hosted site cannot be set up. Nothing in the migrations, the app or the workflow creates the `organizations` row (only the local seed does). `operator_first_super_admin` accepts any made-up id, so the first admin is created for an organisation that does not exist. School years, groups and every function that checks the organisation then fail (for example `organization_not_found`). The walking skeleton and FR8.2 cannot be completed, and the runbook only says "tell the assistant". The design's input was an organisation name; the code takes an id and this change is not listed as a deviation. | Have the hosted first-admin run create the organisation (name as input) before the admin, safely repeatable, with tests including the database case. Then replace the runbook's "open point". |
+| Major | scripts/db/hosted-settings.ts > `readHostedDatabaseUrl`; .github/workflows/hosted-release.yml > migration steps | The first hosted migration is likely to fail on the TLS certificate. With pg 8.23.1, `sslmode=require` means full certificate verification against Node's trust store. Supabase's pooler certificate is signed by Supabase's own authority, which is not in that store. The reader refuses every other setting (including `sslrootcert`), and no workflow supplies the authority, so there is no configuration fix; the log would only say `step=connect`. The code summary lists this as a risk but leaves it open. The same applies to the hosted first-admin run. | Supply Supabase's public CA certificate (committed file passed as the `ssl.ca` option, or `NODE_EXTRA_CA_CERTS` in the three database steps) and keep verification on. Record it in the runbook and test that the option is passed. |
+| Major | .github/workflows/timed-*.yml and hosted-uptime.yml > `on.schedule` | Only the release is switched off. From the moment of merge, and before any hosted project exists, the hourly deliver, the daily run, the Friday run and the six-hourly uptime check all run and fail, about 29 failure e-mails a day. The first timed run also makes GitHub create `hosted-scheduled` automatically, without the `main`-only restriction. | Gate the scheduled jobs on a repository variable (the same switch or a second one), document it in the runbook and add it to the workflow rules. Tell the owner to create both environments, restricted to `main`, before merging. |
+| Minor | scripts/hosted/release-guard.ts > `decideValidated` | The plan's first deviation is justified (no `Validate` run exists for the squash commit), but it is weaker than FR2.1: if the pull request branch was behind `main`, the merged content was never validated and still passes. | Also require the merge commit's tree to equal the pull request head's tree, or require branches to be up to date before merge and record that in the runbook. |
+| Minor | scripts/hosted/release-guard.ts > `readProduction` | The older-than-deployed check passes when the Vercel answer has no `targets` field at all, because that reads as "no production deployment". The response shape is not yet verified against the real service. | Treat a missing `targets` field as unknown (refuse), keep "none" only for a `targets` object without `production`, and test both. |
+| Minor | scripts/verification/workflow-rules.ts > `hosted-release.yml` rules | The rules still pass if the release job loses `if: needs.guard.outputs.release == 'true'` (the on/off switch would then be ignored) or stops checking out `needs.guard.outputs.commit`. The security design asks for a test that fails if a release condition is missing. | Add both checks and one failing fixture for each. |
+| Minor | docs/hosting-runbook.md > section 3 step 3; scripts/hosted/smoke.ts > settings check | The runbook says the first steps of the smoke check pass on the first release. In fact, with no smoke accounts the check stops on missing settings before running any step. The sign-in form post is also tested only against hand-written HTML, never the real page. | Correct the runbook text (or let the steps that need no account run), and try the smoke script once against a local production build. |
+| Minor | next.config.ts > headers; .github/workflows/hosted-release.yml > pinned CLI | Two design items are missing: the `noindex` page metadata (security design, "header and as page metadata") and the pinned Vercel CLI in `tests/unit/dependency-pins.test.ts`. | Add both, or record them as deviations. |
+| Minor | aidlc/spaces/default/intents/261210-free-hosting/construction/code-generation/code-summary.md > Verification | The full `npm run verify:local` result (2952 tests, coverage figures, 867 browser cases) and the database tests were not re-run in this review, because they are long and use the local database. What was run: the 14 `node --test` files (181 pass), the 4 Vitest files (33 pass), `verify:workflows`, `verify:no-deploy` and `verify:client-keys` (all OK). The saved report names commit 49cc950, which does not contain these uncommitted changes. `unit-test-instructions.md` also still says the probe tests use Vitest fake timers. | Re-run the full check after the fixes, on the committed change, and correct the fake-timers line. |
+
+### Validation Tool Results
+
+| Tool | Result | Interpretation |
+|---|---|---|
+| `node --experimental-strip-types --test` (14 files from unit-test-instructions) | 181 pass, 0 fail | The units behave as written; they do not exercise real Vercel, GitHub or Supabase behaviour. |
+| `npx vitest run` (readiness route and three coverage entry-point files) | 33 pass, 0 fail | Readiness answers are as designed. |
+| `npm run verify:workflows` | OK, 8 files | Does not catch the first three Critical findings. |
+| `npm run verify:no-deploy` | PASS, 961 files | The relaxation is limited to the release workflow. |
+| `npm run verify:client-keys` (existing build) | OK, 50 files | No key found in browser files. |
+| `npm run verify:local` (recorded verification command) | Not run | See the last Minor finding. |
+
+### Summary
+
+The guard structure, the order of migrations before deploy, the readiness probe and the narrow no-deploy change are sound, and the listed deviations are reasonable apart from the gap noted for the first. As built, though, the first release cannot deploy, the hosted site has no organisation to work in, and two workflows would publish personal e-mail addresses in public logs.

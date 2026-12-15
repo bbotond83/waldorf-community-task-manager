@@ -26,6 +26,8 @@ export const DATABASE_TEST_FILES = [
   "tests/database/identity-config.test.ts",
   "tests/database/identity-password-rule.test.ts",
   "tests/database/identity-email-change.test.ts",
+  "tests/database/platform-readiness.test.ts",
+  "tests/database/first-organization.test.ts",
   "tests/database/directory-schema.test.ts",
   "tests/database/directory-functions.test.ts",
   "tests/database/directory-profile.test.ts",

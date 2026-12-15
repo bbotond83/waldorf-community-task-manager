@@ -168,7 +168,10 @@ describe("honest executable denominator", () => {
     // The fresh QA seed fix adds the seed-size source (scripts/qa/seed-plan.ts) and the seed data check
     // (scripts/qa/seed-check.ts): 435 + 2.
     // The app-side lockout adds one source file (src/identity/lockout.ts): 437 + 1.
-    expect(inventory.length).toBe(438);
+    // Free hosting adds nine source files: the readiness probe (src/runtime/database), the hosted database settings and
+    // migration runner (scripts/db: 2), the release guard, time gate, smoke and uptime checks (scripts/hosted: 4), the
+    // client-key scan and the workflow rules (scripts/verification: 2): 438 + 9.
+    expect(inventory.length).toBe(447);
     for (const path of [
       "src/runtime/AppNav.tsx",
       "scripts/qa/cli.ts",

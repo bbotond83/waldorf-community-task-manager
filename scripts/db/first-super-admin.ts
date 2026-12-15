@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createAdminAccess, type AdminAccess } from "../../src/identity/admin-client.ts";
 import { isPlausibleEmail, normalizeEmail } from "../../src/identity/crypto.ts";
@@ -14,10 +15,11 @@ import {
   type SqlClient,
   ToolingError,
 } from "./common.ts";
+import { type DatabaseTls, readHostedDatabase } from "./hosted-settings.ts";
 import { connectPostgres } from "./postgres.ts";
 import { createTerminal, type Terminal } from "./terminal.ts";
 
-export const FIRST_SUPER_ADMIN_HELP = `Usage: npm run db:first-super-admin -- --organization <id> --email <address> [--schema <name>]
+export const FIRST_SUPER_ADMIN_HELP = `Usage: npm run db:first-super-admin -- (--organization <id> | --organization-name <name>) --email <address> [--schema <name>]
 
 Creates the first super admin of an organization (BR2.18): the sign-in user, the Account, the
 organization-scope grant and its version row, and writes the audit event. It refuses when the
@@ -29,28 +31,48 @@ command needs an interactive terminal. If any step fails the new sign-in user is
 else is left behind.
 
   --organization <id>  the organization's id (a UUID)
+  --organization-name <name>
+                       instead of the id: the organization with this name, created first when the database
+                       has none (a different name while one exists is refused); required with --hosted
   --email <address>    the address the new super admin signs in with
   --schema <name>      schema of the database (default: public)
+  --hosted             for the hosted-first-admin workflow only: see below
   --help               show this text
 
 Reads DATABASE_URL, SUPABASE_URL and the sign-in service's admin key from the environment, or from
-the git-ignored files ${PUBLIC_ENV_FILE} and ${SERVICE_ENV_FILE} that "npm run db:start" writes.`;
+the git-ignored files ${PUBLIC_ENV_FILE} and ${SERVICE_ENV_FILE} that "npm run db:start" writes.
+
+DATABASE_CA_CERT (hosted only, not a secret) may hold the database provider's certificate authority in PEM form;
+the server certificate is then verified against it.
+
+With --hosted the command runs without a terminal, inside the approved hosted-first-admin workflow:
+the settings come from the environment only, DATABASE_URL must be the hosted address over TLS (never
+this machine), the environment's approval takes the place of typing the host, and the new account
+gets a long random password that nobody sees. The new super admin then sets their own password with
+the app's forgotten-password page ("Elfelejtett jelszó").`;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADMIN_KEY_NAME = "SUPABASE_SERVICE_ROLE_KEY";
 
 export interface FirstSuperAdminDeps {
-  connect: (url: string) => Promise<SqlClient>;
+  connect: (url: string, tls?: DatabaseTls) => Promise<SqlClient>;
   createAdmin: (options: { url: string; serviceKey: string; schema: string }) => AdminAccess;
   terminal: Terminal;
   readFile: (path: string) => string | undefined;
   environment: Readonly<Record<string, string | undefined>>;
   log: Log;
+  /** The unseen password of a hosted first admin (--hosted); replaced in tests. */
+  randomPassword?: () => string;
+}
+
+/** 32 random characters plus a letter and a digit, so the password rule always accepts it. Never printed. */
+export function unseenPassword(): string {
+  return `${randomBytes(24).toString("base64url")}a1`;
 }
 
 export function defaultFirstSuperAdminDeps(): FirstSuperAdminDeps {
   return {
-    connect: connectPostgres,
+    connect: (url, tls) => connectPostgres(url, undefined, tls),
     createAdmin: createAdminAccess,
     terminal: createTerminal(),
     readFile: (path) => {
@@ -71,11 +93,14 @@ interface OperatorSettings {
   adminKey: string;
 }
 
-function readSettings(deps: FirstSuperAdminDeps): OperatorSettings {
-  const fromFiles = {
-    ...parseEnvFile(deps.readFile(PUBLIC_ENV_FILE) ?? ""),
-    ...parseEnvFile(deps.readFile(SERVICE_ENV_FILE) ?? ""),
-  };
+function readSettings(deps: FirstSuperAdminDeps, hosted: boolean): OperatorSettings {
+  // A hosted run never reads the local files: everything comes from the workflow's environment.
+  const fromFiles: Record<string, string> = hosted
+    ? {}
+    : {
+        ...parseEnvFile(deps.readFile(PUBLIC_ENV_FILE) ?? ""),
+        ...parseEnvFile(deps.readFile(SERVICE_ENV_FILE) ?? ""),
+      };
   const pick = (name: string) => deps.environment[name] || fromFiles[name];
   const databaseUrl = pick("DATABASE_URL");
   const apiUrl = pick("SUPABASE_URL");
@@ -117,6 +142,41 @@ function databaseHost(address: string): string {
 
 const quote = (identifier: string) => `"${identifier.replace(/"/g, '""')}"`;
 
+/** The interactive confirmation: the operator types the host, then the password twice (BR2.18). */
+async function askOperator(
+  deps: FirstSuperAdminDeps,
+  host: string,
+  secrets: string[],
+): Promise<string> {
+  const typedHost = (await deps.terminal.ask(`Type the database host to confirm (${host}): `))
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
+  if (typedHost !== host) {
+    throw new ToolingError(
+      "confirm-host",
+      "The typed host does not match the database address; nothing was changed.",
+    );
+  }
+
+  const password = await deps.terminal.askSecret("New password (not shown): ");
+  secrets.push(password);
+  const rule = checkPassword(password);
+  if (!rule.ok) {
+    throw new ToolingError(
+      "password",
+      "The password must have 8 to 72 characters with at least one letter and one digit; nothing was changed.",
+    );
+  }
+  const repeated = await deps.terminal.askSecret("Repeat the password: ");
+  secrets.push(repeated);
+  if (repeated !== password) {
+    throw new ToolingError("password", "The two passwords differ; nothing was changed.");
+  }
+
+  return password;
+}
+
 export async function main(
   argv: readonly string[],
   deps: FirstSuperAdminDeps = defaultFirstSuperAdminDeps(),
@@ -129,14 +189,33 @@ export async function main(
 
   let client: SqlClient | undefined;
   let createdUser: { id: string; admin: AdminAccess } | undefined;
-  let proofTarget: { url: string; schemaId: string } | undefined;
+  let proofTarget: { url: string; tls?: DatabaseTls; schemaId: string } | undefined;
   let step = "arguments";
   const secrets: string[] = [];
   try {
-    const organization = flags.get("organization");
+    let organization = flags.get("organization");
+    const nameFlag = flags.get("organization-name");
+    const organizationName = typeof nameFlag === "string" ? nameFlag.trim() : "";
+    const hosted = flags.has("hosted");
     const emailArgument = flags.get("email");
     const schema = typeof flags.get("schema") === "string" ? String(flags.get("schema")) : "public";
-    if (typeof organization !== "string" || !UUID.test(organization)) {
+    if (flags.has("organization-name")) {
+      if (
+        organization !== undefined ||
+        organizationName.length < 1 ||
+        organizationName.length > 200
+      ) {
+        throw new ToolingError(
+          "arguments",
+          "Give --organization-name (1 to 200 characters) or --organization, not both.",
+        );
+      }
+    } else if (hosted) {
+      throw new ToolingError(
+        "arguments",
+        "--hosted takes --organization-name: the hosted database may not have the organization yet.",
+      );
+    } else if (typeof organization !== "string" || !UUID.test(organization)) {
       throw new ToolingError("arguments", "--organization must be the organization's id (a UUID).");
     }
     const email = typeof emailArgument === "string" ? normalizeEmail(emailArgument) : "";
@@ -147,16 +226,48 @@ export async function main(
       throw new ToolingError("arguments", "--schema must be a lowercase identifier.");
     }
 
+    secrets.push(email, String(emailArgument));
     step = "settings";
-    const settings = readSettings(deps);
+    const settings = readSettings(deps, hosted);
     secrets.push(settings.adminKey, settings.databaseUrl);
-    const host = databaseHost(settings.databaseUrl);
+    let tls: DatabaseTls | undefined;
+    if (hosted) {
+      // Refuses this machine and anything but TLS.
+      const database = readHostedDatabase({
+        DATABASE_URL: settings.databaseUrl,
+        DATABASE_CA_CERT: deps.environment.DATABASE_CA_CERT,
+      });
+      settings.databaseUrl = database.url;
+      tls = database.ssl;
+      secrets.push(settings.databaseUrl);
+    }
+    const host = hosted ? "" : databaseHost(settings.databaseUrl);
     const proofUrl = settings.databaseUrl;
 
     step = "connect";
-    client = await deps.connect(settings.databaseUrl);
+    client = await deps.connect(settings.databaseUrl, tls);
     const schemaId = quote(schema);
-    proofTarget = { url: proofUrl, schemaId };
+    proofTarget = { url: proofUrl, tls, schemaId };
+
+    if (organizationName) {
+      // Safe to repeat: the same name answers with the same organization.
+      step = "organization";
+      await client.query(`set search_path to ${schemaId}, pg_catalog`);
+      const answer = await client.query("select operator_first_organization($1) as result", [
+        organizationName,
+      ]);
+      const found = answer.rows[0]?.result as
+        { state?: string; reference?: string; code?: string } | undefined;
+      if (found?.state !== "success" || !found.reference) {
+        throw new ToolingError(
+          "organization",
+          found?.code === "organization_exists"
+            ? "The database already has an organization with a different name; nothing was changed."
+            : `The database refused the organization (${found?.code ?? "no answer"}).`,
+        );
+      }
+      organization = found.reference;
+    }
 
     step = "check-existing";
     const existing = await client.query(
@@ -173,32 +284,14 @@ export async function main(
       );
     }
 
-    step = "confirm-host";
-    const typedHost = (await deps.terminal.ask(`Type the database host to confirm (${host}): `))
-      .trim()
-      .toLowerCase()
-      .replace(/^\[|\]$/g, "");
-    if (typedHost !== host) {
-      throw new ToolingError(
-        "confirm-host",
-        "The typed host does not match the database address; nothing was changed.",
-      );
-    }
-
-    step = "password";
-    const password = await deps.terminal.askSecret("New password (not shown): ");
-    secrets.push(password);
-    const rule = checkPassword(password);
-    if (!rule.ok) {
-      throw new ToolingError(
-        "password",
-        "The password must have 8 to 72 characters with at least one letter and one digit; nothing was changed.",
-      );
-    }
-    const repeated = await deps.terminal.askSecret("Repeat the password: ");
-    secrets.push(repeated);
-    if (repeated !== password) {
-      throw new ToolingError("password", "The two passwords differ; nothing was changed.");
+    let password: string;
+    if (hosted) {
+      // The hosted-release environment's required approval is the confirmation; nobody types or sees a password.
+      password = (deps.randomPassword ?? unseenPassword)();
+      secrets.push(password);
+    } else {
+      step = "confirm-host";
+      password = await askOperator(deps, host, secrets);
     }
 
     step = "create-user";
@@ -237,6 +330,11 @@ export async function main(
     deps.log(
       `First super admin created: organization ${organization}, account ${created.value.id}.`,
     );
+    if (hosted) {
+      deps.log(
+        'Next: open the app\'s forgotten-password page ("Elfelejtett jelszó") and set the password.',
+      );
+    }
     createdUser = undefined;
     return 0;
   } catch (error) {
@@ -247,7 +345,7 @@ export async function main(
       // leave an Account without a sign-in user.
       let present: boolean | undefined;
       try {
-        const checker = await deps.connect(proofTarget!.url);
+        const checker = await deps.connect(proofTarget!.url, proofTarget!.tls);
         try {
           const answer = await checker.query(
             `select exists (select 1 from ${proofTarget!.schemaId}.accounts where id = $1) as present`,

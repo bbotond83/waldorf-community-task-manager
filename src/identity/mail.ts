@@ -45,19 +45,50 @@ export function buildInvitationMessage(to: string, link: string): MailMessage {
   return { to, subject: c.invitationSubject, text, html };
 }
 
-export function createSmtpTransport(options: { host: string; port: number }): MailTransport {
-  // The local mail catcher speaks plain SMTP; any other server must be reached over TLS.
-  const local = ["127.0.0.1", "localhost", "::1", "[::1]"].includes(options.host);
-  const base = {
+export type SmtpOptions = Readonly<{
+  host: string;
+  port: number;
+  /** The SMTP login (the free mail service's user name and SMTP key). Required for any non-local host. */
+  user?: string;
+  password?: string;
+}>;
+
+const LOCAL_SMTP_HOSTS: ReadonlySet<string> = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+/** Hosted mail can be slow to greet; a local catcher answers at once (NFR6.4). */
+export const HOSTED_SMTP_TIMEOUT_MS = 30_000;
+
+/** Thrown when a non-local mail server is configured without a login. Names the settings, never a value. */
+export class SmtpLoginMissingError extends Error {
+  constructor() {
+    super("SMTP_LOGIN_MISSING: a non-local mail server needs SMTP_USER and SMTP_PASSWORD.");
+    this.name = "SmtpLoginMissingError";
+  }
+}
+
+/**
+ * The connection settings handed to nodemailer. The local mail catcher speaks plain SMTP and needs no login; any
+ * other server must be reached over TLS (STARTTLS) with a login, and gets 30-second limits for connecting, the
+ * greeting and silence on the socket.
+ */
+export function smtpTransportOptions(options: SmtpOptions) {
+  const local = LOCAL_SMTP_HOSTS.has(options.host);
+  if (!local && (!options.user || !options.password)) throw new SmtpLoginMissingError();
+  return {
     host: options.host,
     port: options.port,
     secure: false,
     ignoreTLS: local,
     requireTLS: !local,
-    connectionTimeout: 5000,
-    greetingTimeout: 5000,
-    socketTimeout: 8000,
+    connectionTimeout: local ? 5000 : HOSTED_SMTP_TIMEOUT_MS,
+    greetingTimeout: local ? 5000 : HOSTED_SMTP_TIMEOUT_MS,
+    socketTimeout: local ? 8000 : HOSTED_SMTP_TIMEOUT_MS,
+    ...(local ? {} : { auth: { user: options.user!, pass: options.password! } }),
   };
+}
+
+export function createSmtpTransport(options: SmtpOptions): MailTransport {
+  // Built once, so a missing login stops the caller at startup rather than at the first send.
+  const base = smtpTransportOptions(options);
   return {
     async send(message, sendOptions) {
       const signal = sendOptions?.signal;

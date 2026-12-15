@@ -54,7 +54,12 @@ export function getIdentityRuntime(): IdentityRuntime {
   const config = requireDatabaseConfig(process.env);
   const settings = requireIdentitySettings(process.env, config.url);
   const events = createEventEmitter({ secret: config.sessionSecret });
-  const transport = createSmtpTransport({ host: settings.smtp.host, port: settings.smtp.port });
+  const transport = createSmtpTransport({
+    host: settings.smtp.host,
+    port: settings.smtp.port,
+    user: settings.smtp.user,
+    password: settings.smtp.password,
+  });
   cached = {
     settings,
     emailKeySecret: config.sessionSecret,

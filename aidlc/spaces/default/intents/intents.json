@@ -224,5 +224,13 @@
     "scope": "security-patch",
     "status": "complete",
     "request": "4e13ca70"
+  },
+  {
+    "uuid": "01a25ed9-407f-7f44-aba1-31e08f18c652",
+    "slug": "free-hosting",
+    "dirName": "261210-free-hosting",
+    "scope": "infra",
+    "status": "in-flight",
+    "request": "7adfe01e"
   }
 ]

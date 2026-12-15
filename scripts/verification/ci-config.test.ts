@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { PART_NAMES } from "./parts.ts";
-import { scanNoDeploy } from "./scan-core.ts";
+import { RELEASE_WORKFLOW, scanNoDeploy } from "./scan-core.ts";
 import { BROWSER_PROJECTS } from "../../tests/browser/support/projects.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -219,7 +221,7 @@ describe("CI workflow configuration (BR10.2, FR10.3)", () => {
   it("gives the build evidence job build-only placeholders and no mode or fixture field in its metadata (U5)", () => {
     const evidence = workflow.slice(workflow.indexOf("  build_evidence:"));
     assert.match(evidence, /SUPABASE_URL: https:\/\/app\.example\.invalid/);
-    assert.match(evidence, /SUPABASE_ANON_KEY: build-only-placeholder-public-key/);
+    assert.match(evidence, /SUPABASE_ANON_KEY: ci-marker-supabase-public-key-4f9a2c71/);
     assert.equal(/SERVICE_ROLE/.test(evidence), false);
     assert.equal(/runtimeMode|fixtureVersion/.test(evidence), false);
   });
@@ -337,5 +339,86 @@ describe("CI workflow configuration (BR10.2, FR10.3)", () => {
       assert.match(example, new RegExp(`^# ${name}=`, "m"), name);
     }
     assert.equal(/SERVICE_ROLE_KEY\s*=\s*\S/.test(example), false);
+  });
+});
+
+// Built from parts so this file does not trip the no-deployment scan it tests.
+const VERCEL = ["ver", "cel"].join("");
+const CURL = ["cur", "l"].join("");
+const DEPLOY = `${VERCEL}@48.12.0 ${["dep", "loy"].join("")}`;
+const GOOD_DEPLOY = `npx --yes ${DEPLOY} --prod --meta githubCommitSha=$RELEASE_COMMIT`;
+
+/** Scans a temporary repository holding only the given files. */
+function scanFiles(files: Record<string, string>): string[] {
+  const directory = mkdtempSync(join(tmpdir(), "no-deploy-"));
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(directory, path)), { recursive: true });
+      writeFileSync(join(directory, path), content);
+    }
+    return scanNoDeploy(directory).findings;
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+describe("no-deploy check with the hosted release workflow (FR10.1)", () => {
+  it("allows the production deploy that records the commit in the release workflow only", () => {
+    assert.equal(RELEASE_WORKFLOW, ".github/workflows/hosted-release.yml");
+    assert.deepEqual(scanFiles({ [RELEASE_WORKFLOW]: `run: ${GOOD_DEPLOY}\n` }), []);
+  });
+
+  it("refuses a deploy in any other file, and a release deploy without the production or commit flags", () => {
+    assert.equal(scanFiles({ ".github/workflows/other.yml": `run: ${GOOD_DEPLOY}\n` }).length, 1);
+    assert.equal(scanFiles({ "scripts/x.ts": `// ${GOOD_DEPLOY}\n` }).length, 1);
+    assert.equal(scanFiles({ [RELEASE_WORKFLOW]: `run: npx ${DEPLOY} --prod\n` }).length, 1);
+    assert.equal(
+      scanFiles({ [RELEASE_WORKFLOW]: `run: npx ${DEPLOY} --meta githubCommitSha=1\n` }).length,
+      1,
+    );
+  });
+
+  it("refuses promote and rollback everywhere, including the release workflow", () => {
+    for (const verb of ["promote", "rollback"]) {
+      const line = `run: ${VERCEL} ${verb} https://x.example.test\n`;
+      assert.equal(scanFiles({ [RELEASE_WORKFLOW]: line }).length, 1, verb);
+      assert.equal(scanFiles({ ".github/workflows/other.yml": line }).length, 1, verb);
+    }
+  });
+
+  it("still refuses the database push and link commands and non-local curl", () => {
+    const db = ["supabase", "db", "push"].join(" ");
+    const link = ["supabase", "link"].join(" ");
+    assert.equal(scanFiles({ [RELEASE_WORKFLOW]: `run: ${db}\n` }).length, 1);
+    assert.equal(scanFiles({ [RELEASE_WORKFLOW]: `run: ${link}\n` }).length, 1);
+    assert.equal(
+      scanFiles({ "scripts/x.ts": `${CURL} https://api.example.test/ready\n` }).length,
+      1,
+    );
+    assert.deepEqual(
+      scanFiles({ "scripts/x.ts": `${CURL} http://127.0.0.1:3000/api/readiness\n` }),
+      [],
+    );
+  });
+
+  it("passes for the repository as a whole, and its release workflow really uses the allowed command", () => {
+    assert.deepEqual(scanNoDeploy(new URL(".", root).pathname).findings, []);
+    const release = read(RELEASE_WORKFLOW);
+    assert.match(
+      release,
+      new RegExp(`${VERCEL}@\\d+\\.\\d+\\.\\d+ deploy --prod --meta githubCommitSha=`),
+    );
+  });
+
+  it("keeps the other hosted workflows free of any deploy command", () => {
+    for (const name of [
+      "hosted-first-admin",
+      "hosted-uptime",
+      "timed-daily",
+      "timed-friday-noon",
+      "timed-deliver",
+    ]) {
+      assert.equal(/\bdeploy\b/i.test(read(`.github/workflows/${name}.yml`)), false, name);
+    }
   });
 });

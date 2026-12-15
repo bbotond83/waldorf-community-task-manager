@@ -121,14 +121,16 @@ export function readDatabaseConfig(environment: Environment): DatabaseConfigResu
  */
 export type IdentitySettings = Readonly<{
   appPublicUrl: string;
-  smtp: Readonly<{ host: string; port: number; from: string }>;
+  /** `user` and `password` are present only for a non-local mail server, which requires them (FR6.1). */
+  smtp: Readonly<{ host: string; port: number; from: string; user?: string; password?: string }>;
 }>;
 
 export type IdentityConfigErrorCode =
   | "CONFIG_APP_PUBLIC_URL_INVALID"
   | "CONFIG_SMTP_HOST_INVALID"
   | "CONFIG_SMTP_PORT_INVALID"
-  | "CONFIG_SMTP_FROM_INVALID";
+  | "CONFIG_SMTP_FROM_INVALID"
+  | "CONFIG_SMTP_LOGIN_MISSING";
 
 export type IdentityConfigError = Readonly<{
   code: IdentityConfigErrorCode;
@@ -216,7 +218,20 @@ export function readIdentitySettings(
     );
   }
 
-  return { ok: true, value: { appPublicUrl, smtp: { host, port, from } } };
+  // A non-local mail server is reached with a login; the local mail catcher needs none (FR6.1, FR6.2).
+  if (LOOPBACK_HOSTS.has(host)) {
+    return { ok: true, value: { appPublicUrl, smtp: { host, port, from } } };
+  }
+  const user = environment.SMTP_USER?.trim() ?? "";
+  const password = environment.SMTP_PASSWORD ?? "";
+  if (!user || !password) {
+    return identityFailure(
+      "CONFIG_SMTP_LOGIN_MISSING",
+      !user ? "SMTP_USER" : "SMTP_PASSWORD",
+      "SMTP_USER and SMTP_PASSWORD must be set for a mail server that is not on this machine.",
+    );
+  }
+  return { ok: true, value: { appPublicUrl, smtp: { host, port, from, user, password } } };
 }
 
 export function requireIdentitySettings(

@@ -5,6 +5,7 @@ import {
   createSmtpTransport,
   type MailTransport,
   type NoticeMailer,
+  type SmtpOptions,
 } from "../src/identity/mail.ts";
 import { readIdentitySettings } from "../src/runtime/database/config.ts";
 import {
@@ -30,7 +31,8 @@ not zero when a check failed or was missing, or an email could not be sent.
 
 Reads SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, APP_PUBLIC_URL, SMTP_HOST, SMTP_PORT, SMTP_FROM and
 DATABASE_SCHEMA from the environment, or from the git-ignored files ${PUBLIC_ENV_FILE} and
-${SERVICE_ENV_FILE}.`;
+${SERVICE_ENV_FILE}. A mail server that is not on this machine also needs SMTP_USER and SMTP_PASSWORD
+(the hosted mail service's login); it is reached over TLS, and neither value is ever printed.`;
 
 export const BATCH_SIZE = 10;
 export const PASS_LIMIT = 50;
@@ -43,7 +45,7 @@ export interface TimedRunDeps {
   environment: Readonly<Record<string, string | undefined>>;
   readFile: (path: string) => string | undefined;
   createAdmin: (options: { url: string; serviceKey: string; schema: string }) => AdminAccess;
-  createTransport: (options: { host: string; port: number }) => MailTransport;
+  createTransport: (options: SmtpOptions) => MailTransport;
   createMailer?: (options: {
     transport: MailTransport;
     from: string;
@@ -147,6 +149,8 @@ export async function main(
     transport: deps.createTransport({
       host: identity.value.smtp.host,
       port: identity.value.smtp.port,
+      user: identity.value.smtp.user,
+      password: identity.value.smtp.password,
     }),
     from: identity.value.smtp.from,
     appUrl: identity.value.appPublicUrl,

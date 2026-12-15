@@ -45,4 +45,10 @@ describe("pinned dependency versions (FR6.2)", () => {
       expect(declared[name], name).toMatch(/^\d+\.\d+\.\d+$/);
     }
   });
+
+  it("pins the Vercel command line tool of the release workflow to one exact version", () => {
+    const workflow = readFileSync(".github/workflows/hosted-release.yml", "utf8");
+    const used = [...workflow.matchAll(/vercel@(\S+)/g)].map((match) => match[1]);
+    expect(used).toEqual(["48.12.0"]);
+  });
 });
