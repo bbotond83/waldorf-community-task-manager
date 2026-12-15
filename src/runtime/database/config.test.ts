@@ -217,7 +217,13 @@ describe("identity settings (BR2.10, BR2.12)", () => {
     );
     assert.equal(
       readIdentitySettings(
-        { ...identity, APP_PUBLIC_URL: "https://app.example.org", SMTP_HOST: "mail.example.org" },
+        {
+          ...identity,
+          APP_PUBLIC_URL: "https://app.example.org",
+          SMTP_HOST: "mail.example.org",
+          SMTP_USER: "smtp-user",
+          SMTP_PASSWORD: "smtp-key-for-tests",
+        },
         "https://db.example.org",
       ).ok,
       true,
@@ -233,6 +239,42 @@ describe("identity settings (BR2.10, BR2.12)", () => {
       readIdentitySettings({ ...identity, SMTP_HOST: "[::1]" }, LOCAL_DATABASE).ok,
       true,
     );
+  });
+
+  it("requires the SMTP login for a non-local mail server and keeps it out of the error (FR6.1)", () => {
+    const hosted = {
+      ...identity,
+      APP_PUBLIC_URL: "https://app.example.org",
+      SMTP_HOST: "smtp.example.org",
+      SMTP_PORT: "587",
+    };
+    const database = "https://db.example.org";
+    assert.equal(identityFailure(hosted, database)?.variable, "SMTP_USER");
+    const noPassword = identityFailure({ ...hosted, SMTP_USER: "smtp-user" }, database);
+    assert.equal(noPassword?.variable, "SMTP_PASSWORD");
+    assert.equal(noPassword?.code, "CONFIG_SMTP_LOGIN_MISSING");
+    assert.equal(JSON.stringify(noPassword).includes("smtp-user"), false);
+    const result = readIdentitySettings(
+      { ...hosted, SMTP_USER: " smtp-user ", SMTP_PASSWORD: "smtp-key-for-tests" },
+      database,
+    );
+    assert.deepEqual(result.ok && result.value.smtp, {
+      host: "smtp.example.org",
+      port: 587,
+      from: "sender@example.test",
+      user: "smtp-user",
+      password: "smtp-key-for-tests",
+    });
+    // The local mail catcher needs no login, and a login given locally is not used.
+    const local = readIdentitySettings(
+      { ...identity, SMTP_USER: "u", SMTP_PASSWORD: "p" },
+      LOCAL_DATABASE,
+    );
+    assert.deepEqual(local.ok && local.value.smtp, {
+      host: "127.0.0.1",
+      port: 54325,
+      from: "sender@example.test",
+    });
   });
 
   it("requires a numeric port and a plain sender address", () => {

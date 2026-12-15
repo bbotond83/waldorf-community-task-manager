@@ -500,12 +500,22 @@ extracted directory to check the files. Evidence expires after 14 days.
 These files are unsigned build records. They do not provide cryptographic provenance attestations; signed attestations
 are not set up. The workflow uses ordinary Actions artifact storage.
 
-## Deployment boundary
+## Hosting
 
-This repository produces Vercel-compatible Next.js build output, but it contains no deploy command, linked target,
-environment token, or executable deployment workflow. Local commands must not deploy anywhere. Future eligible staging
-deployment and protected manual production promotion belong to a separate, linked-target workflow after all required
-gates pass.
+The hosted test site (Vercel, Supabase, Gmail SMTP, GitHub Actions) is set up and run by hand from
+[docs/hosting-runbook.md](docs/hosting-runbook.md). Releases are off until the repository variable
+`HOSTED_RELEASE_ENABLED` is `true`; each release then waits for the owner's approval of the `hosted-release`
+environment, applies the migrations first and deploys after them. Local commands never deploy anywhere.
+
+| Command                        | What it does                                                                                                         |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:migrate:hosted`    | Release workflow only: applies the migrations to the hosted database (`-- --check` applies nothing and counts them). |
+| `npm run hosted:release-guard` | Release workflow only: the switch, trigger, validated-commit, reachability and not-older checks.                     |
+| `npm run hosted:smoke`         | Release workflow only: the hosted smoke check.                                                                       |
+| `npm run hosted:uptime`        | The six-hourly readiness check of the hosted site.                                                                   |
+| `npm run hosted:time-gate`     | Lets a timed run go on only at its Budapest time.                                                                    |
+| `npm run verify:client-keys`   | Scans the built browser files for Supabase keys (part of `verify:local`).                                            |
+| `npm run verify:workflows`     | Checks the workflow files: pinned actions, read-only permissions, guard and environments (part of `verify:local`).   |
 
 ## Real personal data
 

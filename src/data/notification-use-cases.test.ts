@@ -662,3 +662,26 @@ test("the QA-36 hooks send their notices through notice_send and keep the remind
     ["family_restore_window"],
   );
 });
+
+/**
+ * Free hosting (20261088): the readiness question of the hosted site only reads the migration runner's record. It
+ * changes nothing, tells nobody and is no use case of the hand-off list; it is granted to signed-out callers too, so
+ * it is not among the functions granted to signed-in accounts alone.
+ */
+test("the readiness question changes nothing, tells nobody and is not part of the hand-off list", () => {
+  const functions = definitions();
+  const readiness = functions.get("platform_readiness");
+  assert.ok(readiness, "platform_readiness is defined by the migrations");
+  assert.equal(writers(functions).has("platform_readiness"), false, "it writes no assignment");
+  assert.doesNotMatch(readiness.body, /\binsert\b|\bupdate\b|\bdelete\b/, "it writes nothing");
+  assert.doesNotMatch(readiness.body, /notice_send\(|notification_/, "it tells nobody");
+  assert.equal(
+    NOTIFICATION_USE_CASES.some((useCase) => useCase.replaceAll(".", "_") === "platform_readiness"),
+    false,
+  );
+  assert.equal(
+    (NOTIFICATION_EXTRA_FUNCTIONS as readonly string[]).includes("platform_readiness"),
+    false,
+  );
+  assert.equal(callableBySignedInAccounts().has("platform_readiness"), false);
+});

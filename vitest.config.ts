@@ -20,6 +20,7 @@ export default defineConfig({
             "tests/unit/**/*.test.ts",
             "tests/integration/**/*.test.{ts,tsx}",
             "tests/coverage/**/*.test.{ts,tsx}",
+            "app/**/*.test.{ts,tsx}",
           ],
         },
       },

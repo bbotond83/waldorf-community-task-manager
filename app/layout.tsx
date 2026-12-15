@@ -78,6 +78,8 @@ const fontClasses = [vollkornLatin, vollkornLatinExt, karlaLatin, karlaLatinExt]
   .join(" ");
 
 export const metadata: Metadata = {
+  // The test site is not for search engines (also sent as the X-Robots-Tag header).
+  robots: { index: false, follow: false },
   title: "Waldorf közösségi feladatkezelő",
   description: "Helyileg futtatható, szerepkör-alapú közösségi feladatkezelő.",
 };

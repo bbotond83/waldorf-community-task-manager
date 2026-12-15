@@ -64,6 +64,8 @@ const commands = [
   { key: "lint", args: ["run", "lint"] },
   // The stylesheet check (app/globals.css); ESLint does not read CSS.
   { key: "lint-css", args: ["run", "lint:css"] },
+  // The workflow files: pinned actions, read-only permissions, the release guard and the protected environments.
+  { key: "workflows", args: ["run", "verify:workflows"] },
   { key: "typecheck", args: ["run", "typecheck"] },
   { key: "tests", args: ["test"] },
   { key: "database-roles", args: ["run", "test:database:roles"] },
@@ -86,6 +88,8 @@ const commands = [
   { key: "coverage", args: ["run", "test:coverage"] },
   { key: "security", args: ["run", "verify:security"] },
   { key: "build", args: ["run", "build"] },
+  // The browser files never hold a Supabase key (NFR2.2).
+  { key: "client-keys", args: ["run", "verify:client-keys"] },
   // The browser output never holds the sign-in service's admin key or the server-only admin modules.
   { key: "bundle", args: ["run", "test:bundle"] },
   { key: "smoke", args: ["run", "smoke:start"] },

@@ -1,0 +1,111 @@
+name: Hosted release
+
+# One approved release of the hosted test site (free hosting). It starts when the CI workflow finishes on main, or by
+# hand on main, and does nothing at all unless the repository variable HOSTED_RELEASE_ENABLED is "true". The guard job
+# holds no secret; the release job waits for the owner's approval of the hosted-release environment, then applies the
+# database migrations, deploys the app after them, and runs the hosted smoke check. Releases never overlap and a
+# waiting release is never cancelled. No pull_request trigger exists here (a fork could otherwise reach the secrets).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Release guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Read-only scopes the guard needs to look up the validated commit; it can change nothing.
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.guard.outputs.release }}
+      commit: ${{ steps.guard.outputs.commit }}
+    steps:
+      - name: Check out the guard scripts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the switch, the trigger and the validated commit
+        id: guard
+        run: npm run hosted:release-guard -- --phase trigger
+        env:
+          HOSTED_RELEASE_ENABLED: ${{ vars.HOSTED_RELEASE_ENABLED }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  release:
+    name: Release
+    needs: guard
+    if: needs.guard.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    environment: hosted-release
+    concurrency:
+      group: hosted-release
+      cancel-in-progress: false
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      RELEASE_COMMIT: ${{ needs.guard.outputs.commit }}
+    steps:
+      - name: Check out exactly the release commit
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ needs.guard.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Refuse a commit that is not on main or older than the deployed one
+        timeout-minutes: 2
+        run: npm run hosted:release-guard -- --phase release --commit "$RELEASE_COMMIT"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      - name: Apply the database migrations
+        timeout-minutes: 10
+        run: npm run db:migrate:hosted
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_CA_CERT: ${{ vars.DATABASE_CA_CERT }}
+      - name: Deploy the app to production
+        timeout-minutes: 15
+        run: npx --yes vercel@48.12.0 deploy --prod --meta githubCommitSha=$RELEASE_COMMIT --token="$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      - name: Check that the latest migration is applied
+        timeout-minutes: 2
+        run: npm run db:migrate:hosted -- --check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_CA_CERT: ${{ vars.DATABASE_CA_CERT }}
+      - name: Hosted smoke check
+        timeout-minutes: 5
+        run: npm run hosted:smoke
+        env:
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_LOCKOUT_EMAIL: ${{ secrets.SMOKE_LOCKOUT_EMAIL }}

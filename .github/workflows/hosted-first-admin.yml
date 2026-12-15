@@ -1,0 +1,58 @@
+name: Hosted first admin
+
+# Creates the first super admin of the hosted database, by hand only, after the owner approves the hosted-release
+# environment. It first creates the organization (safe to repeat), and refuses when the organization already has an active super admin. The address is a workflow
+# input: it is masked first and never stored in the repository. The new account gets a random password nobody sees;
+# the owner sets their own through the app's forgotten-password page.
+on:
+  workflow_dispatch:
+    inputs:
+      organization_name:
+        description: Organization name (invented), created if the database has none
+        required: true
+      email:
+        description: Address of the first super admin
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  first-admin:
+    name: Create the first super admin
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: hosted-release
+    concurrency:
+      group: hosted-release
+      cancel-in-progress: false
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # The address is read from the event file, never from `env:` or `inputs` here: a step's environment is printed
+      # in the log before its command runs, which would publish the address before it is masked.
+      - name: Mask the address
+        run: |
+          address="$(jq -er '.inputs.email' "$GITHUB_EVENT_PATH")"
+          echo "::add-mask::$address"
+      - name: Check out main
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Create the first super admin
+        run: npm run db:first-super-admin -- --hosted --organization-name "$ORGANIZATION_NAME" --email "$FIRST_ADMIN_EMAIL"
+        env:
+          ORGANIZATION_NAME: ${{ inputs.organization_name }}
+          FIRST_ADMIN_EMAIL: ${{ inputs.email }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_CA_CERT: ${{ vars.DATABASE_CA_CERT }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

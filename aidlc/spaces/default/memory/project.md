@@ -84,6 +84,12 @@
 
 - NEVER use the anonymised workbook until the owner has checked the re-run anonymiser's output. (affirmed 2026-11-08)
 
+- NEVER put real families' or real people's details on the hosted site during the test phase. (affirmed 2026-12-10)
+
+- NEVER upgrade a hosting service to a paid plan during the test phase; accept the free-tier limits instead. (affirmed 2026-12-10)
+
+- NEVER merge unfinished work to `main` once testers use the hosted site. (affirmed 2026-12-10)
+
 ## Mandated
 
 <!-- Populated by practices-discovery affirmation gate. -->
@@ -144,6 +150,10 @@ None. (affirmed 2026-10-06)
 
 - ALWAYS run the one-off migration script's automatic checks only with an invented workbook, and use the owner-checked anonymised workbook only for trial runs on the owner's computer. (affirmed 2026-11-08)
 
+- ALWAYS require the owner's GitHub approval before a release or its migrations reach the hosted site. (affirmed 2026-12-10)
+
+- ALWAYS apply database migrations in the same approved release run, before the app deploy. (affirmed 2026-12-10)
+
 ## Corrections
 
 <!-- Project-specific corrections from human feedback. -->
@@ -165,3 +175,5 @@ None. (affirmed 2026-10-06)
 - Once the Saturday of a weekend has begun, rota changes leave that weekend's picks alone. (learned 2026-11-17) <!-- cid:261108-ovis-tabla-workflow:code-generation:3bb983b7c1fc209681443c9585b24316f108de224c69d356818d5f11ffd76c60 -->
 - NEVER add a row lock in a wrapper function just to check a family's standing, because it broke the timing of the existing lock tests; use a cheap guard that only checks when some family is not staying. (learned 2026-11-17) <!-- cid:261108-ovis-tabla-workflow:code-generation:2b2982ab0a4d97258a90c3103995e390bfeecfc732a8f3fbb9612a0355d4f3b0 -->
 - ALWAYS have a new database function that records something about the calling parent call platform_idempotency_check before it checks the caller, because that shared entry takes the family's standing lock so a removal and the removed person's own action take turns (swap_respond is the one exemption). (learned 2026-11-26) <!-- cid:261108-ovis-tabla-workflow:code-generation:0fe2b91d934f24bcc109e50202c1612ee71de66ee8d3739b345558f8064652da -->
+- Keep the sign-in public key server-only and treat it as a secret, so password guessing cannot skip the app's lockout by calling Supabase's sign-in address directly; prefer this over adding another rate-limit layer. (learned 2026-12-10) <!-- cid:261210-free-hosting:nfr-design:c6806dcf2433ab1bf31dfff853d9cd61c818f353854a790f51607ed2c6225589 -->
+- Keep the 30-day last-use sign-out time in the signed session cookie rather than a database table, which would need new rules and the fixed must-have database tests. (learned 2026-12-10) <!-- cid:261210-free-hosting:nfr-design:71cb08a5d26d9b31cf84bb97299584d26dd51755c4788bf4323048acaf0cd61f -->

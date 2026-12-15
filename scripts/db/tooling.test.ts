@@ -261,6 +261,25 @@ describe("postgres connection", () => {
     assert.equal(result, client);
     assert.equal(configured?.connectionString, "postgresql://example");
     assert.equal(configured?.connectionTimeoutMillis, 5000);
+    assert.equal("ssl" in (configured as object), false);
+  });
+
+  it("passes a certificate authority on to the client", async () => {
+    let configured: { ssl?: unknown } | undefined;
+    const tls = { ca: "invented", rejectUnauthorized: true as const };
+    await connectPostgres(
+      "postgresql://example",
+      (config) => {
+        configured = config;
+        return {
+          connect: async () => undefined,
+          query: async () => ({ rows: [], rowCount: 0 }),
+          end: async () => undefined,
+        };
+      },
+      tls,
+    );
+    assert.equal(configured?.ssl, tls);
   });
 
   it("reports a failure that is not an Error object as text", async () => {

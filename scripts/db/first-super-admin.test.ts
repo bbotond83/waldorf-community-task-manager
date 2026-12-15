@@ -3,7 +3,13 @@ import { PassThrough } from "node:stream";
 import { describe, it } from "node:test";
 import type { AdminAccess } from "../../src/identity/admin-client.ts";
 import { type SqlClient, ToolingError } from "./common.ts";
-import { type FirstSuperAdminDeps, FIRST_SUPER_ADMIN_HELP, main } from "./first-super-admin.ts";
+import {
+  type FirstSuperAdminDeps,
+  FIRST_SUPER_ADMIN_HELP,
+  main,
+  unseenPassword,
+} from "./first-super-admin.ts";
+import { checkPassword } from "../../src/identity/password.ts";
 import { createTerminal, type Terminal } from "./terminal.ts";
 
 const ORGANIZATION = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -23,6 +29,7 @@ type Script = {
   existing?: boolean;
   operator?: { state: string; code?: string };
   queryError?: Error;
+  organization?: { state?: string; reference?: string; code?: string };
   /** What a check from a new connection finds: an Account for the new user, none, or no answer at all. */
   accountPresent?: boolean | "error";
   create?: Awaited<ReturnType<AdminAccess["createUser"]>>;
@@ -50,6 +57,10 @@ function setup(script: Script = {}) {
       }
       if (sql.includes("select exists"))
         return { rows: [{ present: script.existing ?? false }], rowCount: 1 };
+      if (sql.includes("operator_first_organization")) {
+        const found = script.organization ?? { state: "success", reference: ORGANIZATION };
+        return { rows: [{ result: found }], rowCount: 1 };
+      }
       if (sql.includes("operator_first_super_admin")) {
         return { rows: [{ result: script.operator ?? { state: "success" } }], rowCount: 1 };
       }
@@ -382,5 +393,115 @@ describe("the operator terminal (BR2.18)", () => {
     input.write("127.0.0.1\n");
     assert.equal((await answer).trim(), "127.0.0.1");
     assert.ok(written.join("").includes("Host: "));
+  });
+});
+
+describe("first super admin on the hosted database (--hosted, hosted-first-admin workflow)", () => {
+  const HOSTED_DATABASE = [
+    "postgresql://",
+    "postgres.project",
+    ":",
+    "pooler-pw-for-test",
+    "@pooler.example.test:5432/postgres",
+  ].join("");
+  const hostedArgs = [
+    "--organization-name",
+    "Invented Test School",
+    "--email",
+    "first.admin@example.test",
+  ];
+  const hostedEnvironment = {
+    DATABASE_URL: HOSTED_DATABASE,
+    SUPABASE_URL: "https://project.example.test",
+    SUPABASE_SERVICE_ROLE_KEY: ADMIN_KEY,
+  };
+
+  it("needs no terminal: an unseen password, TLS to the hosted address, and a pointer to the reset page", async () => {
+    const run = setup({ environment: hostedEnvironment });
+    let connectedTo = "";
+    const connect = run.deps.connect;
+    run.deps.connect = async (url) => {
+      connectedTo = url;
+      return connect(url);
+    };
+    run.deps.randomPassword = () => "Unseen-Generated-Password-9";
+    assert.equal(await main([...hostedArgs, "--hosted"], run.deps), 0);
+    assert.deepEqual(run.asked, [], "nothing is asked");
+    assert.equal(new URL(connectedTo).searchParams.get("sslmode"), "require");
+    assert.equal((run.created[0] as { password: string }).password, "Unseen-Generated-Password-9");
+    const output = run.lines.join("\n");
+    assert.match(output, /Elfelejtett jelszó/);
+    assert.equal(output.includes("Unseen-Generated-Password-9"), false);
+    assert.equal(output.includes("pooler-pw-for-test"), false);
+  });
+
+  it("refuses this machine and the local files in hosted mode", async () => {
+    const local = setup();
+    assert.equal(await main([...hostedArgs, "--hosted"], local.deps), 1);
+    assert.match(local.lines.at(-1)!, /FAILED step=settings setting=DATABASE_URL/);
+    assert.deepEqual(local.created, []);
+    const filesOnly = setup({
+      environment: {},
+      files: { ".env.service.local": `DATABASE_URL=${HOSTED_DATABASE}` },
+    });
+    assert.equal(await main([...hostedArgs, "--hosted"], filesOnly.deps), 1);
+    assert.match(filesOnly.lines.at(-1)!, /Missing DATABASE_URL, SUPABASE_URL/);
+  });
+
+  it("still refuses when a super admin exists, and the generated password satisfies the password rule", async () => {
+    const run = setup({ environment: hostedEnvironment, existing: true });
+    assert.equal(await main([...hostedArgs, "--hosted"], run.deps), 1);
+    assert.deepEqual(run.created, []);
+    const generated = unseenPassword();
+    assert.ok(checkPassword(generated).ok);
+    assert.notEqual(unseenPassword(), generated);
+  });
+
+  it("creates or finds the organization by name first, then makes its admin, and passes the certificate", async () => {
+    const ca = ["-----BEGIN CERTIFICATE-----", "aW52ZW50ZWQ=", "-----END CERTIFICATE-----"].join(
+      "\n",
+    );
+    const run = setup({ environment: { ...hostedEnvironment, DATABASE_CA_CERT: ca } });
+    let tlsUsed: unknown;
+    const connect = run.deps.connect;
+    run.deps.connect = async (url, tls) => {
+      tlsUsed = tls;
+      return connect(url);
+    };
+    assert.equal(await main([...hostedArgs, "--hosted"], run.deps), 0);
+    assert.deepEqual(tlsUsed, { ca, rejectUnauthorized: true });
+    const sql = run.queries.map((entry) => entry.sql);
+    const organization = sql.findIndex((text) => text.includes("operator_first_organization"));
+    const admin = sql.findIndex((text) => text.includes("operator_first_super_admin"));
+    assert.ok(organization >= 0 && organization < admin);
+    assert.deepEqual(run.queries[organization]!.values, ["Invented Test School"]);
+    assert.equal((run.queries[admin]!.values as string[])[0], ORGANIZATION);
+    const output = run.lines.join("\n");
+    assert.equal(output.includes("first.admin"), false, "the address is never printed");
+  });
+
+  it("stops before creating any user when another organization exists, or the answer is missing", async () => {
+    for (const organization of [
+      { state: "conflict", code: "organization_exists" },
+      { state: "validation" },
+    ]) {
+      const run = setup({ environment: hostedEnvironment, organization });
+      assert.equal(await main([...hostedArgs, "--hosted"], run.deps), 1);
+      assert.match(run.lines.at(-1)!, /FAILED step=organization/);
+      assert.deepEqual(run.created, []);
+    }
+  });
+
+  it("needs the name when hosted, and never both a name and an id", async () => {
+    for (const argv of [
+      [...args, "--hosted"],
+      [...args, "--organization-name", "Invented Test School"],
+      ["--organization-name", "  ", "--email", "first.admin@example.test", "--hosted"],
+    ]) {
+      const run = setup({ environment: hostedEnvironment });
+      assert.equal(await main(argv, run.deps), 1);
+      assert.match(run.lines.at(-1)!, /FAILED step=arguments/);
+      assert.equal(run.queries.length, 0);
+    }
   });
 });

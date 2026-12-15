@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AdminAccess } from "../src/identity/admin-client.ts";
 import type { NoticeMailer } from "../src/identity/mail.ts";
-import { BATCH_SIZE, main, PASS_LIMIT, type TimedRunDeps } from "./timed-run.ts";
+import { BATCH_SIZE, main, PASS_LIMIT, TIMED_RUN_HELP, type TimedRunDeps } from "./timed-run.ts";
 
 type Call = { name: string; args: Record<string, unknown> };
 
@@ -201,5 +201,48 @@ describe("timed run command", () => {
     const w = world({});
     assert.equal(await main(["--help"], w.deps), 0);
     assert.ok(w.logs[0]!.includes("--mode"));
+  });
+
+  const HOSTED = {
+    ...ENVIRONMENT,
+    SUPABASE_URL: "https://project.example.test",
+    APP_PUBLIC_URL: "https://app.example.test",
+    SMTP_HOST: "smtp.example.test",
+    SMTP_PORT: "587",
+    SMTP_USER: "smtp-user-for-tests",
+    SMTP_PASSWORD: ["smtp", "key", "for", "tests"].join("-"),
+  };
+
+  it("reads SMTP_USER and SMTP_PASSWORD for a hosted mail server and hands them to the transport (FR6.1)", async () => {
+    const w = world({ due: 1 });
+    const seen: unknown[] = [];
+    w.deps.environment = HOSTED;
+    w.deps.createTransport = (options) => {
+      seen.push(options);
+      return { send: async () => undefined };
+    };
+    assert.equal(await main(["--mode", "deliver"], w.deps), 0);
+    assert.deepEqual(seen, [
+      {
+        host: "smtp.example.test",
+        port: 587,
+        user: "smtp-user-for-tests",
+        password: HOSTED.SMTP_PASSWORD,
+      },
+    ]);
+    assert.ok(TIMED_RUN_HELP.includes("SMTP_USER") && TIMED_RUN_HELP.includes("SMTP_PASSWORD"));
+  });
+
+  it("never logs the SMTP login, also when it is missing or the mail server refuses it (FR6.2)", async () => {
+    const missing = world({});
+    missing.deps.environment = { ...HOSTED, SMTP_PASSWORD: "" };
+    assert.equal(await main(["--mode", "deliver"], missing.deps), 1);
+    assert.equal(missing.logs[0], "timed_run_failed step=settings setting=SMTP_PASSWORD");
+    const refused = world({ due: 2, mail: () => ({ ok: false, reason: "mail_rejected" }) });
+    refused.deps.environment = HOSTED;
+    assert.equal(await main(["--mode", "daily"], refused.deps), 1);
+    const all = [...missing.logs, ...refused.logs].join("\n");
+    assert.equal(all.includes(HOSTED.SMTP_USER), false);
+    assert.equal(all.includes(HOSTED.SMTP_PASSWORD), false);
   });
 });

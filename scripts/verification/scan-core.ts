@@ -371,17 +371,38 @@ export function scanSast(root: string): ScanResult {
   };
 }
 
+/** The one file that may deploy, and the one way it may (free hosting FR10.1; cicd-pipeline.md). */
+export const RELEASE_WORKFLOW = ".github/workflows/hosted-release.yml";
+const VERCEL_DEPLOY = /\bvercel(?:@[\w.-]+)?\s+deploy\b([^\n]*)/gi;
+const REQUIRED_DEPLOY_FLAGS = ["--prod", "--meta githubCommitSha"];
+
+/**
+ * The no-deployment check. Every deploy, publish, promote and link command is refused everywhere, except that the
+ * Vercel deploy is allowed in the release workflow alone and only as a production deploy that records the commit
+ * (`--prod --meta githubCommitSha=...`). Promoting or rolling back is done by hand in Vercel's page (runbook), never by
+ * a workflow or script.
+ */
 export function scanNoDeploy(root: string): ScanResult {
   const files = executableFiles(root);
-  return {
-    findings: scanPatterns(root, files, [
-      /\bvercel\s+(?:deploy|promote|rollback)\b/i,
-      /\bsupabase\s+(?:db\s+push|functions\s+deploy|link)\b/i,
-      /\bnpm\s+publish\b/i,
-      /curl\s+[^\n]*(?:https?:\/\/(?!127\.0\.0\.1|localhost))/i,
-    ]),
-    scanned: files.length,
-  };
+  const findings = scanPatterns(root, files, [
+    /\bvercel(?:@[\w.-]+)?\s+(?:promote|rollback)\b/i,
+    /\bsupabase\s+(?:db\s+push|functions\s+deploy|link)\b/i,
+    /\bnpm\s+publish\b/i,
+    /curl\s+[^\n]*(?:https?:\/\/(?!127\.0\.0\.1|localhost))/i,
+  ]);
+  for (const path of [...new Set(files)].sort()) {
+    if (!TEXT_EXTENSIONS.has(extname(path))) continue;
+    const content = readFileSync(resolve(root, path), "utf8");
+    for (const match of content.matchAll(VERCEL_DEPLOY)) {
+      const relativePath = relative(root, resolve(root, path));
+      const allowed =
+        relativePath === RELEASE_WORKFLOW &&
+        REQUIRED_DEPLOY_FLAGS.every((flag) => match[1]!.includes(flag));
+      if (!allowed)
+        findings.push(`${relativePath} matched a deploy command that is not allowed here`);
+    }
+  }
+  return { findings, scanned: files.length };
 }
 
 export function runScan(mode: ScanMode, options: ScanOptions): ScanResult {

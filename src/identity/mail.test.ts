@@ -8,6 +8,9 @@ import {
   createInvitationMailer,
   createNoticeMailer,
   createSmtpTransport,
+  HOSTED_SMTP_TIMEOUT_MS,
+  SmtpLoginMissingError,
+  smtpTransportOptions,
   type MailTransport,
 } from "./mail.ts";
 
@@ -241,5 +244,70 @@ describe("notice email, blank parts and aborting", () => {
     await assert.rejects(sending);
     for (const socket of sockets) socket.destroy();
     await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+});
+
+describe("SMTP login for the hosted mail service (FR6.1, FR6.2, NFR6.4)", () => {
+  const hosted = { host: "smtp.example.test", port: 587 };
+  const login = {
+    user: "smtp-user-for-tests",
+    password: ["smtp", "key", "for", "tests"].join("-"),
+  };
+
+  it("passes the login to nodemailer for a non-local server, over required TLS", () => {
+    const options = smtpTransportOptions({ ...hosted, ...login });
+    assert.deepEqual(options.auth, { user: login.user, pass: login.password });
+    assert.equal(options.requireTLS, true);
+    assert.equal(options.ignoreTLS, false);
+    assert.equal(options.secure, false, "STARTTLS on port 587");
+  });
+
+  it("refuses a non-local server without a full login, before any connection", () => {
+    for (const partial of [{}, { user: login.user }, { password: login.password }]) {
+      assert.throws(
+        () => createSmtpTransport({ ...hosted, ...partial }),
+        (error: unknown) => error instanceof SmtpLoginMissingError,
+      );
+    }
+  });
+
+  it("gives a non-local server 30 seconds to connect, greet and answer", () => {
+    const options = smtpTransportOptions({ ...hosted, ...login });
+    assert.equal(HOSTED_SMTP_TIMEOUT_MS, 30_000);
+    assert.equal(options.connectionTimeout, 30_000);
+    assert.equal(options.greetingTimeout, 30_000);
+    assert.equal(options.socketTimeout, 30_000);
+  });
+
+  it("keeps the local mail catcher on plain SMTP with no login and short limits", () => {
+    for (const host of ["127.0.0.1", "localhost", "::1", "[::1]"]) {
+      const options = smtpTransportOptions({ host, port: 54325, ...login });
+      assert.equal("auth" in options, false, host);
+      assert.equal(options.ignoreTLS, true, host);
+      assert.equal(options.connectionTimeout, 5000, host);
+    }
+    assert.doesNotThrow(() => createSmtpTransport({ host: "127.0.0.1", port: 54325 }));
+  });
+
+  it("never names the login in an error or a failed outcome", async () => {
+    let message = "";
+    try {
+      createSmtpTransport({ ...hosted, user: login.user });
+    } catch (error) {
+      message = `${(error as Error).name} ${(error as Error).message}`;
+    }
+    assert.match(message, /SMTP_USER and SMTP_PASSWORD/);
+    assert.equal(message.includes(login.user), false);
+    const transport: MailTransport = {
+      send: async () => {
+        throw new Error(`535 authentication failed for ${login.user} with ${login.password}`);
+      },
+    };
+    const outcome = await createInvitationMailer({
+      transport,
+      from: "sender@example.test",
+    }).sendInvitation("person@example.test", "http://127.0.0.1:3000/meghivas/T");
+    assert.equal(JSON.stringify(outcome).includes(login.password), false);
+    assert.equal(JSON.stringify(outcome).includes(login.user), false);
   });
 });

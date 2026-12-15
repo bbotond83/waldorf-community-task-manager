@@ -1,7 +1,7 @@
 {
   "description": "Allowlist for scripts/verification/scan-artifacts.ts. Everything here is public by design: example addresses, example phone numbers (accepted in test files and the seed only), schema files that are not data dumps, record folders, and the SHA-256 hashes of the Supabase CLI's documented local default keys. The specifically listed BMAD manual files and TEA knowledge index are public upstream documentation; scripts/qa/evidence.test.ts verifies every vendor file against the pinned source checksums.",
   "emailDomains": ["example.com", "example.net", "example.org", "example.test", "example.invalid"],
-  "emails": ["git@github.com"],
+  "emails": ["git@github.com", "smoke@example.test", "lockout@example.test"],
   "phoneNumbers": [
     "+36 30 111 2222",
     "+36 30 123 4567",
